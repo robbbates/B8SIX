@@ -1,48 +1,68 @@
 GAL22V10
 CTL
 
-CLKD     CLK      /RST     T        I0       I1       I2       I3       I4       I5       I6       GND
-I7       N9       /WE      N8       /OE      TX       B11      B10      J        CLKD     LD       VCC
+CLK      NC       /RST     T        I0       I1       I2       I3       I4       I5       I6       GND
+I7       LD       GO       /OE      B11      A10      TX       B12      B10      J        /WE      VCC
 
 ; Control. There is little of it: an instruction is one cycle, and PC, MAR and the ALU read it themselves. What is left is
 ;
 ;     jumps           they have a second byte, and somebody has to remember what the first one said
 ;     the RAM         when it talks and when it is written
-;     the ROM bank    two bits
+;     the ROM         three bits: which of the eight segments of a ROM bank
+;     A10             the eleventh bit of a row, for MAR has no output left
 ;     TX              the bit that is on the serial line
 ;
-; The clock goes through this chip, and comes back into it by pin 1. So all registers change a little after the oscillator, and by
-; just as much as /WE, which is made from it. A write ends at the moment the registers change, and the RAM's address changes only after
-; that: it has to come through PC and the ROM, or through MAR.
+; The clock is not in any of this. The oscillator itself is on the RAM's /CE: the RAM sleeps in the first half of a cycle, and reads or writes in the
+; second. So a write ends with the clock's edge, and the registers, which change the address and the data, change after it.
 
-; These four are about the next cycle.
+; This one is about this cycle, and for PC alone.
+GO      = /RST * /J * I7 * I6 * I5 * /I4 * T  ; the condition holds. But not for JRH and JRL, which stay in their page:
+        + /RST * /J * I7 * I6 * I5 * /I3 * T  ; RX can change at the very edge, and two bits of PC might not agree
+
+; These are about the next cycle.
 J.R     = RST                             ; nobody does anything in a reset
         + /RST * /J * I7 * I6 * I5 * I4   ; the first byte of a jump, so the next is the second
         + /RST * /J * I7 * I6 * I5 * /I3
         + /RST * /J * I7 * I6 * I5 * /I2  ; (but not of JMX, whose second byte is an instruction too)
 
-LD.R    = /RST * /J * I7 * I6 * I5 * T  ; the condition holds
+LD.R    = /RST * /J * I7 * I6 * I5 * T  ; GO, one cycle later
 
-N8.R    = RST                                ; without LD this sends PC to 0
-        + /RST * /J * I7 * I6 * I5 * T * I0
-
-N9.R    = /RST * /J * I7 * I6 * I5 * T * I1
-
-B10.R   = /RST * J * B10                             ; hold, unless it is a BNK
+B10.R   = /RST * J * B10                             ; hold, unless it is a SEG
         + /RST * I7 * B10
         + /RST * /I6 * B10
         + /RST * /I5 * B10
         + /RST * I4 * B10
         + /RST * /I3 * B10
-        + /RST * /J * /I7 * I6 * I5 * /I4 * I3 * I1  ; BNK
+        + /RST * /J * /I7 * I6 * I5 * /I4 * I3 * I1  ; SEG
 
-B11.R   = /RST * J * B11                             ; hold, unless it is a BNK
+B11.R   = /RST * J * B11                             ; hold, unless it is a SEG
         + /RST * I7 * B11
         + /RST * /I6 * B11
         + /RST * /I5 * B11
         + /RST * I4 * B11
         + /RST * /I3 * B11
-        + /RST * /J * /I7 * I6 * I5 * /I4 * I3 * I2  ; BNK
+        + /RST * /J * /I7 * I6 * I5 * /I4 * I3 * I2  ; SEG
+
+B12.R   = /RST * J * B12                             ; hold, unless it is a SEG
+        + /RST * I7 * B12
+        + /RST * /I6 * B12
+        + /RST * /I5 * B12
+        + /RST * I4 * B12
+        + /RST * /I3 * B12
+        + /RST * /J * /I7 * I6 * I5 * /I4 * I3 * I0  ; SEG
+
+; The top nibble of a row is the first one that LDM takes in, and of that one MAR can't keep bit 2. This is where it stays. Which LDM is the
+; first? Nothing here counts them. It goes by the register: 2, 6, 10 and 14 (binary xx10) are the ones that top nibbles are kept in, and no others are.
+; It lets go together with MAR, so the registers are row 7FF.
+A10.R   = J * A10                                 ; hold, unless it is an LDM of register 2, 6, 10 or 14
+        + I7 * A10
+        + /I6 * A10
+        + /I5 * A10
+        + /I4 * A10
+        + /I1 * A10
+        + I0 * A10
+        + /J * /I7 * I6 * I5 * I4 * I1 * /I0 * T  ; one of these: bit 2 of the nibble
+A10.E   = /I4
 
 TX.R    = RST                                           ; a line at rest is a 1
         + J * TX                                        ; hold, unless it is an OUT
@@ -55,19 +75,16 @@ TX.R    = RST                                           ; a line at rest is a 1
         + /I1 * TX
         + /J * /I7 * I6 * I5 * /I4 * /I3 * I2 * I1 * T  ; OUT: the carry
 
-; These three are about this one.
+; These two are about this cycle.
 OE      = /J * /I5 * /I6      ; LDA, ADC
         + /J * I7 * /I5       ; ADC, SBC
         + /J * I4 * I5 * /I7  ; AND, LDM
         + /J * I4 * I5 * /I6  ; AND, XOR
 
-WE      = /J * /I7 * I6 * /I5 * /CLK * /RST  ; STA, in the second half of the cycle
-
-CLKD    = CLK  ; the clock for all four GALs, this one too
+WE      = /J * /I7 * I6 * /I5 * /RST  ; STA
 
 DESCRIPTION
-   1  CLKD     its own output, by a wire on the board
-   2  CLK      from the oscillator
+   1  CLK      from the oscillator
    3  /RST     from the reset chip
-   4  T        from the ALU: the condition holds. In an OUT: the carry
+   4  T        from the ALU: the condition holds. In an OUT: the carry. In an LDM: bit 2 of the nibble
    5  I0       I0-I7: the ROM's byte

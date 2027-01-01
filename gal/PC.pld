@@ -1,99 +1,105 @@
 GAL22V10
 PC
 
-CLKD     LD       N8       N9       D0       D1       D2       D3       I4       I5       I6       GND
-I7       PC1      PC3      PC5      PC7      PC9      PC8      PC6      PC4      PC2      PC0      VCC
+CLK      GO       LD       /RST     D0       D1       D2       D3       I4       I5       I6       GND
+I7       PC0      PC2      PC4      PC6      PC8      PC9      PC7      PC5      PC3      PC1      VCC
 
-; Program counter, 10 bits: the address in the ROM, less the two bits that choose the ROM bank, which are in CTL.
+; Program counter, 10 bits: the address in the ROM, less the three bits that choose the segment, which are in CTL.
 ;
 ; It counts in every cycle, for every byte of the ROM is used in the cycle that it is read in. There is no fetch.
 ;
-; A jump is two bytes. CTL reads the first, and turns LD on for the second if the condition holds. Then
-;     bits 0 to 3   come from I4-I7, the second byte's high nibble
-;     bits 4 to 7   come from D0-D3, the data bus. Nobody talks there in a plain jump, and then it has the second byte's low nibble,
-;                   through four resistors. In a JMX the RAM talks, and so four bits of the address are whatever it says
-;     bits 8 and 9  come from N8 and N9, where CTL has kept them since the first byte
-;
-; Without LD, N8 on means: go to 0. That is how reset gets here. There is no pin left for it, and N8 is off whenever LD is, but in a reset.
+; A jump is two bytes, and PC changes in two parts:
+;     GO   the first byte, if the jump is taken. Bits 8 and 9, the page, take D0 and D1, and the other eight count on. Nobody talks on the data
+;          bus then, and it has the instruction's own low nibble, through four resistors. So the SECOND BYTE IS FETCHED FROM THE NEW PAGE, one
+;          place further on. The assembler puts it there
+;     LD   the second byte. Bits 0 to 3 come from I4-I7, its high nibble, and bits 4 to 7 from D0-D3, the data bus. In a plain jump that is its
+;          low nibble. In a JMX the RAM talks, and so four bits of the address are whatever it says
 
-PC0.R   = LD * I4           ; a jump
-        + /LD * /N8 * /PC0  ; count
+PC0.R   = LD * I4     ; a jump
+        + /LD * /PC0  ; count
 
-PC1.R   = LD * I5                 ; a jump
-        + /LD * /N8 * PC1 * /PC0  ; stay 1: a lower bit is still 0
-        + /LD * /N8 * /PC1 * PC0  ; count: every lower bit is 1
+PC1.R   = LD * I5           ; a jump
+        + /LD * PC1 * /PC0  ; stay 1: a lower bit is still 0
+        + /LD * /PC1 * PC0  ; count: every lower bit is 1
 
-PC2.R   = LD * I6                       ; a jump
-        + /LD * /N8 * PC2 * /PC0        ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC2 * /PC1
-        + /LD * /N8 * /PC2 * PC0 * PC1  ; count: every lower bit is 1
+PC2.R   = LD * I6                 ; a jump
+        + /LD * PC2 * /PC0        ; stay 1: a lower bit is still 0
+        + /LD * PC2 * /PC1
+        + /LD * /PC2 * PC0 * PC1  ; count: every lower bit is 1
 
-PC3.R   = LD * I7                             ; a jump
-        + /LD * /N8 * PC3 * /PC0              ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC3 * /PC1
-        + /LD * /N8 * PC3 * /PC2
-        + /LD * /N8 * /PC3 * PC0 * PC1 * PC2  ; count: every lower bit is 1
+PC3.R   = LD * I7                       ; a jump
+        + /LD * PC3 * /PC0              ; stay 1: a lower bit is still 0
+        + /LD * PC3 * /PC1
+        + /LD * PC3 * /PC2
+        + /LD * /PC3 * PC0 * PC1 * PC2  ; count: every lower bit is 1
 
-PC4.R   = LD * D0                                   ; a jump
-        + /LD * /N8 * PC4 * /PC0                    ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC4 * /PC1
-        + /LD * /N8 * PC4 * /PC2
-        + /LD * /N8 * PC4 * /PC3
-        + /LD * /N8 * /PC4 * PC0 * PC1 * PC2 * PC3  ; count: every lower bit is 1
+PC4.R   = LD * D0                             ; a jump
+        + /LD * PC4 * /PC0                    ; stay 1: a lower bit is still 0
+        + /LD * PC4 * /PC1
+        + /LD * PC4 * /PC2
+        + /LD * PC4 * /PC3
+        + /LD * /PC4 * PC0 * PC1 * PC2 * PC3  ; count: every lower bit is 1
 
-PC5.R   = LD * D1                                         ; a jump
-        + /LD * /N8 * PC5 * /PC0                          ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC5 * /PC1
-        + /LD * /N8 * PC5 * /PC2
-        + /LD * /N8 * PC5 * /PC3
-        + /LD * /N8 * PC5 * /PC4
-        + /LD * /N8 * /PC5 * PC0 * PC1 * PC2 * PC3 * PC4  ; count: every lower bit is 1
+PC5.R   = LD * D1                                   ; a jump
+        + /LD * PC5 * /PC0                          ; stay 1: a lower bit is still 0
+        + /LD * PC5 * /PC1
+        + /LD * PC5 * /PC2
+        + /LD * PC5 * /PC3
+        + /LD * PC5 * /PC4
+        + /LD * /PC5 * PC0 * PC1 * PC2 * PC3 * PC4  ; count: every lower bit is 1
 
-PC6.R   = LD * D2                                               ; a jump
-        + /LD * /N8 * PC6 * /PC0                                ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC6 * /PC1
-        + /LD * /N8 * PC6 * /PC2
-        + /LD * /N8 * PC6 * /PC3
-        + /LD * /N8 * PC6 * /PC4
-        + /LD * /N8 * PC6 * /PC5
-        + /LD * /N8 * /PC6 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5  ; count: every lower bit is 1
+PC6.R   = LD * D2                                         ; a jump
+        + /LD * PC6 * /PC0                                ; stay 1: a lower bit is still 0
+        + /LD * PC6 * /PC1
+        + /LD * PC6 * /PC2
+        + /LD * PC6 * /PC3
+        + /LD * PC6 * /PC4
+        + /LD * PC6 * /PC5
+        + /LD * /PC6 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5  ; count: every lower bit is 1
 
-PC7.R   = LD * D3                                                     ; a jump
-        + /LD * /N8 * PC7 * /PC0                                      ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC7 * /PC1
-        + /LD * /N8 * PC7 * /PC2
-        + /LD * /N8 * PC7 * /PC3
-        + /LD * /N8 * PC7 * /PC4
-        + /LD * /N8 * PC7 * /PC5
-        + /LD * /N8 * PC7 * /PC6
-        + /LD * /N8 * /PC7 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6  ; count: every lower bit is 1
+PC7.R   = LD * D3                                               ; a jump
+        + /LD * PC7 * /PC0                                      ; stay 1: a lower bit is still 0
+        + /LD * PC7 * /PC1
+        + /LD * PC7 * /PC2
+        + /LD * PC7 * /PC3
+        + /LD * PC7 * /PC4
+        + /LD * PC7 * /PC5
+        + /LD * PC7 * /PC6
+        + /LD * /PC7 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6  ; count: every lower bit is 1
 
-PC8.R   = LD * N8                                                           ; a jump
-        + /LD * /N8 * PC8 * /PC0                                            ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC8 * /PC1
-        + /LD * /N8 * PC8 * /PC2
-        + /LD * /N8 * PC8 * /PC3
-        + /LD * /N8 * PC8 * /PC4
-        + /LD * /N8 * PC8 * /PC5
-        + /LD * /N8 * PC8 * /PC6
-        + /LD * /N8 * PC8 * /PC7
-        + /LD * /N8 * /PC8 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6 * PC7  ; count: every lower bit is 1
+PC8.R   = GO * D0                                                           ; a jump's first byte: the page, at once
+        + LD * PC8                                                          ; its second byte: stay
+        + /GO * /LD * PC8 * /PC0                                            ; stay 1: a lower bit is still 0
+        + /GO * /LD * PC8 * /PC1
+        + /GO * /LD * PC8 * /PC2
+        + /GO * /LD * PC8 * /PC3
+        + /GO * /LD * PC8 * /PC4
+        + /GO * /LD * PC8 * /PC5
+        + /GO * /LD * PC8 * /PC6
+        + /GO * /LD * PC8 * /PC7
+        + /GO * /LD * /PC8 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6 * PC7  ; count
 
-PC9.R   = LD * N9                                                                 ; a jump
-        + /LD * /N8 * PC9 * /PC0                                                  ; stay 1: a lower bit is still 0
-        + /LD * /N8 * PC9 * /PC1
-        + /LD * /N8 * PC9 * /PC2
-        + /LD * /N8 * PC9 * /PC3
-        + /LD * /N8 * PC9 * /PC4
-        + /LD * /N8 * PC9 * /PC5
-        + /LD * /N8 * PC9 * /PC6
-        + /LD * /N8 * PC9 * /PC7
-        + /LD * /N8 * PC9 * /PC8
-        + /LD * /N8 * /PC9 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6 * PC7 * PC8  ; count: every lower bit is 1
+PC9.R   = GO * D1                                                                 ; a jump's first byte: the page, at once
+        + LD * PC9                                                                ; its second byte: stay
+        + /GO * /LD * PC9 * /PC0                                                  ; stay 1: a lower bit is still 0
+        + /GO * /LD * PC9 * /PC1
+        + /GO * /LD * PC9 * /PC2
+        + /GO * /LD * PC9 * /PC3
+        + /GO * /LD * PC9 * /PC4
+        + /GO * /LD * PC9 * /PC5
+        + /GO * /LD * PC9 * /PC6
+        + /GO * /LD * PC9 * /PC7
+        + /GO * /LD * PC9 * /PC8
+        + /GO * /LD * /PC9 * PC0 * PC1 * PC2 * PC3 * PC4 * PC5 * PC6 * PC7 * PC8  ; count
+
+; All ten are 0 at once. Reset may end just as the clock rises. Then only PC0 can have seen the edge or not, and CTL may think otherwise about it.
+; So the first two bytes of a ROM bank may be left out, and have to be NOPs.
+AR = RST
 
 DESCRIPTION
-   1  CLKD     the clock, from CTL
-   2  LD       from CTL: jump
-   3  N8       N8 and N9 from CTL: the top of the address to jump to
+   1  CLK      from the oscillator
+   2  GO       from CTL: this is a jump's first byte, and it is taken
+   3  LD       from CTL: this is the second byte of one that is taken
+   4  /RST     from the reset chip
    5  D0       D0-D3: the data bus
    9  I4       I4-I7: the ROM's high nibble
