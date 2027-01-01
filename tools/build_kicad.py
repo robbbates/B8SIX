@@ -43,13 +43,13 @@ def run(name, first, last):
 
 ROWS = 13                                       # pins on the left and the right of each of these, so that the rows stand level
 SIDES = {
-    'U1': dict(top=['LD', 'N8', 'N9', 'CLKD', 0, 'VCC'], left=[], right=[*run('PC', 0, 9)], bottom=[*run('I', 4, 7), 0, *run('D', 0, 3), 0, 'GND']),
-    'U5': dict(top=['~{WE}', 0, 'VCC'], left=run('A', 0, 9), right=['A10', 'A11'], bottom=[*run('DQ', 0, 7), 0, 0, '~{CE}', '~{OE}', *run('A', 12, 18), 'GND']),
-    'U4': dict(top=['CLK', '~{RST}', 'T', 0, 'CLKD', 0, 'VCC'], left=['B10', 'B11'], right=['J', 'LD', 'N8', 'N9', 0, '~{OE}', '~{WE}', 0, 'TX', 0, 'CLKD'],
+    'U1': dict(top=['~{RST}', 'LD', 'GO', 'CLK', 0, 'VCC'], left=[], right=[*run('PC', 0, 9)], bottom=[*run('I', 4, 7), 0, *run('D', 0, 3), 0, 'GND']),
+    'U5': dict(top=['~{WE}', 0, 'VCC'], left=run('A', 0, 9), right=['A10', 'A11', 'A12', 0, *run('A', 13, 16)], bottom=[*run('DQ', 0, 7), 0, 0, '~{CE}', '~{OE}', 'A17', 'A18', 'GND']),
+    'U4': dict(top=['CLK', '~{RST}', 'T', 0, 'NC', 0, 'VCC'], left=['B10', 'B11', 'B12'], right=['J', 'LD', 'GO', 0, '~{OE}', '~{WE}', 0, 'A10', 0, 'TX'],
                bottom=[*run('I', 0, 7), 0, 'GND']),
-    'U2': dict(top=[*run('I', 4, 7), 0, *run('D', 0, 3), 0, 'VCC'], left=['NC'], right=run('A', 0, 9), bottom=['J', 'CLKD', 0, 'GND']),
-    'U6': dict(top=[*run('DQ', 0, 3), 0, *run('A', 10, 13), 0, 'VCC'], left=run('A', 0, 9), right=[*run('DQ', 4, 7), 0, '~{OE}', '~{WE}'], bottom=['~{CE}', 'A14', 'GND']),
-    'U3': dict(top=[*run('D', 0, 3), 0, *run('Q', 0, 3), 0, *run('I', 4, 7), 0, 'VCC'], left=[*run('C', 0, 3), 'CY', 0, 'NC'], right=['T', 'RX'], bottom=['J', 'CLKD', 0, 'GND']),
+    'U2': dict(top=[*run('I', 4, 7), 0, *run('D', 0, 3), 0, 'VCC'], left=['NC'], right=run('A', 0, 9), bottom=['J', 'CLK', 0, 'GND']),
+    'U6': dict(top=[*run('DQ', 0, 3), 0, *run('A', 11, 14), 0, 'VCC'], left=run('A', 0, 10), right=[*run('DQ', 4, 7), 0, '~{OE}', '~{WE}', '~{CE}'], bottom=['GND']),
+    'U3': dict(top=[*run('D', 0, 3), 0, *run('Q', 0, 3), 0, *run('I', 4, 7), 0, 'VCC'], left=[*run('C', 0, 3), 'CY', 0, 'NC'], right=['T', 'RX'], bottom=['J', 'CLK', 0, 'GND']),
 }
 
 
@@ -80,7 +80,7 @@ def layout(ref):
     left, right = [], []
     signals = {n: v for n, v in table.items() if v[2] != 'power_in'}
     order = lambda n: [int(t) if t.isdigit() else t for t in re.split(r'(\d+)', signals[n][0].strip('~{}'))]
-    clock = [n for n in signals if signals[n][0] in ('CLK', 'CLKD') and signals[n][2] == 'input']
+    clock = [n for n in signals if signals[n][0] == 'CLK' and signals[n][2] == 'input']
     data = sorted((n for n in signals if re.fullmatch(r'D\d', signals[n][0])), key=order)
     reset = [n for n in signals if signals[n][0] in ('RESET', '~{RST}') and signals[n][2] == 'input']
     unused = [n for n in signals if signals[n][2] in ('no_connect', 'passive')]
@@ -361,7 +361,7 @@ def draw():
     d.bus((first, upper - tall + 3 * G), (first, upper - tall + 14 * G))
     d.label('PC[0..9]', first, upper - tall + 3 * G, 'right')
     d.bus((first, lower - tall + 3 * G), (first, lower - tall + 14 * G))
-    d.label('A[0..9]', first, lower - tall + 3 * G, 'right')
+    d.label('A[0..10]', first, lower - tall + 3 * G, 'right')
     # R2 to R5, from one bus to the other
     for i in range(4):
         x, middle = g(196) + i * 5 * G, (byte + data) / 2
@@ -375,36 +375,46 @@ def draw():
     d.text('When neither the RAM nor A talks, these\nput the ROM\'s low nibble on the data bus', g(146), byte + 13, 1.5)
     beside = lambda dx=2.5: ((dx, -1.3, 'left'), (dx, 1.3, 'left'))
     # the parts around it
-    d.box(12, 238, 104, 286, 'PULL-UPS OF THE ROW')
-    d.small('RN1', g(54), g(264), 0, ((-20, 0, ''), (-20, 3, '')))
-    d.text('When MAR lets go, these make row 3FF: the registers', 16, 284, 1.5)
-    d.box(108, 238, 232, 286, 'RESET AND CLOCK')
-    d.chip('U7', g(126), g(262))
-    d.small('SW1', g(160), g(252), 0, ((0, -4, ''), (0, 4, '')))
-    d.chip('X1', g(182), g(262))
-    d.small('R1', g(214), g(252), 90, ((0, -3, ''), (0, 3, '')))
-    d.text('CTL passes the clock on, late by the same delay as /WE, through R1 to all four GALs', 112, 284, 1.5)
-    d.box(236, 238, 297, 286, 'SERIAL LINE')
-    d.small('J1', g(256), g(262), 180, ((0, -11, ''), (0, 11, '')))
-    d.small('R6', g(284), g(258), 0, beside())
-    d.text('J1 fits a TTL-232R-5V cable, black wire on pin 1', 239, 284, 1.5)
+    d.box(12, 238, 84, 286, 'PULL-UPS OF THE ROW')
+    d.small('RN1', g(44), g(264), 0, ((-20, 0, ''), (-20, 3, '')))
+    d.small('R7', g(75), g(264), 0, beside())
+    d.text('When MAR lets go: row 7FF, the registers', 16, 284, 1.5)
+    d.box(87, 238, 172, 286, 'RESET AND CLOCK')
+    d.chip('U7', g(100), g(262))
+    d.small('SW1', g(125), g(252), 0, ((0, -4, ''), (0, 4, '')))
+    d.chip('X1', g(141), g(264))
+    d.small('R1', g(160), g(252), 90, ((0, -3, ''), (0, 3, '')))
+    d.text('To all four GALs, and to the RAM: a write ends with the edge', 90, 284, 1.5)
+    d.box(175, 238, 226, 286, 'SERIAL LINE')
+    d.small('J1', g(192), g(262), 180, ((0, -11, ''), (0, 11, '')))
+    d.small('R6', g(219), g(258), 0, beside())
+    d.text('J1: TTL-232R-5V, black on pin 1', 178, 284, 1.5)
+    d.box(229, 238, 300, 286, 'ROM BANK TOGGLES')
+    for k in range(4):
+        d.small(f'SW{k + 2}', g(246) + k % 2 * 10 * G, g(253) + k // 2 * 6 * G, 180, ((0, -5.2, ''), (0, 5.4, '')))
+    d.small('RN2', g(292), g(262), 0, ((0, -11, ''), (0, -8.5, '')))
+    d.text('At +5V a toggle counts what it says', 232, 284, 1.5)
     edge = right_end + 4
     d.box(edge, 24, 407, 232, 'POWER')
-    d.small('J2', g(388), g(42), 0, ((3, -1.3, 'left'), (3, 1.3, 'left')))
-    d.small('JP1', g(388), g(60), 0, ((3, -1.3, 'left'), (3, 1.3, 'left')))
-    d.text('Fit CABLE POWER for 5 V from\nthe USB cable, and then\nnothing on J2', edge + 3, 78, 1.5)
+    d.small('J2', g(374), g(44), 0, ((0, -7, ''), (0, 7.5, '')))
+    d.small('F1', g(384), g(62), 90, ((0, -3.5, ''), (0, 3.5, '')))
+    d.small('D1', g(366), g(84), 90, beside(8.5))
+    d.small('R8', g(386), g(80), 0, beside())
+    d.small('D2', g(386), g(100), 90, beside(8.5))
+    d.small('JP1', g(390), g(120), 0, ((3, -1.3, 'left'), (3, 1.3, 'left')))
+    d.text('Fit CABLE POWER for 5 V from the\nUSB cable, and then nothing on J2', edge + 2, 130, 1.3)
     for i, ref in enumerate(list(design.DECOUPLES) + ['C8']):
-        x, y = g(edge + 8) + i % 2 * 9 * G, g(98) + i // 2 * 10 * G
+        x, y = g(edge + 6) + i % 3 * 6 * G, g(150) + i // 3 * 10 * G
         d.small(ref, x, y, 0, beside())
         if ref in design.DECOUPLES:
             d.text(design.DECOUPLES[ref], x + 2.5, y + 5, 1.2)
     for n, (net, x) in enumerate((('+5V', 368), ('GND', 386))):
         d.use('power:PWR_FLAG')
-        x, y = g(x), g(212)
+        x, y = g(x), g(219)
         d.symbol('power:PWR_FLAG', f'#FLG{n + 1}', 'PWR_FLAG', x, y, 0, fields=((0, 0, ''), (0, -4, '')), numbers=['1'])
         d.wire(x, y, x, y + G)
         d.power(net, x, y + G, 'bottom')
-    title = (f'(title_block (title "B8SIX") (date "2026-12-31") (rev "1") (company "Robb Bates")\n'
+    title = (f'(title_block (title "B8SIX") (date "2027-01-01") (rev "2") (company "Robb Bates")\n'
              f'(comment 1 "A 4-bit computer on six chips") (comment 2 "Drawn by tools/build_kicad.py from the GAL sources"))')
     library = '\n'.join(text for text, _ in d.library.values())
     sheet = (f'(kicad_sch (version 20230121) (generator eeschema)\n(uuid {SHEET})\n(paper "A3")\n{title}\n(lib_symbols\n{library}\n)\n'

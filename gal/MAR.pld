@@ -1,18 +1,18 @@
 GAL22V10
 MAR
 
-CLKD     J        I4       I5       I6       I7       D0       D1       D2       D3       NC       GND
-NC       A1       A3       A5       A7       A9       A8       A6       A4       A2       A0       VCC
+CLK      I5       I7       I6       J        I4       D0       NC       NC       D2       D1       GND
+D3       A0       A2       A4       A7       A9       A8       A6       A5       A3       A1       VCC
 
-; Memory address register, 10 bits: a row of the RAM. Which of the 16 columns is for the instruction's low nibble to say, and
-; that goes straight from the ROM to the RAM's A10-A13. So this chip has nothing to do with it.
+; Memory address register, 10 bits: a row of the RAM. The eleventh bit of the row, A10, is in CTL. Which of the 16 columns it is, is for the
+; instruction's low nibble to say, and that goes straight from the ROM to the RAM's A11-A14. So this chip has nothing to do with it.
 ;
 ; It reads the instruction itself. Two codes are for it:
-;     0111 cccc   LDM     everything moves up four places, and the nibble on the bus comes in at the bottom
+;     0111 rrrr   LDM     everything moves up four places, and the nibble on the bus comes in at the bottom
 ;     0110 xxx1   INM     count up
 ;
 ; It talks to the RAM only when I4 is 0. Every instruction that means a register has I4 = 1. Then this chip lets go of
-; all ten lines, the resistors of RN1 pull them up, and the RAM sees the last row, 3FF. That is where the registers are.
+; all ten lines, the resistors of RN1 pull them up, and the RAM sees the last row, 7FF. That is where the registers are.
 ; So the row that is in here is not lost while a register is used.
 
 A0.R    = J * A0                               ; hold: this byte is the second of a jump
@@ -151,7 +151,7 @@ A9.R    = J * A9                                                                
 A9.E    = /I4
 
 DESCRIPTION
-   1  CLKD     the clock, from CTL
+   1  CLK      from the oscillator
    2  J        from CTL: this byte is the second of a jump
    3  I4       I4-I7: the ROM's high nibble
    7  D0       D0-D3: the data bus. In an INM it has the instruction's own low nibble

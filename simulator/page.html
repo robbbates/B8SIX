@@ -5,75 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>B8SIX</title>
 <style>
-:root { --bg: #f3f1ea; --ink: #23261f; --soft: #64685c; --line: #cfcbbd; --panel: #fbfaf5; --screen: #10180f; --glow: #b9f29a; --key: #2c6a3c; --keyink: #fff; }
-@media (prefers-color-scheme: dark) { :root { --bg: #171a15; --ink: #e6e8dd; --soft: #9da393; --line: #363b31; --panel: #1f231c; --screen: #0a0f09; --key: #8fd07c; --keyink: #10180f; } }
+:root { --bg: #e3f2ff; --bg2: #c4e3ff; --ink: #0d2f5c; --soft: #41658f; --line: #a9d0f5; --panel: #ffffff; --screen: #0a2a66; --glow: #e6f5ff; --key: #1b7cf0; --keydeep: #0f57b4; --keyink: #ffffff; --sun: #ffd23f; --sundeep: #d69a00; --sunink: #3b2a00; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0c2a58; --bg2: #123a78; --ink: #e8f4ff; --soft: #a6c8ee; --line: #2c5c9f; --panel: #16407f; --screen: #061a41; --key: #3f97ff; --keydeep: #1a62c2; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px 28px; }
+body { margin: 0; background: linear-gradient(var(--bg2), var(--bg) 340px) no-repeat var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 1160px; margin: 0 auto; padding: 18px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px 28px; }
 header { grid-column: 1 / -1; }
-h1 { margin: 0; font-size: 30px; letter-spacing: .02em; }
-header p { margin: 2px 0 0; color: var(--soft); max-width: 66ch; }
+h1 { margin: 0; font-size: 34px; line-height: 1.1; letter-spacing: .01em; }
+h1 i { font-style: normal; color: var(--key); }
+header p { margin: 4px 0 0; color: var(--soft); max-width: 70ch; }
 h2 { font-size: 15px; margin: 0 0 6px; }
-#frame { background: var(--screen); border-radius: 10px; padding: 14px; cursor: text; outline-offset: 3px; }
-#frame:focus-within { outline: 2px solid var(--key); }
+section { min-width: 0; }
+#frame { scroll-margin: 6px; background: var(--screen); border: 4px solid var(--key); border-radius: 16px; padding: 10px; cursor: text; outline-offset: 3px; overflow: hidden; }
+#frame:focus-within { border-color: var(--sun); }
 #screen { margin: 0; color: var(--glow); font: 14px/1.25 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow: hidden; }
-#screen b { background: var(--glow); color: var(--screen); font-weight: inherit; }
+#screen b { background: var(--sun); color: var(--screen); font-weight: inherit; }
 #typed { position: absolute; opacity: 0; width: 1px; height: 1px; border: 0; padding: 0; font-size: 16px; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
-button, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 7px 12px; min-height: 40px; cursor: pointer; }
-button:hover { border-color: var(--soft); }
-button.main { background: var(--key); color: var(--keyink); border-color: var(--key); font-weight: 600; }
-select { width: 100%; }
-button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
-aside > div { padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
-aside > div:last-child { border: 0; }
-#about { color: var(--soft); font-size: 14px; margin: 8px 0 10px; }
-textarea { width: 100%; height: 130px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px; resize: vertical; margin-top: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+button, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-height: 42px; cursor: pointer; }
+button:hover { border-color: var(--key); }
+button.main { background: var(--sun); color: var(--sunink); border: 0; box-shadow: 0 3px 0 var(--sundeep); font-weight: 700; }
+button.main:active { transform: translateY(3px); box-shadow: none; }
+#which { flex: 1 1 200px; min-width: 0; font-weight: 600; }
+button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+#board { display: none; }
+#pad { display: none; margin: 14px 0 6px; flex-direction: column; gap: 9px; align-items: center; }
+#pad div { display: flex; gap: 8px; justify-content: center; width: 100%; }
+#pad button { flex: 1 1 0; max-width: 104px; min-width: 0; min-height: 54px; padding: 4px 2px; border: 0; border-radius: 14px; background: var(--key); color: var(--keyink); box-shadow: 0 4px 0 var(--keydeep); font-weight: 700; font-size: 18px; line-height: 1.1; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#pad button small { display: block; font-size: 12px; font-weight: 600; opacity: .92; }
+#pad button.down { transform: translateY(4px); box-shadow: none; }
+#pad span { flex: 1 1 0; max-width: 104px; }
+#pad .many { gap: 4px; } #pad .many button { min-height: 46px; border-radius: 9px; }
+aside > div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+#about { color: var(--soft); font-size: 14px; margin: 0 0 10px; }
+#note { font-size: 14px; margin: 0 0 10px; font-weight: 600; } #note:empty { display: none; }
+textarea#text { width: 100%; height: 130px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px; resize: vertical; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
-td { padding: 3px 0; vertical-align: top; } td:first-child { color: var(--soft); width: 44%; } td:last-child { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-ul { margin: 0; padding-left: 18px; font-size: 14px; } code { font-family: ui-monospace, Menlo, Consolas, monospace; }
-@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+td { padding: 3px 0; vertical-align: top; } td:first-child { width: 46%; } .mono td:last-child { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; }
+#toggles { display: flex; gap: 14px; margin: 4px 0 8px; }
+#toggles label { display: flex; flex-direction: column; align-items: center; font-size: 13px; cursor: pointer; }
+#toggles input { appearance: none; -webkit-appearance: none; width: 26px; height: 46px; margin: 0 0 2px; border-radius: 13px; background: var(--line); position: relative; cursor: pointer; }
+#toggles input::after { content: ""; position: absolute; left: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--panel); transition: bottom .12s; }
+#toggles input:checked { background: var(--sun); } #toggles input:checked::after { bottom: 23px; }
+#toggles input:focus-visible { outline: 3px solid var(--key); }
+.small { font-size: 14px; color: var(--soft); margin: 0; }
+@media (max-width: 860px), (pointer: coarse) { #pad { display: flex; } #board { display: inline-block; } }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 10px 40px; } #frame { padding: 6px; border-width: 3px; border-radius: 12px; } h1 { font-size: 28px; } header p { font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
 <header>
-<h1>B8SIX</h1>
+<h1>B8S<i>IX</i></h1>
 <p>A 4-bit computer on six chips: four 22V10s, a ROM and a RAM. There is no UART: the ROM makes each bit of what you see by counting cycles, and this page listens to that line.</p>
 </header>
 <section>
+<div class="row"><select id="which" aria-label="A program"></select><button class="main" id="run">Type it in and run it</button></div>
 <div id="frame"><pre id="screen" aria-label="The terminal"></pre><textarea id="typed" aria-label="Type to the machine" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
+<div id="pad" aria-label="The keys of this program"></div>
 <div class="row">
 <button id="reset">RESET</button>
 <button id="speed" aria-pressed="false">Speed: real</button>
+<button data-key="&#7;">Run again</button>
 <button data-key="&#13;">Return</button>
 <button data-key="&#27;">Esc</button>
 <button data-key="&#3;">Ctrl-C</button>
+<button id="board">Keyboard</button>
 </div>
 </section>
 <aside>
 <div>
-<h2><label for="which">A program from the B8S Lite collection</label></h2>
-<select id="which"></select>
+<h2>This program</h2>
 <p id="about"></p>
-<button class="main" id="run">Type it in and run it</button>
+<p id="note" role="status"></p>
 <textarea id="text" aria-label="The program's text" spellcheck="false"></textarea>
 </div>
 <div>
 <h2>At the &gt; prompt</h2>
-<ul>
-<li><code>N</code> a new program: type it, and end with Esc</li>
-<li><code>A</code> add to the end of it. Backspace takes away</li>
-<li><code>L</code> list, <code>G</code> go</li>
-<li>RESET stops anything, and keeps the program</li>
-</ul>
+<table>
+<tr><td><code>1 2+#</code></td><td>Runs at once. Begin with a space if it begins with a digit</td></tr>
+<tr><td><code>12 text</code></td><td>Goes in as line 12. <code>12</code> alone takes it out</td></tr>
+<tr><td>Ctrl-L, Ctrl-G</td><td>List, and go</td></tr>
+<tr><td><code>12</code> Ctrl-E</td><td>Change line 12. The arrow keys work</td></tr>
+<tr><td>Ctrl-N</td><td>New program</td></tr>
+<tr><td>&uarr;</td><td>The last line again</td></tr>
+</table>
 </div>
 <div>
+<h2>The four toggles</h2>
+<div id="toggles"></div>
+<p class="small" id="bank"></p>
+</div>
+<div class="mono">
 <h2>Inside</h2>
 <table>
 <tr><td>Cycles</td><td id="cycles"></td></tr>
 <tr><td>Time on the machine</td><td id="time"></td></tr>
-<tr><td>PC, and the ROM bank</td><td id="pc"></td></tr>
+<tr><td>Segment and PC</td><td id="pc"></td></tr>
 <tr><td>A, carry, MAR</td><td id="a"></td></tr>
 <tr><td>T, the stack's top</td><td id="top"></td></tr>
 </table>
@@ -82,14 +112,21 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; } code { font-family: ui-mo
 </main>
 <script>
 /*MACHINE*/
-const ROM = Uint8Array.from(atob('/*ROM*/'), c => c.charCodeAt(0));
+const BANKS = /*BANKS*/;                // ROM bank: its name, the longest program, and its 8192 bytes in base64. The others are copies of ROM bank 0, as in rom/flash.bin
+const ROM = new Uint8Array(16 * 8192);
+for (let n = 0; n < 16; n++) ROM.set(Uint8Array.from(atob((BANKS[n] || BANKS[0]).rom), c => c.charCodeAt(0)), n * 8192);
 const PROGRAMS = /*PROGRAMS*/;
+const KEYS = /*KEYS*/;
 const $ = id => document.getElementById(id);
 
 // ---- the terminal: 80 by 24, and the few ANSI codes that the programs use
 const COLS = 80, ROWS = 24;
-let cells, x, y, code, cursor, dirty;
-function wipe() { cells = Array.from({ length: ROWS }, () => Array(COLS).fill(' ')); x = y = 0; code = null; cursor = true; dirty = true; }
+let cells, x, y, code, cursor, dirty, wide, tall;
+// On a phone 80 columns would be too small to read. So there the screen is only as wide and as high as what has been printed
+const small = matchMedia('(max-width: 860px)');
+const columns = () => small.matches ? [32, 40, 48, 64, 80].find(n => n >= wide) : COLS;
+const rows = () => small.matches ? Math.min(ROWS, Math.max(10, tall)) : ROWS;
+function wipe() { cells = Array.from({ length: ROWS }, () => Array(COLS).fill(' ')); x = y = 0; code = null; cursor = true; dirty = true; wide = tall = 0; fit(); }
 function show(c) {
   dirty = true;
   if (code !== null) {
@@ -106,27 +143,35 @@ function show(c) {
   if (c === '\r') x = 0;
   else if (c === '\n') down();
   else if (c === '\b') x = Math.max(0, x - 1);
-  else if (c >= ' ' && c < '\x7f') { if (x === COLS) { x = 0; down(); } cells[y][x++] = c; }
+  else if (c >= ' ' && c < '\x7f') { if (x === COLS) { x = 0; down(); } cells[y][x++] = c; if (c !== ' ' && (x > wide || y >= tall)) { const before = columns() * 100 + rows(); wide = Math.max(wide, x); tall = Math.max(tall, y + 1); if (columns() * 100 + rows() !== before) fit(); } }
 }
 function down() { if (y < ROWS - 1) y++; else { cells.shift(); cells.push(Array(COLS).fill(' ')); } }
 const safe = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function draw() {
   if (!dirty) return; dirty = false;
-  $('screen').innerHTML = cells.map((r, i) => {
-    const s = r.join(''); if (i !== y || !cursor) return safe(s);
-    const at = Math.min(x, COLS - 1); return safe(s.slice(0, at)) + '<b>' + safe(s[at]) + '</b>' + safe(s.slice(at + 1));
+  $('screen').innerHTML = cells.slice(0, rows()).map((r, i) => {
+    const s = r.join('').slice(0, columns()); if (i !== y || !cursor) return safe(s);
+    const at = Math.min(x, columns() - 1); return safe(s.slice(0, at)) + '<b>' + safe(s[at]) + '</b>' + safe(s.slice(at + 1));
   }).join('\n');
 }
-function fit() { const e = $('screen'), w = $('frame').clientWidth - 28; e.style.fontSize = '10px'; const probe = document.createElement('span'); probe.textContent = '0'.repeat(COLS); e.append(probe); const size = Math.min(17, 10 * w / probe.getBoundingClientRect().width); probe.remove(); e.style.fontSize = size + 'px'; dirty = true; }
+function fit() {
+  const e = $('screen'), w = $('frame').clientWidth - 2 * parseFloat(getComputedStyle($('frame')).paddingLeft), n = columns();
+  e.style.fontSize = '10px';
+  const probe = document.createElement('span'); probe.textContent = '0'.repeat(n); e.append(probe);
+  let size = Math.min(17, 10 * w / probe.getBoundingClientRect().width); probe.remove();
+  if (small.matches) size = Math.max(7, Math.min(size, (innerHeight - $('pad').offsetHeight - 50) / rows() / 1.25));        // the screen and the keys together
+  e.style.fontSize = Math.floor(size * 20) / 20 + 'px'; dirty = true;
+}
 
 // ---- the machine, and somebody who types a program into it
 const m = new Machine(ROM);
 let heard = '', plan = [], fast = 1, resting = 0;
-m.onchar = c => { const s = String.fromCharCode(c); show(s); heard = (heard + s).slice(-8); if (plan.length && heard.endsWith(plan[0][0])) { resting = m.cycles + 6000; } };
+m.onchar = c => { const s = String.fromCharCode(c); show(s); heard = (heard + s).slice(-8); if (plan.length && heard.endsWith(plan[0][0])) { if (plan.length > 1) resting = m.cycles + 6000; else { plan = []; wipe(); } } };
 function reset() { m.reset(); m.line.length = 0; m.inBits = null; heard = ''; plan = []; resting = 0; wipe(); }
+// Ctrl-R, and the machine goes to a new line. Then the text, which ends with Ctrl-Z, and it has its > again. Ctrl-G runs it
 function typeAndRun(text) {
   reset();
-  plan = [['\r\n>', 'N'], ['N\r\n', text.replace(/\r?\n/g, '\r') + '\x1b'], ['\r\n>', 'G']];
+  plan = [['\r\n>', '\x12'], ['\r\n', text.replace(/\r?\n/g, '\r') + '\x1a'], ['\r\n>', '\x07'], ['\r\n', '']];
 }
 let last = performance.now();
 function frame(now) {
@@ -134,7 +179,7 @@ function frame(now) {
   const end = m.cycles + ms * 1843.2 * fast, stop = performance.now() + 30;
   while (m.cycles < end) {
     for (let i = 0; i < 400; i++) m.step();
-    if (resting && m.cycles > resting) { resting = 0; heard = ''; for (const c of plan.shift()[1]) m.send(c.charCodeAt(0)); }
+    if (resting && m.cycles > resting) { resting = 0; heard = ''; const part = plan.shift()[1]; for (const c of part) m.send(c.charCodeAt(0)); }
     if (performance.now() > stop) break;
   }
   draw(); inside(); requestAnimationFrame(frame);
@@ -145,29 +190,80 @@ function inside() {
   if (tick++ % 6) return;
   $('cycles').textContent = m.cycles.toLocaleString('en-US');
   $('time').textContent = (m.cycles / 1843200).toFixed(1) + ' s';
-  $('pc').textContent = hex(m.pc, 3) + '  ' + m.bank;
+  $('pc').textContent = m.segment + ':' + hex(m.pc, 3);
   $('a').textContent = `${hex(m.a, 1)}  ${m.cy}  ${hex(m.mar, 3)}`;
-  $('top').textContent = [3, 2, 1, 0].map(c => hex(m.ram[c << 10 | 1023], 1)).join('');
+  $('top').textContent = [14, 2, 1, 0].map(c => hex(m.ram[c << 11 | 2047], 1)).join('');
 }
 
 // ---- keys and buttons
-const typed = $('typed');
+const typed = $('typed'), send = c => m.send(c.charCodeAt(0));
+const focus = () => { if (matchMedia('(pointer: fine)').matches) typed.focus({ preventScroll: true }); };      // (on a phone that would bring up the keyboard)
 $('frame').addEventListener('pointerup', () => typed.focus({ preventScroll: true }));
+$('board').addEventListener('click', () => typed.focus({ preventScroll: true }));
+const SPECIAL = { Enter: '\r', Escape: '\x1b', Backspace: '\b', Tab: '\t', ArrowUp: '\x1b[A', ArrowDown: '\x1b[B', ArrowRight: '\x1b[C', ArrowLeft: '\x1b[D', Home: '\x1b[H', End: '\x1b[F', Delete: '\x1b[3~' };
 typed.addEventListener('keydown', e => {
-  const special = { Enter: '\r', Escape: '\x1b', Backspace: '\b' }[e.key];
-  let c = special || (e.ctrlKey && /^[a-z]$/i.test(e.key) && e.key.toLowerCase() === 'c' ? '\x03' : '');
-  if (c) { m.send(c.charCodeAt(0)); e.preventDefault(); }
+  const ctrl = e.ctrlKey && !e.altKey && !e.metaKey && /^[a-z]$/i.test(e.key) && !/^[v]$/i.test(e.key) ? String.fromCharCode(e.key.toUpperCase().charCodeAt(0) - 64) : '';
+  const c = e.key === 'Tab' && e.shiftKey ? '' : SPECIAL[e.key] || ctrl;
+  if (c) { for (const k of c) send(k); e.preventDefault(); }
 });
-typed.addEventListener('input', () => { for (const c of typed.value.replace(/\r?\n/g, '\r')) m.send(c.charCodeAt(0)); typed.value = ''; });
-document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => { m.send(b.dataset.key.charCodeAt(0)); typed.focus({ preventScroll: true }); }));
-$('reset').addEventListener('click', () => { const p = [3, 2, 1, 0]; reset(); typed.focus({ preventScroll: true }); });
-$('speed').addEventListener('click', () => { fast = fast === 1 ? 8 : 1; $('speed').textContent = fast === 1 ? 'Speed: real' : 'Speed: 8 times'; $('speed').setAttribute('aria-pressed', fast !== 1); typed.focus({ preventScroll: true }); });
-PROGRAMS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = `${p.name}, ${p.text.length} characters`; $('which').append(o); });
-function pick() { const p = PROGRAMS[$('which').value]; $('about').textContent = p.about; $('text').value = p.text; }
+typed.addEventListener('input', () => { for (const c of typed.value.replace(/\r?\n/g, '\r')) send(c); typed.value = ''; });
+document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => { send(b.dataset.key); focus(); }));
+$('reset').addEventListener('click', () => { reset(); focus(); });
+$('speed').addEventListener('click', () => { fast = fast === 1 ? 8 : 1; $('speed').textContent = fast === 1 ? 'Speed: real' : 'Speed: 8 times'; $('speed').setAttribute('aria-pressed', fast !== 1); focus(); });
+
+// The pad: the keys of the program that is chosen, from simulator/keys.json. A key that is held down repeats
+const NAMED = { SP: [' ', 'Space'], CR: ['\r', 'Return'], BS: ['\b', '\u232b'], TAB: ['\t', 'Tab'], ESC: ['\x1b', 'Esc'] };
+function pad(name) {
+  let rows = KEYS[name] || [['SP', 'CR']];
+  if (typeof rows === 'string') rows = KEYS[rows];
+  $('pad').replaceChildren(...rows.map(row => {
+    const div = document.createElement('div'); if (row.length > 6) div.className = 'many';
+    div.append(...row.map(key => {
+      if (!key) return document.createElement('span');
+      const at = key.indexOf(' '), first = at < 0 ? key : key.slice(0, at), says = at < 0 ? '' : key.slice(at + 1);
+      const [code, big] = NAMED[first] || [first, first];
+      const b = document.createElement('button'), arrow = /^[\u2190-\u2199]$/.test(says);
+      b.type = 'button'; b.textContent = arrow ? says : big;
+      if (says) { const s = document.createElement('small'); s.textContent = arrow ? big : says; b.append(s); }
+      let timer = 0;
+      const stop = () => { clearTimeout(timer); timer = 0; b.classList.remove('down'); };
+      const press = wait => { send(code); timer = setTimeout(press, wait, 90); };
+      b.addEventListener('pointerdown', e => { e.preventDefault(); stop(); b.classList.add('down'); press(350); });
+      for (const over of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(over, stop);
+      b.addEventListener('click', e => { if (e.detail === 0) send(code); });              // (from a keyboard: there was no pointerdown)
+      b.addEventListener('contextmenu', e => e.preventDefault());
+      return b;
+    }));
+    return div;
+  }));
+}
+for (const n in BANKS) {                                                        // the programs, under the names of their ROM banks
+  const group = document.createElement('optgroup'); group.label = BANKS[n].name;
+  PROGRAMS.forEach((p, i) => { if (p.bank != n) return; const o = document.createElement('option'); o.value = i; o.textContent = p.title; group.append(o); });
+  if (group.children.length) $('which').append(group);
+}
+function pick() { const p = PROGRAMS[$('which').value]; $('about').textContent = p.about; $('text').value = p.text; $('note').textContent = ''; pad(p.name); fit(); }
 $('which').addEventListener('change', pick);
-$('run').addEventListener('click', () => { const t = $('text').value; if (t.length > 1000) { $('about').textContent = `This is ${t.length} characters long, and there is room for 1,000.`; return; } typeAndRun(t); $('frame').scrollIntoView({ block: 'nearest' }); typed.focus({ preventScroll: true }); });
+$('run').addEventListener('click', () => {
+  const t = $('text').value, n = PROGRAMS[$('which').value].bank, most = BANKS[n].most;
+  if (t.length > most) { $('note').textContent = `This is ${t.length} characters long, and there is room for ${most}.`; return; }
+  for (const box of $('toggles').querySelectorAll('input')) box.checked = (n & box.value) > 0;
+  toggled(); typeAndRun(t); if (small.matches) $('frame').scrollIntoView({ block: 'start' }); else $('which').scrollIntoView({ block: 'nearest' }); focus();
+});
+
+// The toggles are the flash's top address lines. They are looked at all the time, so the machine falls into the other ROM bank at once: press RESET
+for (const bit of [3, 2, 1, 0]) {
+  const l = document.createElement('label'), b = document.createElement('input'); b.type = 'checkbox'; b.value = 1 << bit;
+  b.addEventListener('change', () => { toggled(); reset(); });
+  l.append(b, 1 << bit); $('toggles').append(l);
+}
+function toggled() {
+  const n = [...$('toggles').querySelectorAll('input')].reduce((v, b) => v + b.checked * b.value, 0);
+  m.at = n * 8192;
+  $('bank').textContent = `ROM bank ${n}: ${(BANKS[n] || BANKS[0]).name}` + (BANKS[n] ? '.' : '. This one is still empty, so it has a copy.') + ' On the board, press RESET after moving them.';
+}
 addEventListener('resize', fit);
-wipe(); $('which').value = PROGRAMS.findIndex(p => p.name === 'SNAKE'); pick(); fit(); requestAnimationFrame(frame);
+wipe(); toggled(); $('which').value = PROGRAMS.findIndex(p => p.name === 'HOPPER'); pick(); fit(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>

@@ -65,19 +65,20 @@ class Chip:
                 clock.append((pin, total))
                 line = f'net[{self.wire[pin]!r}] = ' + (f'reg[{pin}]' if s0[pin] else f'(not reg[{pin}])')
                 settle.insert(0, line if enable == 'True' else f'if {enable}: {line}')
-        assert term(0) is None                  # no chip here uses its asynchronous reset
+        reset = term(0)                         # None: this chip doesn't use its asynchronous reset
         code = 'def settle(net, reg):\n ' + '\n '.join(settle) + '\ndef clock(net, reg):\n return {' + ', '.join(f'{p}: bool({t})' for p, t in clock) + '}'
+        code += f'\ndef reset(net, reg):\n return bool({reset})'
         space = {}
         exec(code, space)
-        self.settle, self.clock = space['settle'], space['clock']
+        self.settle, self.clock, self.reset = space['settle'], space['clock'], space['reset']
 
 
 class Board:
-    """rom: 4096 bytes. rx: a function that gives the level of the serial line in a cycle."""
+    """rom: 8192 bytes. rx: a function that gives the level of the serial line in a cycle."""
 
     def __init__(self, rom, rx=lambda cycle: 1):
         self.rom = bytes(rom)
-        self.ram = [random.randrange(16) for _ in range(16384)]
+        self.ram = [random.randrange(16) for _ in range(32768)]
         self.chips = {name: Chip(name) for name in CHIPS}
         net = self.net = {w: False for c in self.chips.values() for w in c.wire.values()}
         net.update({f'I{i}': False for i in range(8)}, RX=True, OE=True, WE=True, RST=False)
@@ -89,32 +90,39 @@ class Board:
         before = {name: dict(c.reg) for name, c in self.chips.items()}
         self.settle()
         self.cycle()
-        for pin, old in before['CTL'].items():              # each register of CTL has seen it in time, or not
-            if random.random() < .5 and pin in self.chips['CTL'].registered:
-                self.chips['CTL'].reg[pin] = old
+        for name in ('CTL', 'PC'):
+            for pin, old in before[name].items():           # each register has seen it in time, or not
+                if random.random() < .5 and pin in self.chips[name].registered:
+                    self.chips[name].reg[pin] = old
         self.settle()
         self.cycles = 0
 
     def number(self, name, count):
         return sum(self.net[f'{name}{i}'] << i for i in range(count))
 
+    def segment(self):
+        return self.net['B10'] | self.net['B11'] << 1 | self.net['B12'] << 2
+
     def settle(self):
         """Let every signal ripple through until nothing changes."""
         net = self.net
         for _ in range(40):
             before = dict(net)
-            if net['I4']:                                   # MAR has let go: RN1 pulls its lines up
-                for i in range(10):
+            if net['I4']:                                   # MAR and CTL have let go: RN1 pulls the lines up
+                for i in range(11):
                     net[f'A{i}'] = True
-            byte = self.rom[self.number('PC', 10) | net['B10'] << 10 | net['B11'] << 11]
+            byte = self.rom[self.number('PC', 10) | self.segment() << 10]
             for i in range(8):
                 net[f'I{i}'] = bool(byte >> i & 1)
             for chip in self.chips.values():
+                if chip.reset(net, chip.reg):
+                    chip.reg = dict.fromkeys(chip.reg, False)
                 chip.settle(net, chip.reg)
             a_talks = not net['J'] and byte >> 5 == 2       # (the only thing here that knows a code: to see that not two talk)
-            assert not (a_talks and not net['OE']), 'A and the RAM both talk'
-            self.address = self.number('A', 10) | (byte & 15) << 10
-            if not net['OE']:
+            talks = not net['CLK'] and not net['OE']        # the oscillator is on /CE: the RAM sleeps in the first half
+            assert not (a_talks and talks), 'A and the RAM both talk'
+            self.address = self.number('A', 11) | (byte & 15) << 11
+            if talks:
                 for i in range(4):
                     net[f'D{i}'] = bool(self.ram[self.address] >> i & 1)
             elif not a_talks:                               # nobody: the four resistors, R2 to R5
@@ -129,7 +137,6 @@ class Board:
         net['RX'] = bool(self.rx(self.cycles))
         net['CLK'] = True
         self.settle()
-        assert net['WE'] and net['CLKD'], '/WE has to wait for the second half'
         net['CLK'] = False
         self.settle()
         if not net['WE']:
@@ -145,5 +152,5 @@ class Board:
             c = self.chips[chip]
             pins = {c.wire[p]: p for p in c.registered}
             return sum(int(c.reg[pins[f'{name}{i}']]) << i for i in range(count))
-        return dict(pc=self.number('PC', 10), bank=self.net['B10'] | self.net['B11'] << 1, a=register('ALU', 'D', 4),
-                    cy=int(self.net['CY']), mar=register('MAR', 'A', 10), tx=int(self.net['TX']))
+        return dict(pc=self.number('PC', 10), segment=self.segment(), a=register('ALU', 'D', 4),
+                    cy=int(self.net['CY']), mar=register('MAR', 'A', 10) | register('CTL', 'A1', 1) << 10, tx=int(self.net['TX']))
