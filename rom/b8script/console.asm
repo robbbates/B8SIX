@@ -12,6 +12,7 @@ LETTER: LDA T0
 .slot SENT,2,LDA [c]
         JMP PRINTED
 ; After everything that prints: is there a Ctrl-C among the keys that came in meanwhile?
+.any
 PRINTED: POP
         NOTE
         LDA [KEYED]
@@ -26,6 +27,7 @@ PRINTED: POP
         STA [KEYED]
         JMP BREAK
 
+.segment 2
 ; $ ( address -- ): a text up to its quote. After a / the next character is special
 TEXT:   NOTE1
         LDA #5
@@ -369,6 +371,7 @@ RES1:   CLC
         JMP KEYWAIT
 .slot GOT,0,LDA [c]
         JMP KEYGOT
+.any
 KEYGOT: LDA Y
         JZ KEYCTRL
         CLC                 ; 80 and more: we began to look when a character was half over
@@ -463,7 +466,14 @@ ANYKEY: NOTE
         STA Y
         JMX GOT,[BACK]
 .slot GOT,2,LDA [c]
-        JMP EDKEY
+        LDA X               ; Is it an ESC, 1B? That has to be found out at once: see below
+        CLC
+        ADC #5
+        JNZ EDKEY
+        LDA Y
+        CLC
+        ADC #15
+        JNZ EDKEY
 ; ESC. The arrow keys send it, and then [ and a letter, all without a gap. If nothing comes for 5 ms it was the key Esc
 ESCAPE: LISTEN 3
         LDA #12

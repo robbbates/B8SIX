@@ -21,13 +21,9 @@ class Machine {
   send(byte) { this.line.push(byte & 255); }
   // what the machine sees on RX in this cycle
   get rx() {
-    if (this.inBits === null) {
-      if (!this.line.length) return 1;
-      this.inBits = this.line.shift() << 1 | 0x200; this.inAt = this.cycles;
-    }
+    if (this.inBits === null) return 1;
     const n = Math.floor((this.cycles - this.inAt) / this.inBit);
     if (n < 10) return this.inBits >> n & 1;
-    if (this.cycles - this.inAt >= 10 * this.inBit + this.gap) this.inBits = null;
     return 1;
   }
   // the terminal: it looks at the middle of each bit, as a real one does
@@ -39,7 +35,11 @@ class Machine {
     }
   }
   fetch() { const b = this.rom[this.at | this.segment << 10 | this.pc]; this.pc = this.pc + 1 & 1023; return b; }
-  tick() { this.cycles++; this.listen(); }
+  tick() {
+    this.cycles++; this.listen();
+    if (this.inBits !== null && this.cycles - this.inAt >= 10 * this.inBit + this.gap) this.inBits = null;
+    if (this.inBits === null && this.line.length) { this.inBits = this.line.shift() << 1 | 0x200; this.inAt = this.cycles; }
+  }
   // One instruction. A jump takes two cycles and everything else one
   step() {
     const i = this.fetch();

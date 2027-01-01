@@ -16,8 +16,8 @@ class Session {
     while (!this.text.slice(from).endsWith(words)) { this.m.step(); if (this.m.cycles > end) throw Error(`waited for ${JSON.stringify(words)} and saw ${JSON.stringify(this.text.slice(-200))}`); }
   }
   rest(cycles = 4000) { const end = this.m.cycles + cycles; while (this.m.cycles < end) this.m.step(); }
-  // as a person types: the next key comes when the last one has been dealt with
-  type(s, gap = 20000) { for (const c of s) { this.m.send(c.charCodeAt(0)); this.rest(gap); } }
+  // as a person types: nobody is as quick as the prompt, and the next key comes when the last one has been dealt with
+  type(s, gap = 20000) { this.rest(6000); for (const c of s) { this.m.send(c.charCodeAt(0)); this.rest(gap); } }
   // as a terminal sends a file: no gaps
   paste(s) { for (const c of s) this.m.send(c.charCodeAt(0)); while (this.m.line.length || this.m.inBits !== null) this.m.step(); }
   load(program) {

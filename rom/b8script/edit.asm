@@ -72,6 +72,10 @@ EDIT:   LDA #2
         JMP ANYKEY
 
 EDKEY:  LDA Y
+        CLC
+        ADC #8
+        JC EDIT             ; 80 and more: we began to look when a character was half over
+        LDA Y
         JZ EDCTRL
         CLC
         ADC #15
@@ -91,9 +95,6 @@ ED10:   LDA X               ; 10 to 1F
         CLC
         ADC #11
         JZ EDWRITE          ; Ctrl-W
-        CLC
-        ADC #12
-        JZ ESCAPE
         JMP EDIT
 EDREAD: LDA #2
         JMP COMMAND

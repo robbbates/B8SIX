@@ -134,9 +134,12 @@ GETKEY: LDA #8
         LDA #0
         STA X
         WAIT 15             ; to the middle of the first bit
-GK1:    LDA #0
-        JRL GK2
-        LDA #15
+GK1:    JRH GKH             ; ---- 48 cycles from here to here, whatever the bit is
+        LDA #0
+        JMP GK2
+GKH:    LDA #15
+        NOP
+        NOP
 GK2:    ROR                 ; the bit is in the carry
         LDA Y
         ROR
@@ -145,7 +148,10 @@ GK2:    ROR                 ; the bit is in the carry
         ROR
         STA X
         JC GK3
-        WAIT 8
+        WAIT 7
+        NOP
+        NOP
+        NOP
         JMP GK1
 GK3:    WAIT 9
         JRL QUIET           ; no 1 at the end: it was no character

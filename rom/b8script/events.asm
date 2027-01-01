@@ -6,7 +6,7 @@
 ;     07F0    :{@+:}!]    ^, for a number that stands across the end of 1K
 ;     07F8    01          where [1 comes back to
 ;     07F9    02          where [3 comes back to
-;     07FA    00          where [2 comes back to: the program ends
+;     07FA    00          where [0 and [2 come back to: the program ends
 ;     0000    03          where a word points that nobody has defined: see WORD
 ; The routine of event n is in note row 005 + n, columns 4 to 6. 0 is none.
 .any
@@ -30,9 +30,18 @@
 @set:
 .endm
 BREAK:  ROW6                ; Ctrl-C. The program would go on at I
-        UNSET ERRB
+        UNSET BROKEN
         LDA #8
         JMP EVENT
+BROKEN: STEP3 IL,IM,IH      ; (the error's place is the character at I, and not the one before it)
+        LDA #5              ; (the break key is no error for [0. The program ends, so nobody will miss it)
+        STA X
+        ROW Z,Z,X
+        LDA #0
+        STA [4]
+        STA [5]
+        STA [6]
+        JMP ERRB
 IDLE:   ROW8                ; 0? waits
         UNSET KEYFOR
         DOWN3 IL,IM,IH      ; (the ? is done again after it)
@@ -104,7 +113,9 @@ THEEND: SET X,7
         STA [5]
         STA [6]
 ; A routine runs on empty stacks, but for the way back: 07FA
-CLEAN:  LDA #0
+        LDA #0
+CLEAN:  STA Y               ; (A: where S is to be. [0 wants two numbers on the stack)
+        LDA #0
         STA SL
         LDA #1
         STA SH
@@ -117,4 +128,6 @@ CLEAN:  LDA #0
         STA [5]
         LDA #7
         STA [6]
+        LDA Y
+        STA SL
         JMP NEXT

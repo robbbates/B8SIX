@@ -272,15 +272,19 @@ class Full(Exception):
 def assemble(path):
     """Tries orders in which to place the pieces, and segments for those that may go anywhere, until everything has a place.
 
-    What had no place comes earlier the next time. And now and then a group moves out of the segment that was too full. If that
-    brought more pieces to their places it stays there, or else it goes back. What worked is kept in the .fit file, and is tried
-    first the next time: after a small change it mostly works again."""
+    What worked is kept in the .fit file, and is tried first the next time: after a small change it mostly works again."""
     fit = path[:-4] + '.fit'
     try:
         old = json.load(open(fit))
-        homes, sooner, seed = {int(k): v for k, v in old['homes'].items()}, old['sooner'], old['seed']
     except FileNotFoundError:
-        homes, sooner, seed = {}, {}, 1
+        old = None
+    out = old and search(path, fit, {int(k): v for k, v in old['homes'].items()}, old['sooner'], old['seed'], 2)
+    return out or search(path, fit, {}, {}, 1, 1000)
+
+
+def search(path, fit, homes, sooner, seed, turns):
+    """What had no place comes earlier the next time. And now and then a group moves out of the segment that was too full. If that
+    brought more pieces to their places it stays there, or else it goes back."""
     old_homes = bool(homes)
     pieces, load, size = read(path, homes), [0] * 8, {}
     for p in pieces:                                    # new groups: the biggest first, and each into the segment that has least
@@ -292,7 +296,7 @@ def assemble(path):
         homes[group] = load.index(min(load))
         load[homes[group]] += size[group]
     chance, best, moved = random.Random(seed), (-9999, None), None
-    for turn in range(3000):
+    for turn in range(turns):
         pieces = read(path, homes)
         try:
             out = lay_out(pieces, random.Random(seed), sooner)
@@ -315,6 +319,8 @@ def assemble(path):
             homes = dict(homes)
             homes[chance.choice(here)] = max((s for s in range(8) if s != full), key=lambda s: left[s] * chance.uniform(.5, 1))
             moved = True
+    if old_homes:
+        return None
     raise Error(why)
 
 

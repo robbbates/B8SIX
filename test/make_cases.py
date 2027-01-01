@@ -38,6 +38,8 @@ class Logged(Ref):
             raise NeedKey
         n = self.s(self.ds[-1])
         if n < 0:
+            if 13 not in self.inp:              # the keys end in the middle of a line: stop before it
+                raise NeedKey
             super().key_cmd()
             a = self.ds[-1]
             self.log.append([2, bytes(self.m[a:self.m.index(13, a)]).decode('latin1')])

@@ -201,7 +201,32 @@ ERR:    STA RH              ; The stacks will be empty after this. So R can hold
         STA SL
         LDA #1
         STA SH
-        CHAR 13,0
+        LDA #5              ; Is there an event [0? It gets the character's address and the letter
+        STA X
+        ROW Z,Z,X
+        UNSET ERRSHOW
+        LOADI
+        LDA #0
+        STA [4]             ; (an error in the routine itself is shown)
+        STA [5]
+        STA [6]
+        STEP3 T0,T1,T2
+        LDA #1
+        STA SL
+        ROW Z,SH,SL
+        .each n 0 1 2 3
+        LDA T{n}
+        STA [{n}]
+        .end
+        LDA RL
+        STA T0
+        LDA RH
+        STA T1
+        LDA #0
+        STA T2
+        LDA #2
+        JMP CLEAN
+ERRSHOW: CHAR 13,0
         SEND2 12
 .slot SENT2,12,LDA [c]
         CHAR 10,0
