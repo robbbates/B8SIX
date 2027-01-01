@@ -290,6 +290,39 @@ def read(path, homes):
     return pieces
 
 
+def check_mar(pieces):
+    """Follow every way through the program, and see that nobody uses MAR's row where it may be lost: on a jump to one of the segments 4 to 7
+    from another one. An .any may be in any of them, today or after the next change, so there it counts as lost too."""
+    at = {i['label']: (p, n) for p in pieces for n, i in enumerate(p.items) if i['label']}
+    home = lambda p: p.segment if p.group is None else ('any', p.group)
+    seen, todo = set(), [(p, 0, True, None) for p in pieces if p.segment == 0 and p.fixed == 0]
+    while todo:
+        p, n, lost, by = todo.pop()
+        if (id(p), n, lost) in seen:
+            continue
+        seen.add((id(p), n, lost))
+        ldms = 0                                        # three of them in a row make a new one
+        for i in p.items[n:]:
+            if not i['bytes']:
+                continue
+            first, jmx = i['bytes'][0], i.get('jmx')
+            if first >> 4 == 7:
+                ldms += 1
+                lost = lost and ldms < 3
+                continue
+            ldms = 0
+            if lost and (jmx is not None and i['bytes'][1] < 16 or not i['to'] and (first >> 4 in (0, 4, 8, 12) or first >> 4 == 6 and first & 9 == 1)):
+                raise Error(f'line {i["line"]}: MAR may be lost here, for who comes from line {by}')
+            if jmx is not None:
+                todo += [(q, 0, lost, i['line']) for q in pieces if q.fixed is not None and (q.segment, q.fixed >> 8) == (p.segment, jmx)]
+                break
+            if i['to'] in at:
+                q, k = at[i['to']]
+                todo.append((q, k, lost or home(q) != home(p) and (q.group is not None or q.segment > 3), i['line']))
+                if i['jump'] == 'JMP':
+                    break
+
+
 def second(at, page):
     """Where a jump's second byte stands: one place after the first, but in the page that is jumped to."""
     return page << 8 | at + 1 & 255
@@ -303,6 +336,7 @@ def assemble(path):
     """Tries orders in which to place the pieces, and segments for those that may go anywhere, until everything has a place.
 
     What worked is kept in the .fit file, and is tried first the next time: after a small change it mostly works again."""
+    check_mar(read(path, {}))
     fit = path[:-4] + '.fit'
     try:
         old = json.load(open(fit))

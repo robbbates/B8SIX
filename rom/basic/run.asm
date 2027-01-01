@@ -48,6 +48,15 @@ FE1:    LDA [A1]
 .slot ADVR,15,LDA r
         JMX ADVR2,T3
 
+.any
+ADVT:   STA T3              ; see ADV2
+        LDA #15
+        JMP ADV
+FETT:   STA T3              ; and the same for FETCH
+        LDA #15
+        JMP FETCH
+.segment 0
+
 ; A statement is over. What comes now has to be a : or the end of the line. Or ELSE, and then the rest is not for us
 .slot ADVR,1,LDA r
 DONE:   LDA C1
@@ -68,7 +77,7 @@ DONE:   LDA C1
 STATE:  NOTE                ; has somebody pressed Ctrl-C?
         LDA [KEYED]
         JNZ STKEY
-        JRL STLOOK
+ST0:    JRL STLOOK
 ST1:    LDA C1
         CLC
         ADC #8
@@ -77,11 +86,11 @@ ST1:    LDA C1
         JMX STM,C0
 STLOOK: JMP POLLED
 STKEY:  LDA [KY]
-        JNZ ST1
+        JNZ ST0
         LDA [KX]
         CLC
         ADC #13
-        JNZ ST1
+        JNZ ST0
         JMP BREAK
 STLET:  CLC                 ; below 80: a letter begins a LET. (A is 8 more than the nibble)
         ADC #4
@@ -97,11 +106,8 @@ ST9:    CLC
         JNZ DONE
         JMP PROMPT
 
-STA:    LDA C0              ; A0 DATA, A1 RANDOMIZE, A2 READ, A3 RESTORE
+STA:    LDA C0              ; A0 DATA, A1 READ, A2 RESTORE
         JZ ENDLINE
-        CLC
-        ADC #15
-        JZ ENDLINE          ; (RND needs no help: it goes on where it was, and it began with what was in the RAM)
         CLC
         ADC #15
         JZ READDATA
@@ -521,9 +527,7 @@ NXDOWN: CLC
         JNC NXLOOP
 NXOVER: DOWNR
         LDA #3
-        STA T3
-        LDA #15
-        JMP FETCH
+        JMP FETT
 .slot ADVR2,3,LDA r
         JMP NXMORE
 NXMORE: IS 14,4,DONE        ; NEXT J,I

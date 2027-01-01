@@ -224,9 +224,9 @@ LSWORD: STA SL              ; (S is empty.) A statement, 80 to 8F, has a space b
 .slot SENT2,2,LDA [c]
         JMP LW1
 .any
-LSA:    LDA C0              ; A4, MID$, is a function, and A0 to A3 are statements
+LSA:    LDA C0              ; A3, MID$, is a function, and A0 to A2 are statements
         CLC
-        ADC #12
+        ADC #13
         JZ LW1
         LDA #0
         STA SL

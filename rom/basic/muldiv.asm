@@ -38,16 +38,17 @@ MULDIV: STA X
         LDA [{n}]
         STA T{n}
         .end
-        NOTE2
         LDA #0
         STA Y               ; 16 turns
-        LDA X               ; (UNDER has left X alone)
+MUAGAIN: NOTE2
+        LDA [MRET]
         CLC
         ADC #8
         JC DV1
 ; Times: the lowest bit of T says if the other number is added to the upper half. Then both halves move one place to the right, and the
 ; lowest bit of the upper one comes into T at the top, where there is room now
-ML1:    LDA T0
+ML1:    JRL MUKEY
+        LDA T0
         ROR
         JNC ML2
         CLC
@@ -64,7 +65,8 @@ ML2:    .each c [7] [6] [5] [4] T3 T2 T1 T0
         JMP MDEND
 ; Divided: T goes out at the top, a bit at a time, into the upper half. Whenever the other number can be taken from that, T gets a 1 at the
 ; bottom
-DV1:    CLC
+DV1:    JRL MUKEY
+        CLC
         .each c T0 T1 T2 T3 [4] [5] [6] [7]
         LDA {c}
         ADC {c}
@@ -82,6 +84,13 @@ DV1:    CLC
 DV2:    UP Y
         JNC DV1
 MDEND:  JMX MULR,[MRET]
+; This takes so long that a key would be missed: so it looks at the line too, once in each turn
+MUKEY:  LDA #3              ; (as LISTEN does)
+        NOTE
+        STA [BACK]
+        LDA Y
+        STA [R1]
+        JMP LATE
 ; *. If one of the two is a fraction, which is what RND(1) gives, the upper half is the answer: n * f, without what is behind the point
 .segment 1                  ; (with the other operators: a way to segment 4 would lose MAR)
 .slot APPLY,10,LDA [c]
@@ -171,9 +180,12 @@ DI3:    NOTE2
         STA [SIGN]
         LDA #8
         JMP MULDIV
+.segment 4
 .slot MULR,8,LDA [c]
         LDA [SIGN]
-        CLC
+        JMP SIGNED
+.any
+SIGNED: CLC                 ; T becomes -T if A is 8 or more
         ADC #8
         JC NEGATE
         JMP OPER
@@ -217,10 +229,7 @@ RND2:   NOTE3
         JMP SETTYPE
 .slot FUN,9,LDA [c]       ; ABS
         LDA T3
-        CLC
-        ADC #8
-        JC NEGATE
-        JMP OPER
+        JMP SIGNED
 .slot FUN,11,LDA [c]
         JMP CHR
 .any

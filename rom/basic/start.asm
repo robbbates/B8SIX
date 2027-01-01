@@ -20,7 +20,7 @@ SET1:   ROW IH,T1,T0        ; most of the high nibbles are 4: so the letters cos
         ROW IH,T1,T0
         .words A1 B1 4 "PRINT INPUT LET IF GOTO GOSUB RETURN FOR NEXT END REM LIST RUN NEW DIM ON"
         .words A1 B1 4 "THEN TO STEP TAB AND OR STOP ELSE RND ABS INT CHR$ INKEY LEN ASC LEFT$"
-        .words A1 B1 4 "DATA RANDOMIZE READ RESTORE MID$"
+        .words A1 B1 4 "DATA READ RESTORE MID$"
         LDA #0
         STA [B1]            ; the end of the list
         NOTE

@@ -120,9 +120,7 @@ RDG   = 25          ; and PULL reads
 ; ADV, for places that are not in a hurry: there are more than 16 of them. T3 is lost
 .macro ADV2 n
         LDA #n
-        STA T3
-        LDA #15
-        JMP ADV
+        JMP ADVT
 .endm
 .macro ROW4                 ; MAR goes to a row of notes. X is lost
         LDA #4

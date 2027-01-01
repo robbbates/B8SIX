@@ -59,6 +59,7 @@ VALUE:  LDA C1
         ADC #8
         JNZ ERRSN
         LDA C0              ; 2
+        JZ VPLUS            ; a space: there can be one in what INPUT gets
         CLC
         ADC #14
         JZ STRLIT           ; "
@@ -106,12 +107,16 @@ UNARY:  STA Y               ; operator X, of strength A, with nothing on its lef
         STA Y
         JMP PUSHR
 
-FUNCMID: LDA #10             ; A4, MID$, has INT's place among the functions
+FUNCMID: LDA #10             ; A3, MID$, has INT's place among the functions
         STA X
         JMP FUNC9
 
 ; A whole number. T = T * 10 + C, and that is T added up ten times
-DIGIT:  NOTE2
+DIGIT:  LDA C0
+        CLC
+        ADC #6
+        JC ERRSN            ; 3A to 3F: : ; < = > ?
+        NOTE2
         LDA #0
 DIGIT1: STA [SIGN]
         LDA C0
@@ -272,7 +277,8 @@ TT3:    ROW T2,T1,T0
 
 ; ---- behind a value: which operator comes? Y is how strong it is, and X which one ------------------------------------------------------
 .segment 1
-OPER:   LDA #0
+OPER:   JRL OPKEY           ; (a statement can take long, and a key doesn't wait: so this is one more place to look for Ctrl-C)
+OPER1:  LDA #0
         STA Y
         LDA C1
         CLC
@@ -341,6 +347,10 @@ REDUCE: DOWNR
         JZ REDFUN
         JMX APPLY,[5]
 REDFUN: JMX FUN,[5]
+OPKEY:  LDA #4              ; (as LISTEN does)
+        NOTE
+        STA [BACK]
+        JMP LATE
 BOTTOM: LDA [5]
         JNZ CALLER
         IS 14,7,COMMA       ; )

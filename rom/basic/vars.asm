@@ -426,7 +426,7 @@ ASNEW:  NOTE3
         STA [STR2]
         STA T3
         CLC
-        ADC #8
+        ADC #9              ; (not in 700 and on: the last one would reach into the registers)
         JC ERROM
         LDA #1
         STA SH

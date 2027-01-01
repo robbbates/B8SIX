@@ -346,9 +346,7 @@ INASK:  CHAR 15,3
         JMP EDIT
 .slot EDR,1,LDA [c]
         LDA #14
-        STA T3
-        LDA #15
-        JMP FETCH           ; (I is at the beginning of the line)
+        JMP FETT            ; (I is at the beginning of the line)
 .slot ADVR2,14,LDA r
         JMP IN4
 .any
@@ -389,15 +387,15 @@ IN6:    DOWNR
         STA [4]
         LDA IM
         STA [5]
-IN7:    LDA [0]
+IN7:    ROW4
+        LDA [0]
         STA IL
         LDA [1]
         STA IM
         LDA [2]
         STA IH
         LDA #15
-        STA T3
-        JMP FETCH           ; (A is 15)
+        JMP FETT
 .slot ADVR2,15,LDA r
         JMP IN8
 IN8:    IS 14,4,DONE
@@ -418,9 +416,7 @@ RDITEM: ROW6
         LDA [2]
         STA IH
 RDFET:  LDA #2
-        STA T3
-        LDA #15
-        JMP FETCH
+        JMP FETT
 .slot ADVR2,2,LDA r
         JMP RD1A
 RD1A:   IS 14,4,RD1B
@@ -460,7 +456,6 @@ RDAWAY: ROW6
         STA [1]
         LDA IH
         STA [2]
-        ROW4
         JMP IN7
 RESTORE: ROW6               ; (CLEAR comes here too. C0 is what it has been told)
         LDA #0
@@ -519,9 +514,9 @@ MSKEY:  JMP GETKEY
 RESUME: LDA [BACK]          ; it was no character
         JZ MS0
         CLC
-        ADC #15
-        JZ ST1              ; a program that looked
-        JMP KEYWAIT
+        ADC #14
+        JZ KEYWAIT
+        JMP LKEND
 .slot GOT,0,LDA [c]
         JMP KEYGOT
 .any
@@ -545,6 +540,10 @@ POLLED: LISTEN 1
         JMP LATE
 .slot GOT,1,LDA [c]
         JMP LOOKED
+.slot GOT,3,LDA [c]
+        JMP LOOKED
+.slot GOT,4,LDA [c]
+        JMP LOOKED
 .any
 LOOKED: LDA Y
         JZ LKCTRL
@@ -558,7 +557,7 @@ LKKEEP: NOTE                ; a whole key. It waits for the next INKEY or INPUT
         STA [KY]
         LDA #1
         STA [KEYED]
-        JMP ST1
+        JMP LKEND
 LKCTRL: LDA X
         CLC
         ADC #13
@@ -567,7 +566,7 @@ LKCTRL: LDA X
 ; Only its last bits. Ctrl-C ends with six 0s, and no other key does. So it was one if here are at least four, and 1s above them: F0, E0,
 ; C0 or 80
 LKPART: LDA X
-        JNZ ST1
+        JNZ LKEND
         LDA Y
         CLC
         ADC #1
@@ -581,4 +580,14 @@ LKPART: LDA X
         CLC
         ADC #4
         JZ BREAK
-        JMP ST1
+LKEND:  NOTE                ; who has looked? 1 is STATE, 4 OPER, and 3 a * or / in the middle
+        LDA [BACK]
+        CLC
+        ADC #15
+        JZ ST1
+        CLC
+        ADC #13
+        JZ OPER1
+        LDA [R1]
+        STA Y
+        JMP MUAGAIN

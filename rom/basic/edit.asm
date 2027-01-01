@@ -377,6 +377,7 @@ PKWORD: LDA C1              ; small letters become capitals
         JNC PW0
         ADC #3              ; (and the carry: 4 and 5)
         STA C1
+        ROW Z,T1,T0
         LDA C1
         STA [B0]
 PW0:    LDA #0
@@ -478,8 +479,6 @@ PKEND:  ROW IH,IM,IL        ; (C1 is 0: that is the end, whatever C0 is)
         STA SH
         STA RH
         LDA #0
-        STA T3
-        LDA #15
-        JMP FETCH
+        JMP FETT
 .slot ADVR2,0,LDA r
         JMP ENTERED
