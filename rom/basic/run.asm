@@ -97,8 +97,11 @@ ST9:    CLC
         JNZ DONE
         JMP PROMPT
 
-STA:    LDA C0              ; A0 DATA, A1 READ, A2 RESTORE
+STA:    LDA C0              ; A0 DATA, A1 RANDOMIZE, A2 READ, A3 RESTORE
         JZ ENDLINE
+        CLC
+        ADC #15
+        JZ ENDLINE          ; (RND needs no help: it goes on where it was, and it began with what was in the RAM)
         CLC
         ADC #15
         JZ READDATA

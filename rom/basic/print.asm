@@ -2,7 +2,15 @@
 ;  PRINT, NUMBERS, INPUT, AND KEYS
 ; =================================================================================================================================
 ; PUT n: the character in X and Y goes out, and the cursor's column is counted. It goes on at .slot SENT,n,LDA [c]. PUT2 n: at SENT2.
-; X and Y are lost
+; X and Y are lost. SPACE n and SPACE2 n are the same for a space
+.macro SPACE n
+        LDA #n
+        JMP OUTSPACE
+.endm
+.macro SPACE2 n
+        LDA #n
+        JMP OUTSPAC2
+.endm
 .macro PUT n
         LDA #n
         JMP OUTCHAR
@@ -12,6 +20,14 @@
         JMP OUTCHAR2
 .endm
 .segment 2
+OUTSPAC2: NOTE
+        STA [MORE]
+        LDA #15
+OUTSPACE: NOTE
+        STA [BACK]
+        CHAR 0,2
+        LDA [BACK]
+        JMP OUTCHAR
 OUTCHAR2: NOTE
         STA [MORE]
         LDA #15
@@ -90,11 +106,23 @@ NUPUSH: STA X
         JNZ NU2
         .end
         JMP NU3
-NU2:    PUSH
-        TSET 0,0,0,10
-        LDA #9
-        JMP MULDIV
+NU2:    JMP NUDIV
 .segment 4
+NUDIV:  NOTE2               ; T / 10. This is how MULDIV begins, without the way over S
+        LDA #10
+        STA [0]
+        LDA #9
+        STA [MRET]
+        LDA #0
+        STA [1]
+        STA [2]
+        STA [3]
+        STA [4]
+        STA [5]
+        STA [6]
+        STA [7]
+        STA Y
+        JMP DV1
 .slot MULR,9,LDA [c]
         LDA [4]             ; what is left over is the digit
         JMP NUPUSH
@@ -201,8 +229,7 @@ PRLIT:  LDA #0
         JMP LIT
 .slot LITR,0,LDA [c]
         JMP PRINT
-PRCOMMA: CHAR 0,2           ; to the next column that is a multiple of 16
-        PUT 5
+PRCOMMA: SPACE 5           ; to the next column that is a multiple of 16
 .segment 2
 .slot SENT,5,LDA [c]
         JMP PC1
@@ -223,8 +250,7 @@ TAB1:   NOTE1
         LDA [COL1]
         SBC T1
         JNC PRINT
-        CHAR 0,2
-        PUT 6
+        SPACE 6
 .segment 2
 .slot SENT,6,LDA [c]
         JMP TAB1
@@ -243,11 +269,11 @@ PRVALUE: NOTE
         CLC
         ADC #15
         JZ PRSTR
+        JC ERRTM            ; 2, a fraction
         LDA #0
         JMP NUM
 .slot NUMR,0,LDA [c]
-        CHAR 0,2
-        PUT 7
+        SPACE 7
 .segment 2
 .slot SENT,7,LDA [c]
         JMP PRINT
@@ -314,8 +340,7 @@ INASK:  CHAR 15,3
         PUT 9
 .segment 2
 .slot SENT,9,LDA [c]
-        CHAR 0,2
-        PUT 10
+        SPACE 10
 .slot SENT,10,LDA [c]
         LDA #1
         JMP EDIT

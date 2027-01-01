@@ -55,7 +55,7 @@ EDPUT:  LDA IM              ; 112 are enough
         STA [A0]
         LDA Y
         STA [B0]
-EDMORE: UP IL
+        UP IL
         JNC EDECHO
         UP IM
 EDECHO: SEND 11
@@ -77,10 +77,7 @@ EDCTRL: LDA X
         ADC #15
         JZ EDBACK           ; 8
         CLC
-        ADC #12
-        JZ EDLIST           ; 12, Ctrl-L
-        CLC
-        ADC #15
+        ADC #11
         JNZ ED1
         ROW Z,IM,IL         ; 13, Enter
         LDA #0
@@ -99,10 +96,6 @@ EDGO:   LDA #2
 .slot NLR,2,LDA [c]
         LDA #1
         JMP CLEAR
-EDLIST: LDA #3
-        JMP NEWLINE
-.slot NLR,3,LDA [c]
-        JMP LIST
 ; Ctrl-E: what the last line had from here on comes back
 .any
 EDAGAIN: ROW Z,IM,IL

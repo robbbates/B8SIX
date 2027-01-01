@@ -84,7 +84,7 @@ DV2:    UP Y
 MDEND:  JMX MULR,[MRET]
 ; *. If one of the two is a fraction, which is what RND(1) gives, the upper half is the answer: n * f, without what is behind the point
 .segment 1                  ; (with the other operators: a way to segment 4 would lose MAR)
-.slot APPLY,5,LDA [c]
+.slot APPLY,10,LDA [c]
         LDA [6]
         STA X
         NOTE
@@ -92,7 +92,12 @@ MDEND:  JMX MULR,[MRET]
         CLC
         ADC X               ; 0, or 2 or 4
         JZ MU1
-        LDA #4
+        CLC
+        ADC #12
+        JZ MU2
+        LDA #0
+        STA [TYPE]          ; n * f is a whole number. f * f stays a fraction
+MU2:    LDA #4
 MU1:    JMP MULDIV
 .segment 4
 .slot MULR,0,LDA [c]
@@ -102,10 +107,44 @@ MU1:    JMP MULDIV
         LDA [L{n}]
         STA T{n}
         .end
-        JMP ISNUM
+        JMP OPER
+
+; A fraction's four digits are in T. They go into the upper half, and that is divided by 10000
+.segment 4
+FRACT:  NOTE2
+        .each n 0 1 2 3
+        LDA T{n}
+        STA [L{n}]
+        .end
+        LDA #0
+        STA T0
+        STA T1
+        STA T2
+        STA T3
+        STA Y
+        STA [0]
+        LDA #1              ; 2710 in hex
+        STA [1]
+        LDA #7
+        STA [2]
+        LDA #2
+        STA [3]
+        LDA #10
+        STA [MRET]
+        JMP DV1
+.slot MULR,10,LDA [c]
+        NOTE
+        LDA #2
+        STA [TYPE]
+        LDA C1
+        JZ FRA1
+        LDA #13
+        JMP ADV
+FRA1:   LDA #13             ; (C was an extra 0)
+        JMP FETCH
 
 ; /
-.slot APPLY,6,LDA [c]
+.slot APPLY,15,LDA [c]
         JMP DIVIDE
 .any
 DIVIDE: .each n 0 1 2 3
@@ -141,7 +180,7 @@ DI3:    NOTE2
 
 ; ---- the functions: 98 and on. T is what is behind them ------------------------------------------------------------------------------------
 ; RND: a fraction. The next one is the last one * 25173 + 13849, and only its upper bits are of any use, which is what * takes
-.slot APPLY,8,LDA [c]
+.slot FUN,8,LDA [c]
         JMP RND
 .any
 RND:    NOTE3
@@ -176,20 +215,26 @@ RND2:   NOTE3
         STA [3]
         LDA #2
         JMP SETTYPE
-.slot APPLY,9,LDA [c]       ; ABS
+.slot FUN,9,LDA [c]       ; ABS
         LDA T3
         CLC
         ADC #8
         JC NEGATE
         JMP OPER
-.slot APPLY,11,LDA [c]
+.slot FUN,11,LDA [c]
         JMP CHR
 .any
 CHR:    LDA T0              ; CHR$: a string of one character
-        STA X
+        STA T3
         LDA T1
         STA Y
-        TSET 0,1,2,0
+        TEMP T1
+        LDA T3
+        STA X
+        LDA #0
+        STA T0
+        LDA #1
+        STA T2
         ROW T2,T1,T0
         LDA X
         STA [A2]
@@ -201,9 +246,9 @@ CHR:    LDA T0              ; CHR$: a string of one character
         STA [B2]
         LDA #1
         JMP SETTYPE
-.slot APPLY,12,LDA [c]
+.slot FUN,12,LDA [c]
         JMP INKEY
-.slot APPLY,13,LDA [c]
+.slot FUN,13,LDA [c]
         JMP LEN
 .any
 LEN:    LDA #0
@@ -228,7 +273,7 @@ LN3:    LDA X
         LDA #0
         STA T2
         JMP ISNUM
-.slot APPLY,14,LDA [c]
+.slot FUN,14,LDA [c]
         JMP ASC
 .any
 ASC:    ROW T2,T1,T0
@@ -240,14 +285,34 @@ ASC:    ROW T2,T1,T0
         STA T2
         JMP ISNUM
 
-; LEFT$(a$,n) and MID$(a$,i,n): T is n, and the others are on S. The string is copied from its first character on, and then cut off.
-; A copy goes to 120, for 100 is where a text in quotes goes: so LEFT$(A$,1)="Y" can be compared
-.slot APPLY,15,LDA [c]
+; LEFT$(a$,n), MID$(a$,i,n) and a$ + b$. T is the last one, and the others are on S. The string is copied from its first character on, and
+; then cut off. For + the other one is copied behind it, and nothing is cut off
+.slot FUN,15,LDA [c]
+        LDA #0
         JMP LEFT
-.slot APPLY,10,LDA [c]
+.slot FUN,10,LDA [c]
         JMP MID
 .any
+CONCAT: LDA T1              ; where the right one is waits in the place of n
+        STA T0
+        LDA T2
+        STA T1
+        LDA #1
+LEFT:   STA X               ; A: 1 is for +
+        NOTE2
+        LDA X
+        STA [SIGN]
+        LDA T0
+        STA [0]
+        LDA T1
+        STA [1]
+        LDA #0
+        STA T0
+        STA T1
+        JMP MID1
 MID:    NOTE2               ; n waits
+        LDA #0
+        STA [SIGN]
         LDA T0
         STA [0]
         LDA T1
@@ -260,15 +325,6 @@ MID:    NOTE2               ; n waits
         LDA [1]
         ADC #15
         STA T1
-        JMP MID1
-LEFT:   NOTE2
-        LDA T0
-        STA [0]
-        LDA T1
-        STA [1]
-        LDA #0
-        STA T0
-        STA T1
 MID1:   UNDER
         LDA [1]             ; (a string begins at a row that ends with 0)
         CLC
@@ -277,13 +333,12 @@ MID1:   UNDER
         LDA [2]
         ADC #0
         STA T2
-        LDA #1
-        STA Z
-        LDA #2
-        STA Y
+        TEMP Y
         LDA #0
         STA X
-MID2:   ROW T2,T1,T0
+MID1A:  LDA #1
+        STA Z
+MID2:   ROW T2,T1,T0        ; from T2, T1, T0 to 1, Y, X
         LDA [A2]
         STA T3
         LDA [B2]
@@ -300,23 +355,45 @@ MID3:   UP T0
 MID4:   UP X
         JNC MID2
         UP Y
-        JMP MID2
+        ROR
+        JC MID2
+        JMP ERROM           ; more than 31
 MID5:   STA Z               ; (0)
         NOTE2
+        LDA [SIGN]
+        JZ MID7
+        LDA #0              ; now the other one
+        STA [SIGN]
+        STA T0
         LDA [0]
+        STA T1
+        LDA [1]
+        STA T2
+        LDA #15             ; (so that it isn't cut off)
+        STA [1]
+        JMP MID1A
+MID7:   LDA [0]
         STA T0
         LDA [1]
+        STA Y
+        LDA #1
+        STA T2
+        ROW5
+        LDA [TMP]
+        STA T1
+        LDA Y
         CLC
         ADC #14
         JC MID6             ; 32 and more: it stays as long as it is
-        ADC #4
-        STA T1
-        LDA #1
-        STA T2
-        ROW T2,T1,T0
+        ADC #2
+        CLC
+        ADC T1
+        STA Y
+        ROW T2,Y,T0
         LDA #0
         STA [A2]
         STA [B2]
-MID6:   TSET 0,1,2,0
+MID6:   LDA #0
+        STA T0
         LDA #1
         JMP SETTYPE

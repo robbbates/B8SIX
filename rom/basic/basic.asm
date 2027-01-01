@@ -34,8 +34,8 @@
 ;                     200 further: 4-7 the limit, 8-9 the line.   400 further: 4-7 the step, 8-9 IL and IM. (IH is at the variable, column 7)
 ;     While Ctrl-R reads, rows 200 to 6FF of these columns have the text that comes in.
 ;
-; STRINGS are in columns 14 and 15, 32 characters for each, and a 00 is the end. Where: T2 and T1. Row 000 is the empty one, and 100 and 120
-; are for those that an expression makes.
+; STRINGS are in columns 14 and 15, 32 characters for each, and a 00 is the end. Where: T2 and T1. Row 000 is the empty one, and 100 to 1FF
+; are eight places for those that an expression makes, one after the other.
 .use ../shared/names.asm
 C0 = 12             ; C
 C1 = 13
@@ -59,7 +59,7 @@ MODE  = 7           ; what is done with a line: 0 it runs, 8 it is listed: these
 COL0  = 8           ; the cursor's column
 COL1  = 9
 ; row 002 is muldiv.asm's
-SIGN  = 8
+SIGN  = 8           ; /: the sign. .5: how many digits there are. And for strings: 1 if one is put behind another
 MRET  = 9
 ; row 003
 NRET  = 7           ; where NUM goes on. 0-3 is RND's last number, 4-6 the next free row for an array
@@ -74,6 +74,7 @@ PASTE = 4           ; 1: there is more of it
 NLF   = 5           ; PRINT: 1 if a new line is wanted at the end
 
 NLRET = 6           ; where NEWLINE goes on
+TMP   = 7           ; the last place that an expression got for a string: 1 and this and 0 is the row
 ; row 006: where the next DATA is: 0-2 the place, and 5 and 4 its line
 
 ; Pages where a routine goes on. 4 times the segment, and 0 to 3
@@ -82,7 +83,8 @@ ADVR2 = 1           ; and ADV2
 STM   = 2           ; the statements
 FINDR = 21          ; FIND
 EVR   = 7           ; EVAL
-APPLY = 6           ; the operators and functions
+APPLY = 6           ; the operators
+FUN   = 5           ; the functions
 SENT  = 11          ; serial.asm's three
 SENT2 = 10
 GOT   = 9
@@ -136,6 +138,14 @@ RDG   = 25          ; and PULL reads
         LDA #5
         STA X
         ROW Z,Z,X
+.endm
+.macro TEMP r                ; the next of the eight places for strings, where nobody needs the old one any more. X is lost
+        ROW5
+        LDA [TMP]
+        CLC
+        ADC #2
+        STA [TMP]
+        STA r
 .endm
 .macro IS hi lo no          ; go to no if C is another character
         LDA C1

@@ -7,7 +7,7 @@
 ; How: an operator has to wait until what is on its right is known, and that may have a stronger operator in it. So R is a list of
 ; operators that wait, and S one of the numbers on their left. A row of R:
 ;     4  how strong it is: 2 OR   3 AND   5 < = >   6 + -   7 * /   8 a - in front   9 a function.  And 0 is a bracket, or a caller
-;     5  which one: the page APPLY has them. For strength 0: 0 is a bracket, and 1 somebody who has called EVAL
+;     5  which one: the pages APPLY and FUN have them. For strength 0: 0 is a bracket, and 1 somebody who has called EVAL
 ;     6  the TYPE of what is on the left. Or where the caller wants it to go on
 ;     7  for < = >: 1, 2 and 4, added up
 ; When an operator comes, all that wait and are at least as strong are done first. What is no operator has strength 0, so it does them
@@ -70,8 +70,15 @@ VALUE:  LDA C1
         JZ VPLUS            ; +
         CLC
         ADC #14
+        JZ VMINUS           ; -
+        CLC
+        ADC #15
         JNZ ERRSN
-        LDA #7              ; -
+        STA C0              ; . begins a fraction of up to four digits: N / 10000
+        NOTE2
+        LDA #12
+        JMP DIGIT1
+VMINUS: LDA #7
         STA X
         LDA #8
         JMP UNARY
@@ -99,12 +106,15 @@ UNARY:  STA Y               ; operator X, of strength A, with nothing on its lef
         STA Y
         JMP PUSHR
 
-FUNCMID: LDA #10             ; A3, MID$, has INT's place among the functions
+FUNCMID: LDA #10             ; A4, MID$, has INT's place among the functions
         STA X
         JMP FUNC9
 
 ; A whole number. T = T * 10 + C, and that is T added up ten times
-DIGIT:  LDA C0
+DIGIT:  NOTE2
+        LDA #0
+DIGIT1: STA [SIGN]
+        LDA C0
         STA T0
         LDA #0
         STA T1
@@ -133,7 +143,16 @@ DG2:    CLC
         .end
         UP X
         JNC DG2
-        LDA #10
+        NOTE2
+        LDA [SIGN]
+        JZ DG5
+        CLC
+        ADC #1
+        STA [SIGN]
+        JC FRACT            ; that was the fourth digit
+        LDA C1
+        JZ DG1              ; (an extra 0)
+DG5:    LDA #10
         JMP ADV
 .slot ADVR,10,LDA r
         JMP DG3
@@ -141,11 +160,18 @@ DG2:    CLC
 DG3:    LDA C1
         CLC
         ADC #13
-        JNZ ISNUM
+        JNZ DG4
         LDA C0
         CLC
         ADC #6
         JNC DG1
+DG4:    NOTE2
+        LDA [SIGN]
+        JZ ISNUM
+        LDA #0              ; .5 is .5000
+        STA C0
+        STA C1
+        JMP DG1
 ISNUM:  LDA #0
         JMP SETTYPE
 .any
@@ -190,7 +216,12 @@ STRLIT: LDA #2
 .slot ADVR,11,LDA r
         JMP TAKETEXT
 .any
-TAKETEXT: TSET 0,1,0,0      ; up to a character 2Y, or the end. INPUT does this too
+TAKETEXT: TEMP T1
+        LDA #0
+        STA T0
+        LDA #1
+        STA T2
+        JMP TT1             ; up to a character 2Y, or the end. INPUT does this too
 TT1:    LDA C1
         JZ TT3
         CLC
@@ -211,19 +242,19 @@ TT2:    ROW T2,T1,T0
 TT4:    UP T0
         JNC TT1
         UP T1
-        CLC
-        ADC #14
-        JNC TT1
+        ROR
+        JC TT1
         LDA #15             ; 31 are enough. The last place is used again and again
         STA T0
-        LDA #1
-        STA T1
+        DOWN T1
         JMP TT1
 TT3:    ROW T2,T1,T0
         LDA #0
         STA [A2]
         STA [B2]
         STA T0
+        ROW5
+        LDA [TMP]
         STA T1
         NOTE
         LDA #1
@@ -256,51 +287,40 @@ OPER:   LDA #0
         LDA C0              ; 94 AND, 95 OR
         CLC
         ADC #12
-        JZ OPAND
+        JZ OPAO
         CLC
         ADC #15
         JNZ REDUCE
-        LDA #2              ; (X = 0, and A is 2 then)
-        STA Y
-        LDA #0
-        JMP OPX
-OPAND:  LDA #3
-        STA Y
-        LDA #1
-        JMP OPX
+OPAO:   LDA #7
+        CLC
+        SBC C0              ; 3 or 2
+        JMP OPY
 OP2:    LDA C0              ; 2A * 2B + 2D - 2F /
         CLC
         ADC #6
         JNC REDUCE
-        JZ OPMUL
+        JZ OPSTRONG
         CLC
         ADC #15
-        JZ OPPLUS
+        JZ OPWEAK
         CLC
         ADC #14
-        JZ OPMINUS
+        JZ OPWEAK
         CLC
         ADC #14
         JNZ REDUCE
-        LDA #7
-        STA Y
-        LDA #6
-        JMP OPX
-OPMUL:  LDA #7
-        STA Y
-        LDA #5
-        JMP OPX
-OPPLUS: LDA #6
-        STA Y
-        LDA #3
-        JMP OPX
-OPMINUS: LDA #6
-        STA Y
-        LDA #4
+OPSTRONG: LDA #7
+        JMP OPY
+OPWEAK: LDA #6
+OPY:    STA Y
+        LDA C0              ; (the low nibble of what it is written with is its number too)
         JMP OPX
 OP3:    LDA C0              ; 3C < 3D = 3E >
         CLC
-        ADC #4
+        ADC #6
+        JNC ERRSN           ; a digit: a fraction had more than four, or there is something missing
+        CLC
+        ADC #14
         JNC REDUCE
         CLC
         ADC #13
@@ -316,7 +336,11 @@ REDUCE: DOWNR
         JC WAITS            ; what waits is weaker, so the new one waits too
         LDA [4]
         JZ BOTTOM
+        CLC
+        ADC #7
+        JZ REDFUN
         JMX APPLY,[5]
+REDFUN: JMX FUN,[5]
 BOTTOM: LDA [5]
         JNZ CALLER
         IS 14,7,COMMA       ; )
@@ -378,7 +402,7 @@ WA1:    LDA #9
 
 ; ---- the operators ---------------------------------------------------------------------------------------------------------------------------
 ; The left one is the last on S, and T is the right one. MAR is on the operator's row of R
-.slot APPLY,0,LDA [c]
+.slot APPLY,5,LDA [c]
         UNDER
         .each n 0 1 2 3
         LDA [{n}]
@@ -390,7 +414,7 @@ WA1:    LDA #9
         STA T{n}
         .end
         JMP OPER
-.slot APPLY,1,LDA [c]
+.slot APPLY,4,LDA [c]
         UNDER
         .each n 0 1 2 3
         LDA [{n}]
@@ -398,30 +422,89 @@ WA1:    LDA #9
         STA T{n}
         .end
         JMP OPER
-.slot APPLY,3,LDA [c]
-        UNDER
+.macro TYPES odd             ; X is the left one's type. Go to odd, with both added up in A, if they are not two whole numbers
+        LDA [6]
+        STA X
+        NOTE
+        LDA [TYPE]
+        CLC
+        ADC X
+        JNZ odd
+.endm
+.slot APPLY,11,LDA [c]
+        TYPES PLODD
+PLUS1:    UNDER
         CLC
         .each n 0 1 2 3
         LDA [{n}]
         ADC T{n}
         STA T{n}
         .end
-        JMP OPER
-.slot APPLY,4,LDA [c]
-        UNDER
+        JNC OPER
+CARRY:  NOTE                ; two fractions that are 1 or more together, or less than 0, are none
+        LDA [TYPE]
+        JZ OPER
+        JMP ERRTM
+.slot APPLY,13,LDA [c]
+        TYPES MIODD
+MINUS1:    UNDER
         CLC
         .each n 0 1 2 3
         LDA [{n}]
         SBC T{n}
         STA T{n}
         .end
+        JC CARRY
         JMP OPER
+; A whole number and a fraction: the answer is a whole number, without what is behind the point
+.segment 1
+PLODD:  ROR                 ; 1 and 3: a string, and no string
+        JC ERRTM
+        CLC
+        ADC #14
+        JZ PLUS1              ; two fractions
+        LDA X
+        JZ PLRIGHT
+        CLC
+        ADC #15
+        JZ CONCAT
+        UNDER               ; .5 + n is n
+        JMP ISNUM
+PLRIGHT: STA [TYPE]         ; n + .5 is n
+        STA T0
+        STA T1
+        STA T2
+        STA T3
+        JMP PLUS1
+.segment 1
+MIODD:  ROR
+        JC ERRTM
+        CLC
+        ADC #14
+        JZ MINUS1
+        LDA X
+        JNZ ERRTM
+        STA [TYPE]          ; n - .5 is n - 1
+        STA T1
+        STA T2
+        STA T3
+        LDA #1
+        STA T0
+        JMP MINUS1
 .slot APPLY,7,LDA [c]
 NEGATE: NEG4 T0,T1,T2,T3
         JMP OPER
 .slot APPLY,2,LDA [c]
         LDA [6]
-        JNZ STRCOMP
+        STA X
+        NOTE
+        LDA [TYPE]
+        XOR X
+        JNZ ERRTM
+        LDA X
+        CLC
+        ADC #15
+        JZ STRCOMP
         JMP COMPARE
 .any
 COMPARE: UNDER
@@ -432,7 +515,9 @@ COMPARE: UNDER
         .end
 EQUAL:  LDA #2
         JMP TRUTH
-UNEQUAL: LDA T3             ; with the top bits turned over, a borrow tells which is less
+UNEQUAL: LDA X              ; (fractions have no sign)
+        JNZ UNEQ1
+        LDA T3              ; with the top bits turned over, a borrow tells which is less
         CLC
         ADC #8
         STA T3
@@ -440,7 +525,7 @@ UNEQUAL: LDA T3             ; with the top bits turned over, a borrow tells whic
         CLC
         ADC #8
         STA [3]
-        CLC
+UNEQ1:  CLC
         .each n 0 1 2 3
         LDA [{n}]
         SBC T{n}

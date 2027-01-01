@@ -79,7 +79,50 @@ NAME6:  IS 14,8,NAMEEND     ; (
         CLC
         ADC #13
         JZ NAMEDIM
-        LDA #8
+        ROW T2,T1,T0
+        LDA [6]
+        JNZ NAMEIDX
+        NOTE3               ; no DIM has made this array. So it gets 11 * 11 elements now: that is good for A(10) and for A(10,10)
+        LDA [4]
+        STA C0
+        LDA [5]
+        STA C1
+        LDA [6]
+        STA Y
+        LDA C0              ; 7A rows: 121, and the first one
+        CLC
+        ADC #10
+        STA [4]
+        LDA C1
+        ADC #7
+        STA [5]
+        LDA Y
+        ADC #0
+        STA [6]
+        CLC
+        ADC #9
+        JC ERROM            ; (not in 700 and on, for the last row there is the registers)
+        ROW T2,T1,T0
+        LDA #11
+        STA [8]
+        LDA #0
+        STA [9]
+        LDA C0
+        STA [4]
+        LDA C1
+        STA [5]
+        LDA Y
+        STA [6]
+        STA T2
+        ROW T2,C1,C0
+        LDA #9
+        STA [0]
+        LDA #7
+        STA [1]
+        LDA #0
+        STA [2]
+        STA [3]
+NAMEIDX: LDA #8
         JMP EVALNEXT
 NAMEDIM: LDA #10
         JMP EVALNEXT
@@ -94,6 +137,8 @@ NAMEEND: NOTE
         STA [5]
         LDA T2
         STA [6]
+        LDA Y
+        STA [8]             ; (see ASSIGN)
         UP2 RL,RH,ERROM
         JMP NAMEBACK
 .segment 3
@@ -129,8 +174,10 @@ INDEX1: IS 14,4,INDEXONE
 .slot MULR,1,LDA [c]
         JMP INDEX2
 .any
-INDEX2: PUSH
-        LDA #9
+INDEX2: LDA #9
+PUSHEV: STA X               ; T goes on S, and the next expression is looked at. A as for EVALNEXT
+        PUSH
+        LDA X
         JMP EVALNEXT
 INDEXONE: LDA #0
         STA X
@@ -186,9 +233,7 @@ INDEX3: IS 14,7,ERRSN       ; )
         JZ INDEX4
         LDA #1
         STA Y
-INDEX4: LDA Z
-        JZ ERRBS            ; there is no such array
-        ROW Z,C1,C0
+INDEX4: ROW Z,C1,C0
         CLC
         .each n 0 1 2 3
         LDA T{n}
@@ -216,9 +261,8 @@ INDEX4: LDA Z
 .any
 DIM1:   IS 14,4,DIMONE
         TUP
-        PUSH
         LDA #11
-        JMP EVALNEXT
+        JMP PUSHEV
 DIMONE: LDA #1
         STA X
         LDA #11
@@ -339,9 +383,13 @@ ASSIGN: STA X
         LDA X
         STA [ARET]
         LDA [TYPE]
-        CLC
-        ADC #15
-        JNZ AS1
+        STA SL              ; (S is empty here)
+        BELOW RL,RH,15,ERROM
+        LDA [8]
+        XOR SL
+        JNZ ERRTM
+        LDA SL
+        JZ AS1
 AS0:    STA SH              ; a string: SH is 0 for a moment
         STA T0
 AS1:    LDA #0

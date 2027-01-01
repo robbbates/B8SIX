@@ -182,8 +182,7 @@ LINENUM: STA SL             ; T = the line's number, and it is printed
         JMP NUMU
 .slot NUMR,1,LDA [c]
         JMP LSPACE
-LSPACE: CHAR 0,2
-        PUT2 0
+LSPACE: SPACE2 0
 .segment 2
 .slot SENT2,0,LDA [c]
         JMP LS1
@@ -220,15 +219,14 @@ LSWORD: STA SL              ; (S is empty.) A statement, 80 to 8F, has a space b
         JC LW1
         LDA #0              ; 90 to 97 have one on both sides
         STA SL
-        CHAR 0,2
-        PUT2 2
+        SPACE2 2
 .segment 2
 .slot SENT2,2,LDA [c]
         JMP LW1
 .any
-LSA:    LDA C0              ; A3, MID$, is a function, and A0 to A2 are statements
+LSA:    LDA C0              ; A4, MID$, is a function, and A0 to A3 are statements
         CLC
-        ADC #13
+        ADC #12
         JZ LW1
         LDA #0
         STA SL
@@ -283,8 +281,7 @@ LW8:    LDA C0
         JZ LW5
         LDA SL
         JNZ LW9
-        CHAR 0,2
-        PUT2 4
+        SPACE2 4
 .segment 2
 .slot SENT2,4,LDA [c]
         JMP LSADV

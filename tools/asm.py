@@ -21,7 +21,8 @@ A jump is two bytes. What can stand after LDA, ADC and so on:
     .text A B NAME "words"  the instructions that write this text to memory, from MAR's row on, into columns A and B. ~ stands for an
                         ESC, ^ for a CR, and ` for a quote. NAME0 and NAME1 are the two low nibbles of its row, as long as MAR's
                         row is the one that .row has named, and only .text has moved it since
-    .words A B "PRINT LET"  the same for a list of words without the gaps. Each has the top bit of its last letter on
+    .words A B 4 "PRINT LET"    the same for a list of words without the gaps. Each has the top bit of its last letter on. Column B has
+                        this number in all those rows already: 4 is what most letters have there
     .row n              MAR's row (its low eight bits), for .text
     .use file           the lines of another file, from the same folder or one beside it
     NAME = 5            a name for a number
@@ -71,10 +72,10 @@ def expand(lines, macros, names, depth=0):
             for operation, operand in write(words, m[1], m[2]):
                 yield number, None, operation, operand
             continue
-        m = re.match(r'\s*\.words\s+(\w+)\s+(\w+)\s+"(.*)"\s*$', text)
+        m = re.match(r'\s*\.words\s+(\w+)\s+(\w+)\s+(\d+)\s+"(.*)"\s*$', text)
         if m:
-            words = ''.join(w[:-1] + chr(ord(w[-1]) | 128) for w in m[3].split())
-            for operation, operand in write(words, m[1], m[2]):
+            words = ''.join(w[:-1] + chr(ord(w[-1]) | 128) for w in m[4].split())
+            for operation, operand in write_over(words, m[1], m[2], int(m[3])):
                 yield number, None, operation, operand
             continue
         if text.split()[:1] == ['.row']:
@@ -145,6 +146,28 @@ def write(text, low, high):
             a = n
             yield 'STA', f'[{column}]'
         yield 'INM', ''
+
+
+def write_over(text, low, high, there):
+    """The instructions for .words. A high nibble that is there already need not be written. For each nibble that A may be left with, this
+    keeps the cheapest way so far. So it finds the best order of all, and not only the best one for the next letter."""
+    ways = {None: []}                                   # what A is: the instructions up to here
+    for c in text.encode('latin1'):
+        pair = [(c & 15, low)] + [(c >> 4, high)] * (c >> 4 != there)
+        after = {}
+        for a, way in ways.items():
+            for order in (pair, pair[::-1]):
+                here, now = list(way), a
+                for n, column in order:
+                    if n != now:
+                        here.append(('LDA', f'#{n}'))
+                    now = n
+                    here.append(('STA', f'[{column}]'))
+                here.append(('INM', ''))
+                if now not in after or len(here) < len(after[now]):
+                    after[now] = here
+        ways = after
+    return min(ways.values(), key=len)
 
 
 def source(path):
