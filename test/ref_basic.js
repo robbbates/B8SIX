@@ -5,6 +5,7 @@
 const WORDS = ['PRINT', 'INPUT', 'LET', 'IF', 'GOTO', 'GOSUB', 'RETURN', 'FOR', 'NEXT', 'END', 'REM', 'LIST', 'RUN', 'NEW', 'DIM', 'ON', 'THEN', 'TO', 'STEP', 'TAB',
   'AND', 'OR', 'STOP', 'ELSE', 'RND', 'ABS', 'INT', 'CHR$', 'INKEY', 'LEN', 'ASC', 'LEFT$', 'DATA', 'READ', 'RESTORE', 'MID$'];
 
+class Away extends Error {}                  // INPUT asks, and nobody is there
 class Stop extends Error {}                             // an error of the program's: its two letters
 const no = letters => { throw new Stop(letters); };
 const whole = n => (n + 32768 & 65535) - 32768;         // what is too big comes round at the other end
@@ -45,6 +46,7 @@ class Basic {
     try {
       while (this.at < this.order.length) { if (++this.steps > limit) throw Error('it takes too long'); if (this.statement()) break; }
     } catch (e) {
+      if (e instanceof Away) return this.out;
       if (!(e instanceof Stop)) throw e;
       this.newline(); this.put(`${e.message} ${this.order[this.at]}`);
     }
@@ -152,6 +154,7 @@ class Basic {
       m = text.match(/^"([^"]*)"?(.*)$/) || text.match(/^([^,]*)(.*)$/); v = str(m[1].slice(0, 31));
     } else if (!text.trim()) { v = num(0); m = ['', '', '']; } else {
       const saved = [this.lines, this.order, this.at, this.k];
+      if (/[a-z]/.test(text.split(',')[0])) no('SN');          // an answer's small letters don't become capitals
       this.lines = new Map([[0, split(text)]]); this.order = [0]; this.at = this.k = 0;
       try { v = this.expression(); m = ['', '', this.is(',') ? ',' + text.split(',').slice(1).join(',') : '']; } finally { [this.lines, this.order, this.at, this.k] = saved; }
     }
@@ -162,7 +165,7 @@ class Basic {
     let left = null;
     for (;;) {
       const p = this.place();
-      if (left === null) { this.put('? '); left = this.ask(); this.put(left); this.newline(); }
+      if (left === null) { this.put('? '); left = this.ask(); if (left === null) throw new Away(); this.put(left); this.newline(); }
       let v; [v, left] = this.outside(left, p.string); this.store(p, v);
       if (!this.is(',')) break;
       this.k++;

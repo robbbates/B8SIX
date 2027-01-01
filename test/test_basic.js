@@ -38,6 +38,7 @@ const SMALL = {
   'data': ['10 READ A,B$,C:PRINT A;B$;C\n20 READ A$,B$:PRINT A$;B$\n30 RESTORE:READ Z:PRINT Z\n40 DATA 5, "TWO, 2",-3\n50 REM BETWEEN\n60 DATA HELLO\n70 DATA THE END\n80 FOR I=1 TO 4:READ X$:PRINT X$;"/";:NEXT I:PRINT:READ X$'],
   'input': ['10 INPUT A:INPUT "NAME";N$:INPUT B,C$,D\n20 PRINT A;N$;B;C$;D\n30 INPUT "MORE";X,Y:PRINT X;Y', ['5', 'ROBIN HOOD', '-7,"A, B",3*4', '1', '2']],
   'input, nothing': ['10 INPUT A$,B:PRINT A$;".";B', ['', '']],
+  'input, small letters': ['10 INPUT A$,A:PRINT A$;A:INPUT B', ['abc,12', 'y']],
   'input, spaces': ['10 INPUT A,B:PRINT A;B', [' 12, 30']],
   'packing': ['10 forI=1to3:printi;:nexti:print"Small Letters"\n20 PRINT 1 2 3:ifi=4thenprint"ok"elseprint"no"\n30 rem Print is not done:print 5'],
   'order of lines': ['30 PRINT "C"\n10 PRINT "A"\n20 PRINT "X"\n20 PRINT "B"\n5 PRINT "START"\n40 PRINT "D"'],
@@ -54,7 +55,7 @@ const SMALL = {
 };
 const programs = path.join(__dirname, '..', 'rom', 'basic', 'programs.json');
 const cases = Object.entries(SMALL).map(([name, [text, answers]]) => ({ name, text, answers: answers || [] }));
-if (fs.existsSync(programs)) for (const p of JSON.parse(fs.readFileSync(programs))) (p.test || []).forEach((answers, i) => cases.push({ name: `${p.name} ${i + 1}`, text: p.text, answers, seed: 1000 * i + 7 }));
+if (fs.existsSync(programs)) for (const p of JSON.parse(fs.readFileSync(programs))) (p.test || []).forEach((answers, i) => cases.push({ name: `${p.name} ${i + 1}`, text: fs.readFileSync(path.join(path.dirname(programs), p.file), 'utf8'), answers, seed: 1000 * i + 7 }));
 
 // And expressions that nobody has thought of: whatever comes out of a random choice. Lines that the reference calls an error are left out
 function nobodys(seed) {
@@ -88,15 +89,16 @@ function onTheRom({ text, answers, seed = 1 }) {
     for (let i = 0; i < 1000; i++) s.m.step();
     if (s.m.line.length) continue;
     const now = s.text.slice(from);
-    if (s.text.length > seen && now.endsWith('? ') && left.length) {      // it may be a text with a ? in it: does it wait?
+    if (s.text.length > seen && now.endsWith('? ')) {      // it may be a text with a ? in it: does it wait?
       const n = s.text.length; s.rest(20000); if (s.text.length !== n) continue;
+      if (!left.length) return now;                                       // nobody answers any more, so this is the end of the test
       s.type(left.shift() + '\r', 3000); seen = s.text.length; continue;
     }
     if (now.endsWith('\r\n>') || now === '>') { const n = s.text.length; s.rest(20000); if (s.text.length === n) return now; }
     if (s.m.cycles > end) return now + ' ... and it goes on';
   }
 }
-function inTheReference({ text, answers, seed = 1 }) { const left = [...answers]; return new Basic(() => left.length ? left.shift() : '', seed).load(text).run(); }
+function inTheReference({ text, answers, seed = 1 }) { const left = [...answers]; return new Basic(() => left.length ? left.shift() : null, seed).load(text).run(); }
 
 // ---- the editor, and what is not a program: [what is typed, what has to be there at the end]
 const say = (s, ...lines) => { for (const l of lines) s.type(l + '\r', 3000), s.rest(100000); };
@@ -130,7 +132,8 @@ const BY_HAND = {
   'read: CR LF': s => { s.load('10 PRINT 1\r\n20 PRINT 2\r\n'); s.rest(200000); say(s, 'RUN'); return s.text.endsWith('RUN\r\n 1 \r\n 2 \r\n>'); },
 };
 const wanted = process.argv[2] && process.argv[2] !== 'part' ? process.argv[2] : '';
-const all = [...cases.map(c => ({ ...c, kind: 'program' })), ...Object.keys(BY_HAND).map(name => ({ name, kind: 'by hand' }))].filter(c => c.name.includes(wanted));
+const all = [...cases.map(c => ({ ...c, kind: 'program' })), ...Object.keys(BY_HAND).map(name => ({ name, kind: 'by hand' }))];
+const queue = all.map((c, i) => i).filter(i => all[i].name.includes(wanted));
 
 if (process.argv[2] === 'part') {
   process.on('message', i => {
@@ -144,13 +147,12 @@ if (process.argv[2] === 'part') {
   process.send({});
 } else {
   let next = 0, bad = 0, done = 0; const t = Date.now();
-  for (let n = Math.min(require('os').cpus().length, all.length); n > 0; n--) {
+  for (let n = Math.min(require('os').cpus().length, queue.length); n > 0; n--) {
     const child = fork(__filename, ['part']);
     child.on('message', m => {
       if (m.i !== undefined) { done++; if (m.wrong) { bad++; console.log(`WRONG  ${all[m.i].name}: ${m.wrong}`); } else if (m.note) console.log(all[m.i].name + m.note); }
-      if (next < all.length) child.send(wanted ? WHERE.indexOf(all[next++].name) : next++); else child.disconnect();
-      if (done === all.length && m.i !== undefined) { console.log(`${done - bad} of ${done} are right, in ${((Date.now() - t) / 1000).toFixed(0)} s`); process.exitCode = bad ? 1 : 0; }
+      if (next < queue.length) child.send(queue[next++]); else child.disconnect();
+      if (done === queue.length && m.i !== undefined) { console.log(`${done - bad} of ${done} are right, in ${((Date.now() - t) / 1000).toFixed(0)} s`); process.exitCode = bad ? 1 : 0; }
     });
   }
 }
-const WHERE = [...cases.map(c => c.name), ...Object.keys(BY_HAND)];

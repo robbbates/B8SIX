@@ -79,7 +79,7 @@ More than one can be in a line, with `:` between them.
 | | |
 |---|---|
 | `PRINT` | Numbers, strings and texts. Behind a number comes a space, and in front of it a space or a `-`. `;` puts the next one right behind, and `,` at the next column that is a multiple of 16. At the end they keep the cursor in the line. Beside a text in quotes the `;` can be left out. `TAB(n)` goes to column n, if it isn't past it |
-| `INPUT A,B$` or `INPUT "NAME";N$` | Asks with a `? `. More than one answer can be in a line, with commas between. If there are too few it asks again. An answer may be an expression: `3*4` |
+| `INPUT A,B$` or `INPUT "NAME";N$` | Asks with a `? `. More than one answer can be in a line, with commas between. If there are too few it asks again. An answer may be an expression: `3*4`. Small letters in an answer stay small: that is good for a string, and the error `SN` for a number |
 | `LET A=5` or `A=5` | |
 | `IF n THEN` ... `ELSE` ... | Behind `THEN` and `ELSE` there is a line's number, or statements up to the end of the line. Without `THEN` a statement may follow at once: `IF A=5 GOTO 100` |
 | `GOTO` `GOSUB` `RETURN` | |
