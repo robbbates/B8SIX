@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The six-chip machine's assembler.
 
-    python3 tools/asm.py rom/lite.asm          writes rom/lite.bin and rom/lite.lst
+    python3 tools/asm.py rom/b8script/b8script.asm          writes b8script.bin, .lst and .fit beside it
 
 An instruction is one byte: the high four bits say what, and the low four bits say with which column or number.
 A jump is two bytes. What can stand after LDA, ADC and so on:
@@ -684,12 +684,15 @@ def lay_out(pieces, dice, sooner):
     wanted = {id(p): sum(comes.get(i['label'], 0) for i in p.items if i['label']) for p in pieces}
     luck = lambda p: dice.uniform(.7, 1.3) * 1.5 ** sooner.get(p.items[0]['line'], 0)
     loose = [p for p in pieces if p.fixed is None]
+    first = [p for p in pieces if p.fixed is not None and p.whole]      # (all of it is needed just there, and it is only the first few bytes)
+    for p in first:
+        place_fixed(p)
     for p in sorted((p for p in loose if id(p) in joined), key=lambda p: (not p.whole, -p.size() * luck(p))):
         place(p)
     for p in sorted((p for p in loose if id(p) not in joined and (wanted[id(p)] >= POPULAR or p.size() == 1)), key=lambda p: -wanted[id(p)] * luck(p)):
         place(p)
     for p in pieces:
-        if p.fixed is not None:
+        if p.fixed is not None and not p.whole:
             place_fixed(p)
     for p in sorted([p for p in loose if id(p) not in joined and wanted[id(p)] < POPULAR and p.size() > 1] + rests, key=lambda p: -(p.size() + FAVOUR * wanted.get(id(p), 0)) * luck(p)):
         place(p)

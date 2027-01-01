@@ -3,7 +3,7 @@
 
     python3 test/test_rom.py
 
-The fast model has run the same ROM for hours (test/test_lite.js). This shows that the four GALs do the same with it.
+The fast model has run the same ROM for hours (test/test_b8script.js). This shows that the four GALs do the same with it.
 """
 import os
 import random

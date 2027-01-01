@@ -2,7 +2,7 @@
 
 A 4-bit computer on six chips: one GAL each for the program counter, the memory address register, the ALU and the control, one ROM and one RAM.
 It has a serial line but no UART, registers but no register chip, and no instruction register at all. It runs
-[B8S Lite](https://github.com/robbbates/B8Script), which it takes from a terminal and keeps in RAM.
+[B8Script](https://github.com/robbbates/B8Script), all of it but the Z80 code, with an editor to write programs in.
 
 It is the small sister of [VMH11](https://github.com/robbbates/VMH11).
 
@@ -13,7 +13,7 @@ says what that leaves open.
 
 ## ▶ Try it now: [B8SIX in your browser](https://robbbates.github.io/B8SIX/simulator/index.html)
 
-There is nothing to install. It has 30 programs, and it types them into the machine as you would.
+There is nothing to install. It has 43 programs, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
 
 Or download [`simulator/index.html`](simulator/index.html) and open it. It is one file, and it needs no network.
 
@@ -31,31 +31,41 @@ Every chip that isn't here had a job, and something else has to do it.
 |---|---|
 | **The instruction register** | The ROM. Program and data have a bus each, so the ROM has nothing else to do and can hold up its byte for the whole cycle |
 | **The sequencer** | Nothing. An instruction takes one cycle, so there is no sequence. A jump takes two, and one flip-flop remembers that |
-| **The registers** | The RAM's last row. For a register, the address chip lets go of its ten lines, and resistors pull them all up. That is row `3FF`, and the address chip still knows where it was |
+| **The registers** | The RAM's last row. For a register, the address chip lets go of its lines, and resistors pull them all up. That is row `7FF`, and the address chip still knows where it was |
 | **The other half of a RAM address** | The instruction. Its low nibble goes straight from the ROM to the RAM, and picks one of the 16 nibbles in a row |
 | **A buffer from the ROM to the data bus** | Four resistors. Anybody who talks on the bus is stronger than they are. When nobody talks, the bus says what the ROM says, and that is how a constant gets in |
-| **A pin to reset the program counter** | A combination that never means anything else: "the page of a jump" without "jump" |
+| **An address chip with eleven outputs** | It has ten. The control chip keeps the eleventh bit, and gets it over a line that answers questions at other times. That doubled the memory |
+| **A pin to end a write at the right moment** | The oscillator. It is on the RAM's chip select, so a write ends with the clock itself |
+| **A register for the page of a jump** | The place of the jump's second byte. It stands in the page that is jumped to, so nobody has to remember the page. The assembler puts it there |
 | **The UART** | Counting. A bit is 48 cycles, 38,400 a second. Nothing but the program knows that there is such a thing as a character |
 
-And one that an interpreter lives on. **A jump can take part of its address from RAM.** Four bits of every jump come in by way of the data bus. In one kind of jump the RAM talks there, and not the ROM, so one instruction goes to one of 16 places. In B8S Lite every command is a character, and a character is two nibbles. So two such jumps find the code for it, and there is no table anywhere.
+And one that an interpreter lives on. **A jump can take part of its address from RAM.** Four bits of every jump come in by way of the data bus. In one kind of jump the RAM talks there, and not the ROM, so one instruction goes to one of 16 places. In B8Script every command is a character, and a character is two nibbles. So two such jumps find the code for it, and there is no table anywhere.
 
 What it costs is speed. The resistors are slow, and they are why the clock is 1.8432 MHz and not twice that. [How it works](docs/hardware.md) has all of this with its reasons and its nanoseconds.
 
 ## What it can do
 
-30 programs of the [B8S Lite collection](https://github.com/robbbates/B8Script/tree/main/lite) run unchanged, and print what B8Script's reference interpreter prints, to the character:
-Snake, Breakout, Life, Connect Four, Mastermind, a perfect Nim, the Mandelbrot set, 250 digits of pi.
+43 programs of the [B8Script collection](https://github.com/robbbates/B8Script) run unchanged, and print what B8Script's reference interpreter prints, to the character:
+Tetris, 2048, Breakout, Snake, a dungeon, Minesweeper, Connect Four, Qubic in three dimensions, Life, the Mandelbrot set, 250 digits of pi.
+
+| | |
+|---|---|
+| A program | Up to 1,998 characters |
+| The heap | 4,095 bytes |
+| The stacks | 239 numbers each |
+| The ROM | 16 ROM banks of 8K, and four toggles to choose one. B8Script has the first. **The other 15 are free** |
+| When something goes wrong | It says what and where: `Z524` is a division by zero at character 524 |
 
 | | B8SIX | VMH11 | Z80 |
 |---|---|---|---|
 | Chips | 6 | 11 | |
 | Clock | 1.8432 MHz | 7.3728 MHz | 4 MHz |
-| The Mandelbrot set, 78 by 22 | 29.6 s | 4.5 s | 16.0 s |
-| 100 digits of pi | 50.3 s | 8.7 s | 37.2 s |
+| The Mandelbrot set, 78 by 22 | 27.7 s | 4.5 s | 16.0 s |
+| 100 digits of pi | 53.9 s | 8.7 s | 37.2 s |
 
-B8SIX runs the Lite versions of the two, and the others the originals, on B8Script. VMH11's and the Z80's times are from VMH11's benchmarks. B8SIX's time has the printing in it, and the Z80's has not.
+All of them run B8Script. VMH11's and the Z80's times are from VMH11's benchmarks. B8SIX's time has the printing in it, and the Z80's has not.
 
-What it can't do: hold a program of more than 1,008 characters, nest anything more than 15 deep, hear a key while it is busy, or keep anything when the power is off.
+What it can't do: hear a key while it computes, or keep anything when the power is off.
 
 ## What is where
 
@@ -63,28 +73,34 @@ What it can't do: hold a program of more than 1,008 characters, nest anything mo
 |---|---|
 | [`docs/hardware.md`](docs/hardware.md) | How it works, and why six chips are enough |
 | [`docs/instruction-set.md`](docs/instruction-set.md) | The instructions, on one page |
-| [`docs/lite.md`](docs/lite.md) | How to use it, and how the interpreter is made |
-| [`docs/schematic.pdf`](docs/schematic.pdf), [`kicad/`](kicad) | The schematic |
+| [`docs/b8script.md`](docs/b8script.md) | How to use it: the editor's keys, the errors, and how the interpreter is made |
+| [`docs/schematic.pdf`](docs/schematic.pdf), [`kicad/`](kicad) | The schematic, and a board of 100 by 100 mm |
 | [`gal/`](gal) | The four GALs: `.pld` to read, `.jed` to program |
-| [`rom/`](rom) | The interpreter: `lite.asm` to read, `lite.bin` to program, `lite.lst` with every address |
+| [`rom/`](rom) | `flash.bin` to program. The interpreter is in [`rom/b8script/`](rom/b8script), and [`rom/banks.json`](rom/banks.json) says what is in which ROM bank |
 | [`simulator/`](simulator) | The model of the machine, and the page |
 | [`tools/`](tools), [`test/`](test) | What makes all this, and what checks it |
+
+![The board, with its parts in place and no tracks yet](docs/board.svg)
+
+**The board has no tracks yet.** Its parts are where they belong, and KiCad knows all the connections. [More about it, and the parts list](docs/hardware.md#the-board).
 
 ## To make it and check it
 
 ```
-python3 tools/gal.py gal/*.pld          the GALs' fuses
-python3 tools/asm.py rom/lite.asm       the ROM
-python3 tools/build_simulator.py        the page
-python3 tools/build_kicad.py            the schematic
-python3 tools/block_diagram.py          the picture above
-python3 tools/timing.py                 how fast it can go
+python3 tools/gal.py gal/*.pld                      the GALs' fuses
+python3 tools/asm.py rom/b8script/b8script.asm      the interpreter
+python3 tools/build_flash.py                        rom/flash.bin
+python3 tools/build_simulator.py                    the page
+python3 tools/build_kicad.py                        the schematic
+python3 tools/build_board.py                        the board. Never after its tracks have been begun: it starts again
+python3 tools/block_diagram.py                      the picture above
+python3 tools/timing.py                             how fast it can go
 
-python3 test/test_gals.py               the fuses against the instruction set, half a minute
-python3 test/test_rom.py                the real ROM on the fuses, a few seconds
-node test/test_editor.js                the commands and the keys, a few seconds
-node test/test_lite.js                  the 30 programs, a minute
-python3 tools/check_kicad.py            the schematic against the design. Needs KiCad
+python3 test/test_gals.py                           the fuses against the instruction set, half a minute
+python3 test/test_rom.py                            the real ROM on the fuses, a few seconds
+node test/test_editor.js                            the editor, the errors and the events, a few seconds
+node test/test_b8script.js                          the 43 programs, two minutes
+python3 tools/check_kicad.py                        the schematic and the board against the design. Needs KiCad
 ```
 
 ## Licence
@@ -95,7 +111,7 @@ B8SIX is copyright 2026 Robb Bates ([@robbbates](https://github.com/robbbates)),
 - **The licence and the credit go with every copy,** with the `Required Notice:` line at the top of [`LICENSE.md`](LICENSE.md).
 - **To sell it, or something made of it,** ask first.
 
-[B8Script](https://github.com/robbbates/B8Script) and the B8S Lite programs are mine too, under the same licence in their own repository.
+[B8Script](https://github.com/robbbates/B8Script) and its programs are mine too, under the same licence in their own repository.
 
 ## AI content disclaimer
 

@@ -516,15 +516,20 @@ ESC2:   LISTEN 4
 ; the middle of that bit, as GETKEY does. From the middle of the eighth bit it has 72 cycles until the next 0.
 ; I is where the character goes. T3: 1 after a CR, 2 after a CR and an LF, and 0 otherwise
 .whole
+RDNEXT: WAIT 3              ; (the eighth bit has to be over, for it is a 0. With this, a sender may be some percent slower than we are)
 RDWAIT: JRH RDWAIT
         LDA #8
         STA Y
         LDA #0
         STA X
         WAIT 15
-RD1:    LDA #0
-        JRL RD2
-        LDA #15
+        NOP
+RD1:    JRH RDH             ; ---- 48 cycles from here to here, as in GETKEY
+        LDA #0
+        JMP RD2
+RDH:    LDA #15
+        NOP
+        NOP
 RD2:    ROR
         LDA Y
         ROR
@@ -533,7 +538,10 @@ RD2:    ROR
         ROR
         STA X
         JC RDGOT
-        WAIT 8
+        WAIT 7
+        NOP
+        NOP
+        NOP
         JMP RD1
 RDGOT:  LDA Y
         JZ RDCTRL
@@ -551,11 +559,11 @@ RDPUT:  ROW IH,IM,IL
         LDA IH              ; is it at 07D0?
         CLC
         ADC #9
-        JNC RDWAIT
+        JNC RDNEXT
         LDA IM
         ADC #2              ; (and the carry: it is 13 that carries)
         JC TOOBIG
-        JMP RDWAIT
+        JMP RDNEXT
 RDCTRL: LDA X
         CLC
         ADC #3
@@ -580,8 +588,8 @@ RDLF:   LDA T3
         JMP RDPUT
 RDLF2:  LDA #2
         STA T3
-RDREST: WAIT 5              ; (nothing was stored, so this was too quick: wait until the last bit is there)
-        JMP RDWAIT
+RDREST: WAIT 2              ; (nothing was stored, so this was quicker)
+        JMP RDNEXT
 RD10:   LDA X
         CLC
         ADC #6
