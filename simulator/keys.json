@@ -43,6 +43,11 @@
   "TICTAC":   [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]],
   "WORDY":    "letters",
 
+  "GUESS.BAS": "numbers", "MATCHES.BAS": "numbers", "LANDER.BAS": "numbers", "TICTAC.BAS": "numbers", "RULES.BAS": "numbers", "HANOI.BAS": "numbers", "CALENDAR.BAS": "numbers",
+  "HANGMAN.BAS": [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l"], ["z", "x", "c", "v", "b", "n", "m"], ["BS", "1 again", "0 enough", "CR"]],
+  "MAZE.BAS": [["SP", "CR"]], "EULER.BAS": [["SP", "CR"]], "MANDEL.BAS": [["SP", "CR"]],
+  "ROAD.BAS": [[", left", ". right"], ["SP again"]],
+
   "numbers":  [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["BS", "0", "CR"]],
   "letters":  [["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"], ["a", "s", "d", "f", "g", "h", "j", "k", "l"], ["z", "x", "c", "v", "b", "n", "m"], ["SP start", "CR"]]
 }

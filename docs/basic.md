@@ -28,7 +28,7 @@ A line that begins with a number is kept, in the order of the numbers. The numbe
 
 **To load a program:** Ctrl-R, paste it or send the file, and Ctrl-Z. Nothing is shown while it comes. Then its lines are taken in, and if something goes wrong there is an error. **To save one:** let the terminal write a file, and `LIST`.
 
-**If Ctrl-C does nothing, press it again.** There is no UART that would keep a key. A program looks at the serial line a few times in every statement, and a key that comes in between is lost. **RESET forgets the program.**
+**If Ctrl-C does nothing, press it again.** There is no UART that would keep a key. A program looks at the serial line a few times in every statement, and a key that comes in between is lost. While you type a line, a third of a thousandth of a second between two keys is enough, but to paste anything use Ctrl-R. **RESET forgets the program.**
 
 ## Numbers
 
@@ -104,9 +104,9 @@ Two letters, and the line: `ZD 120`
 
 | | |
 |---|---|
-| A program | 3,328 characters, but a word like `PRINT` counts as one, and spaces don't count. So it is about 4,500 as you type it, and up to 255 lines. Ctrl-R takes up to 5,120 |
+| A program | 3,328 characters, but a word like `PRINT` counts as one, and spaces don't count. So it is about 4,500 as you type it, and up to 255 lines. Ctrl-R takes up to 5,119 |
 | Strings that are in use | 40 |
-| Arrays | 1,008 numbers or strings in all, and each array needs one more |
+| Arrays | 1,007 places in all. Each array needs one for each element, and one more. So `DIM A(1005)` is the greatest |
 | `GOSUB` inside `GOSUB` | More than 200 deep |
 
 When a line is changed, the room of the old one is lost until the program is loaded again.
@@ -115,10 +115,56 @@ When a line is changed, the room of the old one is lost until the program is loa
 
 Decimals, `^`, `SQR`, `SIN` and their family, `DEF FN`, `RANDOMIZE` (leave the line out), `RIGHT$`, `STR$`, `VAL`, `NOT`, `NEXT` without a name, a way to save a program but `LIST`, and a cursor that goes back into the line.
 
+## Programs for it
+
+Twelve were written for it. They are in [`rom/basic/programs/`](../rom/basic/programs), and [the page](https://robbbates.github.io/B8SIX/simulator/index.html) types them in: a number to guess, matches, a moon lander, hangman, tic-tac-toe, a road to stay on, a maze, 256 rules, the tower of Hanoi, a calendar, 50 digits of e, and the Mandelbrot set.
+
+**The games from David Ahl's books** are in [VMH11's repository](https://github.com/robbbates/VMH11/tree/main/banks/languages/basic/ahl), 98 of them. Nothing was changed in them, and random answers were typed in. These 44 ran without an error, to their end or for as long as the test lasted. Nobody has played them through here, so that is all it says:
+
+ACEYDUCY, BAGELS, BATNUM, BATTLE, BOMBARD, BOMBSAWY, BOWLING, BOXING, BUZZWORD, CALENDAR, CHANGE, CHEMIST, CHOMP, COMBAT, CUBE, DIAMOND, DICE, EVENWIN2, EVENWINS, GOMOKO, HAMURABI, HELLO, HILO, HORSRACE, HURKLE, LETTER, LIFE2, LITQUIZ, MATCHES, MATHDICE, NAME, NICOMA, ONECHECK, PIZZA, QUEEN, REVERSE, ROCKSCIS, SLALOM, SLOTS, STARS, SYNONYM, TICTAC2, TRAP, WORD.
+
+Where they reckon with a division's decimals, they now reckon with its whole part, and a game can be a little different for that. Most of the others want decimals, `SQR`, `SIN` or `DEF FN`, or they are too long.
+
+## How long things take
+
+| | Thousandths of a second |
+|---|---|
+| `FOR` and `NEXT`, once around | 0.31 |
+| `A=A+1` | 0.49 |
+| `A=I*3` | 0.86 |
+| `GOSUB` and `RETURN` | 0.49 |
+| `A=INT(6*RND(1)+1)` | 1.7 |
+| `PRINT I;` with the three digits' way over the line | 2.7 |
+
+50 digits of e take 9 seconds, and the Mandelbrot set, 55 by 13, takes 55.
+
 ## How it is made
 
-TODO
+[`rom/basic/basic.asm`](../rom/basic/basic.asm) says which file has what, and where everything is in the RAM. It has 7,279 of the ROM bank's 8,192 bytes, and a tenth of that is jumps from one segment to another.
+
+**A word is one character.** When a line comes in, `PRINT` becomes the character 80, and spaces go. The list of the words has to be in RAM, for a program can't read the ROM, and to look through it at each statement would take too long. Packed, two `JMX` go straight to the code for a word. `LIST` makes words of them again.
+
+**An expression has a stack for numbers and one for operators.** When an operator comes that is not stronger than the last one, the last one is done first. A `(` waits until its `)` comes.
+
+**Each number on the stack says what it is:** a number, a string, or a fraction. For a fraction, the 16 bits count 65536ths. `*` makes 32 bits of two times 16, and with a fraction it takes the upper half. That is all there is to `INT(6*RND(1)+1)`.
+
+**The RAM** has 2,048 rows of 16 nibbles, and the two nibbles of a character have to be in two columns that the instruction names. So columns 10 to 13 have the program, 14 and 15 the strings, and 0 to 9 the numbers:
+
+| Columns 0 to 9, rows | |
+|---|---|
+| `010`-`0FF` | The expressions' two stacks, and where `GOSUB` came from |
+| `100`-`1FF` | For each line: its number, where its text is, and which line is next |
+| `200`-`3FF` | The variables. The row is made from the name, so nobody has to look for one |
+| `400`-`7EF` | The arrays, and beside them what `FOR` has to know about each variable |
+
+**While a program runs, it listens** for Ctrl-C at the beginning of a statement, at each operator, and in every turn of `*` and `/`. A key that isn't Ctrl-C is kept for the next `INKEY`.
+
+**To change it:** `python3 tools/asm.py rom/basic/basic.asm`. The ROM is so full that the assembler may look for a place for everything and never come to an end. Then stop it, and use `tools/fit.py`, which says how it does that.
 
 ## How it was tested
 
-TODO
+`node test/test_basic.js` types each program into the model of the machine, runs it, and compares what is printed with [`test/ref_basic.js`](../test/ref_basic.js), character by character. That is a second BASIC, in JavaScript, which was written from this page and not from the ROM. So where the two agree, either the page is right or the same mistake was made twice. There are small programs for each statement and each error, 60 programs of random expressions, and the twelve programs with typed answers. Another part does by hand what has no reference: the editor's keys, Ctrl-R, Ctrl-C, and a memory that is full.
+
+`python3 test/test_rom.py 1` runs one program on the four GALs' fuses, in half a minute.
+
+**What was not tested:** a real board, for there is none yet, and a real terminal program.

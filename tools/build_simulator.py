@@ -5,7 +5,7 @@ the keys of simulator/keys.json.
     python3 tools/build_simulator.py
 
 Another ROM bank can have programs too. Its entry in rom/banks.json says so: "programs" is a file beside its .bin, a list of
-{"name": ..., "title": ..., "about": ..., "text": ...}, and "most" is how many characters such a text may have. The page types all of them
+{"name": ..., "title": ..., "about": ..., "text": ...}, or with "file" and a path in place of "text", and "most" is how many characters such a text may have. The page types all of them
 in the same way: when a > comes, Ctrl-R, the text, and Ctrl-Z. When the next > comes, Ctrl-G.
 """
 import base64
@@ -40,7 +40,10 @@ for c in json.loads(read('test', 'cases.json')):
 entries = json.loads(read('rom', 'banks.json'))
 for n, e in entries.items():
     if 'programs' in e:
-        programs += [dict(p, bank=int(n)) for p in json.loads(read('rom', os.path.dirname(e['file']), e['programs']))]
+        folder = os.path.join('rom', os.path.dirname(e['file']))
+        for p in json.loads(read(folder, e['programs'])):
+            text = p['text'] if 'text' in p else read(folder, p['file'])
+            programs.append(dict(name=p['name'], title=p['title'], about=p['about'], text=text, bank=int(n)))
 programs.sort(key=lambda p: (p['bank'], p['title'].lower()))
 keys = json.loads(read('simulator', 'keys.json'))
 for p in programs:

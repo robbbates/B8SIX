@@ -1,5 +1,5 @@
 // BASIC in ROM bank 1, on the model. Every program here is typed in, run, and compared with what test/ref_basic.js prints, to the character:
-// that one was written from docs/basic.md. Then the editor, the errors, and Ctrl-C. About a minute, on all the processors there are.
+// that one was written from docs/basic.md. Then the editor, the errors, and Ctrl-C. A few seconds, on all the processors there are.
 //     node test/test_basic.js [words]          only the cases that have these words in their name
 'use strict';
 process.env.ROM = require('path').join(__dirname, '..', 'rom', 'basic', 'basic.bin');

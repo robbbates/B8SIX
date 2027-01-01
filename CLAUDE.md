@@ -1,6 +1,6 @@
 # For a Claude session on B8SIX
 
-B8SIX is Robb Bates's 4-bit computer on six chips, and B8Script is in its ROM bank 0. 15 more ROM banks are free: a toggle switch for each of the flash's top address lines chooses one. `README.md` says what is where, and how to make and check everything.
+B8SIX is Robb Bates's 4-bit computer on six chips, and B8Script is in its ROM bank 0, and a small BASIC in ROM bank 1 (`docs/basic.md`). 14 more ROM banks are free: a toggle switch for each of the flash's top address lines chooses one. `README.md` says what is where, and how to make and check everything.
 
 - **Six chips is the design.** PC, MAR, ALU, CTL, ROM, RAM. The oscillator and the reset chip don't count.
 - **Everything about B8SIX is in this repository,** and it is public. What a reader or a builder needs is in `README.md` and `docs/`. Stage prompts, handoffs and idea notes are in `notes/`.
@@ -31,6 +31,6 @@ What a new ROM has to know (all of it is in `docs/instruction-set.md`, `docs/har
 - **A row's top nibble is in register 2, 6, 10 or 14,** and the other two in none of these.
 - **`INM` stops at 3FF and goes round.**
 - A key is only heard by whoever looks at RX at that moment: `GETKEY` while it waits, and `EMIT` while it sends.
-- The assembler places the code. If it says that something has no place, `SHOW=1` shows how near it came. B8Script has 7,094 of 8,192 bytes, and that took many tries.
+- The assembler places the code. If it says that something has no place, `SHOW=1` shows how near it came. B8Script has 7,094 of 8,192 bytes, and that took many tries. BASIC has 7,279, and only `tools/fit.py` finds a place for it.
 - `tools/run.js` runs a ROM and types into it. Its labels come from the `.lst`.
 
