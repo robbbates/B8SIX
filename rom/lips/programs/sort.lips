@@ -1,0 +1,20 @@
+; Primes, and then quicksort.
+(! not (\ (x) (? x () 1)))
+(! from (\ (a b) (? (< b a) () (: a (from (+ a 1) b)))))
+(! keep (\ (f l) (? @l () (f ^l) (: ^l (keep f _l)) (keep f _l))))
+(! append (\ (a b) (? @a b (: ^a (append _a b)))))
+
+; The sieve: take the first one, throw out what it divides, and do the same with the rest.
+; The inner \ still knows l when keep calls it. That is what "a function remembers" means
+(! primes (\ (l) (? @l () (: ^l (primes (keep (\ (n) (< 0 (% n ^l))) _l))))))
+(. (primes (from 2 100))) (.)
+
+; Quicksort: the smaller ones sorted, then the first one, then the others sorted
+(! sort (\ (l) (? @l ()
+  (append (sort (keep (\ (n) (< n ^l)) _l))
+          (: ^l (sort (keep (\ (n) (not (< n ^l))) _l)))))))
+
+; (%) is a number that nobody can foretell
+(! some (\ (k) (? (= k 0) () (: (% (%) 100) (some (- k 1))))))
+(! l (some 40))
+(. l) (.) (. (sort l)) (.)

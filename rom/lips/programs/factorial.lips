@@ -1,0 +1,13 @@
+; 20! has 19 digits, and a number of Lips only goes to 16383.
+; So here a big number is a list of digits, the last one first: 120 is (0 2 1).
+
+; times: the list l times the number n. c is what is carried on, and s is for the function's own use
+(! times (\ (l n c s)
+  (? @l (? (= c 0) () (: (% c 10) (times l n (/ c 10))))
+     (& (! s (+ c (* n ^l)))
+        (: (% s 10) (times _l n (/ s 10)))))))
+
+(! factorial (\ (n) (? (= n 0) '(1) (times (factorial (- n 1)) n 0))))
+(! show (\ (l) (? @l () (& (show _l) (. ^l)))))
+(! all (\ (n) (? (< n 21) (& (. n "! = ") (show (factorial n)) (.) (all (+ n 1))))))
+(all 1)

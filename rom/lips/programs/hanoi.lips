@@ -1,0 +1,7 @@
+; The tower of Hanoi. To move n disks from a to b: move the n-1 above it out of the way, to c. Move the big one. Move the others on top of it.
+(! hanoi (\ (n a b c)
+  (? (< 0 n)
+     (& (hanoi (- n 1) a c b)
+        (. "disk " n " from " a " to " b) (.)
+        (hanoi (- n 1) c b a)))))
+(hanoi 4 'left 'right 'middle)

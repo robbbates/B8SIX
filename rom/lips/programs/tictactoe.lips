@@ -1,0 +1,28 @@
+; Tic-tac-toe, and it can't be beaten, for it looks at all the games that can still come. A board is a list of 9: 0, 1 for you, 2 for it.
+(! at    (\ (l n) (? (= n 0) ^l (at _l (- n 1)))))
+(! put   (\ (l n v) (? (= n 0) (: v _l) (: ^l (put _l (- n 1) v)))))
+(! lines '((0 1 2) (3 4 5) (6 7 8) (0 3 6) (1 4 7) (2 5 8) (0 4 8) (2 4 6)))
+(! three (\ (b who l) (? @l 1 (= who (at b ^l)) (three b who _l))))
+(! won   (\ (b who l) (? @l () (three b who ^l) 1 (won b who _l))))
+(! full  (\ (b) (? @b 1 (= 0 ^b) () (full _b))))
+
+; best: how good is this board for who, whose turn it is? 1, 0 or -1, and the square to take: (worth : square)
+; n is the square it looks at, and so the best so far. A win can't be bettered, so then it stops
+(! best (\ (b who n so w)
+  (? (= n 9) so
+     (? so (= ^so 1)) so
+     (= 0 (at b n)) (& (! w (worth (put b n who) who)) (best b who (+ n 1) (? @so (: w n) (< ^so w) (: w n) so)))
+     (best b who (+ n 1) so))))
+(! worth (\ (b who) (? (won b who lines) 1 (full b) 0 (- ^(best b (- 3 who) 0 ())))))
+
+(! draw (\ (b n) (? @b (.) (& (, (? (= 0 ^b) (+ 49 n) (= 1 ^b) 88 79)) (, (? (= 2 (% n 3)) 10 32)) (draw _b (+ n 1))))))
+(! turn (\ (b n) (draw b 0)
+  (? (won b 2 lines) (. "I win.")
+     (full b) (. "A draw.")
+     (& (. "Your square? ") (! n (- ($) 49)) (, (+ n 49)) (.)
+        (? (= 0 (at b n)) (mine (put b n 1)) (turn b))))))
+; its first square needs no looking: the middle, and if that is taken, a corner
+(! first (\ (b) (? (= 0 (at b 4)) 4 (= 1 (taken b)) 0 _(best b 2 0 ()))))
+(! taken (\ (b) (? @b 0 (+ (? (= 0 ^b) 0 1) (taken _b)))))                   ; how many squares are taken
+(! mine (\ (b) (? (won b 1 lines) (. "You win.") (full b) (turn b) (turn (put b (first b) 2)))))
+(turn '(0 0 0 0 0 0 0 0 0))
