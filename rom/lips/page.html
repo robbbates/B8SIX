@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lips</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(#d7ecff, #eff8ff 380px); background-color: #eff8ff; color: #0b2a66; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 12px 48px; }
+h1 { margin: 0; font-size: 30px; } h1 span { color: #1a7af0; } h2 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 4px 0 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+select, button, input, textarea { font: inherit; color: inherit; border: 2px solid #9fcbfa; border-radius: 10px; background: #fff; padding: 8px 12px; }
+select { flex: 1 1 200px; min-width: 0; } button { background: #1a7af0; border-color: #1a7af0; color: #fff; font-weight: 600; cursor: pointer; }
+button.plain { background: #fff; color: #0b2a66; border-color: #9fcbfa; }
+:focus-visible { outline: 3px solid #ffb400; outline-offset: 1px; }
+#screen { background: #0a2a66; color: #eaf4ff; border: 4px solid #1a7af0; border-radius: 12px; margin: 0; padding: 10px; height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#screen, #text, #line, code { font-family: ui-monospace, Menlo, Consolas, monospace; } #screen, #text { font-size: 14px; line-height: 1.4; }
+#line { flex: 1 1 200px; min-width: 0; font-size: 16px; } #text { width: 100%; height: 320px; white-space: pre; overflow: auto; }
+#took { color: #3a5f99; font-size: 14px; min-height: 21px; }
+table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; border-top: 1px solid #c5e0fb; vertical-align: top; } td:first-child { white-space: nowrap; width: 1%; padding-right: 18px; } code { color: #0b55b5; }
+</style></head><body><main>
+<h1>L<span>ip</span>s</h1>
+<p>A small language like Lisp, for B8SIX. This is a model to try it with. There is no ROM yet.</p>
+<div class="row"><select id="which" aria-label="Program"></select><button id="run">Run</button></div>
+<pre id="screen" tabindex="0" aria-live="polite"></pre>
+<form class="row" id="form"><input id="line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here" placeholder="(+ 1 2)"><button>Enter</button><button type="button" class="plain" id="clear">Start afresh</button></form>
+<div id="took"></div>
+<h2>The program</h2>
+<textarea id="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="The program's text"></textarea>
+<p>Change it as you like, and press Run.</p>
+<h2>All there is</h2>
+<table>
+<tr><td><code>(f a b)</code></td><td>Work out <code>a</code> and <code>b</code>, and give them to <code>f</code></td></tr>
+<tr><td><code>()</code></td><td>Nothing: the empty list, and also "no". Everything else is "yes"</td></tr>
+<tr><td><code>'x</code></td><td>x itself, not what it stands for</td></tr>
+<tr><td><code>(: a l)</code></td><td>The list <code>l</code> with <code>a</code> in front</td></tr>
+<tr><td><code>^l</code> <code>_l</code></td><td>The first one of a list, and the rest of it. <code>^_l</code> is the second one</td></tr>
+<tr><td><code>@x</code> <code>#x</code></td><td>Is x no list? Is x a number?</td></tr>
+<tr><td><code>(= a b)</code> <code>(&lt; a b)</code></td><td>The same? Less?</td></tr>
+<tr><td><code>(? a b c)</code></td><td>If a, then b, otherwise c. Or <code>(? a b c d e)</code>: if a, b; if c, d; otherwise e</td></tr>
+<tr><td><code>(\ (x y) ...)</code></td><td>A function. A name that is given nothing is <code>()</code>, and free to use</td></tr>
+<tr><td><code>(! x 5)</code></td><td>From now on x is 5</td></tr>
+<tr><td><code>(&amp; a b c)</code></td><td>One after the other. The last one counts</td></tr>
+<tr><td><code>+ - * / %</code></td><td>Whole numbers from -16384 to 16383. <code>%</code> is what is left over, and <code>(%)</code> is a number nobody can foretell</td></tr>
+<tr><td><code>(. a b)</code> <code>(.)</code></td><td>Print them. Print a new line</td></tr>
+<tr><td><code>(, 65)</code> <code>($)</code></td><td>Print one character by its number. Wait for a key, and give its number</td></tr>
+<tr><td><code>(~)</code></td><td>Read something that is typed</td></tr>
+<tr><td><code>`x</code></td><td>Take x as a program, and work it out</td></tr>
+<tr><td><code>;</code></td><td>The rest of the line is for people</td></tr>
+</table>
+</main>
+<script>
+/*MODEL*/
+</script>
+<script>
+const PROGRAMS = /*PROGRAMS*/;
+const $ = id => document.getElementById(id), screen_ = $('screen');
+let lips, typed = null, state = 'done';
+function print(s) { screen_.textContent = (screen_.textContent + s).slice(-20000); screen_.scrollTop = screen_.scrollHeight; }
+function fresh() { lips = new Lips(print, () => { const t = typed; typed = null; return t; }); lips.seed = Math.random() * 65536 | 0; screen_.textContent = ''; state = 'done'; say(); }
+function say() {
+  const c = lips.count, n = x => x.toLocaleString('en');
+  $('took').textContent = state === 'waits' ? 'The program waits for you. Type, and press Enter.' : c.evals ? `${n(c.evals)} steps. B8SIX would take roughly ${lips.seconds() < 1 ? 'less than a second' : Math.round(lips.seconds()) + ' seconds'}: a guess, nothing was measured.` : '';
+  $('line').placeholder = state === 'waits' ? 'Your answer' : '(+ 1 2)';
+}
+const most = 4e7;                                                  // so many steps, and then it gives up: a program that never ends must not hold the page
+$('run').onclick = () => { fresh(); state = lips.run($('text').value, null, most); if (state !== 'waits') print('\n> '); say(); };
+$('clear').onclick = () => { fresh(); print('> '); };
+$('form').onsubmit = e => {
+  e.preventDefault(); const t = $('line').value; $('line').value = '';
+  if (state === 'waits') { typed = t || '\r'; lips.most = lips.count.evals + most; state = lips.more(); }
+  else { print(t + '\n'); lips.count.evals = lips.count.looks = lips.count.pairs = lips.count.marked = lips.count.collections = 0; state = lips.run(t, v => print(v), most); }
+  if (state !== 'waits') print('\n> ');
+  say();
+};
+PROGRAMS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.title; $('which').append(o); });
+$('which').onchange = () => { $('text').value = PROGRAMS[$('which').value].text; fresh(); print('> '); };
+$('which').onchange();
+</script></body></html>

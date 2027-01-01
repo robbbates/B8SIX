@@ -1,0 +1,22 @@
+; What one would want from every list, and none of it is in the ROM: a few lines make it.
+(! not     (\ (x)     (? x () 1)))
+(! length  (\ (l n)   (? @l (? n n 0) (length _l (? n (+ n 1) 1)))))
+(! append  (\ (a b)   (? @a b (: ^a (append _a b)))))
+(! reverse (\ (l so)  (? @l so (reverse _l (: ^l so)))))
+(! map     (\ (f l)   (? @l () (: (f ^l) (map f _l)))))
+(! keep    (\ (f l)   (? @l () (f ^l) (: ^l (keep f _l)) (keep f _l))))
+(! fold    (\ (f so l) (? @l so (fold f (f so ^l) _l))))
+(! from    (\ (a b)   (? (< b a) () (: a (from (+ a 1) b)))))
+(! same    (\ (a b)   (? @a (= a b) @b () (same ^a ^b) (same _a _b))))
+
+(! ten (from 1 10))
+(. "squares  " (map (\ (x) (* x x)) ten)) (.)
+(. "odd ones " (keep (\ (x) (= 1 (% x 2))) ten)) (.)
+(. "sum      " (fold + 0 ten)) (.)
+(. "product  " (fold * 1 (from 1 7))) (.)
+(. "backward " (reverse ten)) (.)
+(. "lengths  " (map length '((a b) () (c d e)))) (.)
+
+; a function that makes a function: after hands back one that does g, and then f
+(! after (\ (f g) (\ (x) (f (g x)))))
+(. "second   " ((after ^ _) ten)) (.)

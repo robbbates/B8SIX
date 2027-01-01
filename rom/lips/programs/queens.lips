@@ -1,0 +1,20 @@
+; Eight queens, and none may see another. A board is a list of columns, one for each row, the last row first.
+
+; safe: may a queen stand in column q? d says how many rows away the first one of the board is
+(! safe (\ (q board d)
+  (? @board 1
+     (= q ^board) ()
+     (= (+ q d) ^board) ()
+     (= (- q d) ^board) ()
+     (safe q _board (+ d 1)))))
+
+; place: the first board with n rows more that begins with this one, or () if there is none. found is for its own use
+(! place (\ (n board q found)
+  (? (= n 0) board
+     (= q 0) ()
+     (& (? (safe q board 1) (! found (place (- n 1) (: q board) 8)))
+        (? found found (place n board (- q 1)))))))
+
+(! row (\ (q n) (? (= n 0) (.) (& (. (? (= n q) "Q " ". ")) (row q (- n 1))))))
+(! draw (\ (board) (? @board () (& (row ^board 8) (draw _board)))))
+(draw (place 8 () 8))

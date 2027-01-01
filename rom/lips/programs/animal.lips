@@ -1,0 +1,19 @@
+; Think of an animal. It asks until it has one, and if that is wrong, it learns a new question.
+; What it knows is a tree. An animal is a text, and a question is a list: (question if-yes if-no)
+(! tree '("Does it live in water" "fish" "dog"))
+
+(! list (\ (a b c) (: a (: b (: c ())))))
+(! yes  (\ (key) (. "? ") (! key ($)) (, key) (.) (= key 121)))                ; 121 is y
+
+; walk gives back the tree, with what it has learned in it
+(! walk (\ (t)
+  (? @t (& (. "Is it a " t) (? (yes) (& (. "I knew it!") (.) t) (learn t)))
+     (& (. ^t) (? (yes) (list ^t (walk ^_t) ^__t) (list ^t ^_t (walk ^__t)))))))
+
+(! learn (\ (t animal question)
+  (. "What was it? In quotes: ") (! animal (~))
+  (. "What can I ask that is yes for it? In quotes: ") (! question (~))
+  (list question animal t)))
+
+(! play (\ () (.) (. "Think of an animal.") (.) (! tree (walk tree)) (. "Again") (? (yes) (play) (& (. tree) (.)))))
+(play)

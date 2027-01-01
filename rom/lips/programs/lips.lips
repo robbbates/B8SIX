@@ -1,0 +1,26 @@
+; Lips, written in Lips. work does for a program what the ROM does, and the program is a list like any other.
+; e is what the names stand for: a list of (name : value). A function is (made arguments body : what it remembers)
+(! work (\ (x e)
+  (? #x x
+     @x (look x e)
+     (= ^x 'quote) ^_x
+     (= ^x 'fn)    (: 'made (: _x e))
+     (= ^x 'if)    (? (work ^_x e) (work ^__x e) (work ^___x e))
+     (apply (work ^x e) (each _x e)))))
+
+(! look (\ (x e) (? @e x (= x ^^e) _^e (look x _e))))                  ; nobody knows it: then it stands for itself
+(! each (\ (l e) (? @l () (: (work ^l e) (each _l e)))))
+(! bind (\ (names l e) (? @names e (: (: ^names ^l) (bind _names _l e)))))
+(! apply (\ (f l)
+  (? (= f 'car)   ^^l
+     (= f 'cdr)   _^l
+     (= f 'cons)  (: ^l ^_l)
+     (= f 'less)  (< ^l ^_l)
+     (= f 'minus) (- ^l ^_l)
+     (work ^_^_f (bind ^^_f l __f)))))
+
+; A program for it: the tenth Fibonacci number. There is no !, so go is handed itself, to be able to call itself
+(. (work '((fn (go) (go go 10))
+           (fn (go n) (if (less n 2) n
+                          (minus (go go (minus n 1)) (minus 0 (go go (minus n 2)))))))
+         ())) (.)

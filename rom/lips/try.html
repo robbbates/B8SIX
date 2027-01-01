@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lips</title>
+<style>
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+body { margin: 0; background: linear-gradient(#d7ecff, #eff8ff 380px); background-color: #eff8ff; color: #0b2a66; font: 16px/1.5 system-ui, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 12px 48px; }
+h1 { margin: 0; font-size: 30px; } h1 span { color: #1a7af0; } h2 { font-size: 18px; margin: 28px 0 8px; }
+p { margin: 4px 0 14px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+select, button, input, textarea { font: inherit; color: inherit; border: 2px solid #9fcbfa; border-radius: 10px; background: #fff; padding: 8px 12px; }
+select { flex: 1 1 200px; min-width: 0; } button { background: #1a7af0; border-color: #1a7af0; color: #fff; font-weight: 600; cursor: pointer; }
+button.plain { background: #fff; color: #0b2a66; border-color: #9fcbfa; }
+:focus-visible { outline: 3px solid #ffb400; outline-offset: 1px; }
+#screen { background: #0a2a66; color: #eaf4ff; border: 4px solid #1a7af0; border-radius: 12px; margin: 0; padding: 10px; height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+#screen, #text, #line, code { font-family: ui-monospace, Menlo, Consolas, monospace; } #screen, #text { font-size: 14px; line-height: 1.4; }
+#line { flex: 1 1 200px; min-width: 0; font-size: 16px; } #text { width: 100%; height: 320px; white-space: pre; overflow: auto; }
+#took { color: #3a5f99; font-size: 14px; min-height: 21px; }
+table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; border-top: 1px solid #c5e0fb; vertical-align: top; } td:first-child { white-space: nowrap; width: 1%; padding-right: 18px; } code { color: #0b55b5; }
+</style></head><body><main>
+<h1>L<span>ip</span>s</h1>
+<p>A small language like Lisp, for B8SIX. This is a model to try it with. There is no ROM yet.</p>
+<div class="row"><select id="which" aria-label="Program"></select><button id="run">Run</button></div>
+<pre id="screen" tabindex="0" aria-live="polite"></pre>
+<form class="row" id="form"><input id="line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here" placeholder="(+ 1 2)"><button>Enter</button><button type="button" class="plain" id="clear">Start afresh</button></form>
+<div id="took"></div>
+<h2>The program</h2>
+<textarea id="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="The program's text"></textarea>
+<p>Change it as you like, and press Run.</p>
+<h2>All there is</h2>
+<table>
+<tr><td><code>(f a b)</code></td><td>Work out <code>a</code> and <code>b</code>, and give them to <code>f</code></td></tr>
+<tr><td><code>()</code></td><td>Nothing: the empty list, and also "no". Everything else is "yes"</td></tr>
+<tr><td><code>'x</code></td><td>x itself, not what it stands for</td></tr>
+<tr><td><code>(: a l)</code></td><td>The list <code>l</code> with <code>a</code> in front</td></tr>
+<tr><td><code>^l</code> <code>_l</code></td><td>The first one of a list, and the rest of it. <code>^_l</code> is the second one</td></tr>
+<tr><td><code>@x</code> <code>#x</code></td><td>Is x no list? Is x a number?</td></tr>
+<tr><td><code>(= a b)</code> <code>(&lt; a b)</code></td><td>The same? Less?</td></tr>
+<tr><td><code>(? a b c)</code></td><td>If a, then b, otherwise c. Or <code>(? a b c d e)</code>: if a, b; if c, d; otherwise e</td></tr>
+<tr><td><code>(\ (x y) ...)</code></td><td>A function. A name that is given nothing is <code>()</code>, and free to use</td></tr>
+<tr><td><code>(! x 5)</code></td><td>From now on x is 5</td></tr>
+<tr><td><code>(&amp; a b c)</code></td><td>One after the other. The last one counts</td></tr>
+<tr><td><code>+ - * / %</code></td><td>Whole numbers from -16384 to 16383. <code>%</code> is what is left over, and <code>(%)</code> is a number nobody can foretell</td></tr>
+<tr><td><code>(. a b)</code> <code>(.)</code></td><td>Print them. Print a new line</td></tr>
+<tr><td><code>(, 65)</code> <code>($)</code></td><td>Print one character by its number. Wait for a key, and give its number</td></tr>
+<tr><td><code>(~)</code></td><td>Read something that is typed</td></tr>
+<tr><td><code>`x</code></td><td>Take x as a program, and work it out</td></tr>
+<tr><td><code>;</code></td><td>The rest of the line is for people</td></tr>
+</table>
+</main>
+<script>
+// A model of Lips, to write programs in before there is a ROM. It is made the way the ROM would be: the same four nibbles for a value, the same
+// pairs in an array, one row of RAM for each thing that is waiting, and the same collector. So it can count what a program would need.
+//
+//    node rom/lips/model.js file.lips ...            runs the files, and then takes what you type
+//    node rom/lips/model.js --count file.lips        runs it and says what it took
+'use strict';
+const PAIRS = 2900, ROWS = 512;                       // room for so many pairs, and for so many rows of waiting work
+
+// A value has 16 bits. The top bit says "a number", and then the other 15 are the number. If not, the top nibble is the kind, and the rest an address
+const KIND = { EMPTY: 0, PAIR: 1, NAME: 2, BUILTIN: 3, FUNCTION: 4, TEXT: 5, NOTHING: 6 };
+const isNumber = v => (v & 0x8000) !== 0, number = n => 0x8000 | (n & 0x7fff), valueOf = v => ((v & 0x7fff) ^ 0x4000) - 0x4000;
+const kind = v => isNumber(v) ? 'number' : v >> 12, at = v => v & 0xfff, make = (k, a) => k << 12 | a;
+const EMPTY = 0, TRUE = number(1), NOTHING = make(KIND.NOTHING, 0);
+const BUILTINS = "':^_@#=<?\\!&+-*/%.,$~`";
+const BEFORE = "'^_@#`";                               // these take one thing, and can stand right before it: ^l is (^ l)
+
+class Stop extends Error {}
+const WAITS = { waits: 'for a key' };                 // thrown by $ and ~ if nothing was typed yet. Nothing is lost by it: everything is in the registers and the rows, so go() just goes on
+
+class Lips {
+  constructor(print, input) {
+    this.print = print; this.input = input || (() => null);
+    this.car = new Uint16Array(PAIRS + 1); this.cdr = new Uint16Array(PAIRS + 1);       // pair 0 is never used, so that address 0 is nobody's
+    this.names = EMPTY; this.stack = []; this.safe = [];                                // safe: what the reader is busy with
+    this.free = EMPTY; for (let i = PAIRS; i > 0; i--) { this.cdr[i] = this.free; this.free = i; }
+    this.count = { evals: 0, looks: 0, pairs: 0, collections: 0, marked: 0, rows: 0, live: 0 };
+    this.r = { x: EMPTY, env: EMPTY, value: EMPTY, name: EMPTY };
+  }
+
+  // ---- pairs and the collector
+  pair(a, d, k = KIND.PAIR) {
+    if (!this.free) { this.collect([a, d]); if (!this.free) throw new Stop('no pairs left'); }
+    const p = this.free; this.free = this.cdr[p]; this.car[p] = a; this.cdr[p] = d; this.count.pairs++;
+    return make(k, p);
+  }
+  collect(more) {
+    const marked = new Uint8Array(PAIRS + 1); let live = 0;
+    const todo = [this.names, this.r.x, this.r.env, this.r.value, this.r.name, ...this.safe, ...more]; for (const row of this.stack) todo.push(...row.slice(1));
+    while (todo.length) { const v = todo.pop(), p = at(v); if (isNumber(v) || [KIND.EMPTY, KIND.BUILTIN, KIND.NOTHING].includes(v >> 12) || marked[p]) continue; marked[p] = 1; live++; todo.push(this.car[p], this.cdr[p]); }
+    this.free = EMPTY; for (let i = PAIRS; i > 0; i--) if (!marked[i]) { this.cdr[i] = this.free; this.free = i; }
+    this.count.collections++; this.count.marked += live; this.count.live = Math.max(this.count.live, live);
+  }
+
+  // ---- letters. Two of them make 14 bits, and that is a number. So a text, and the spelling of a name, is a list of numbers
+  spell(s) { let l = EMPTY; for (let i = (s.length - 1) & ~1; i >= 0 && s.length; i -= 2) l = this.pair(number(s.charCodeAt(i) << 7 | (s.charCodeAt(i + 1) || 0)), l); return l; }
+  spelled(l) { let s = ''; for (; kind(l) === KIND.PAIR; l = this.cdr[at(l)]) { const n = this.car[at(l)] & 0x7fff; s += String.fromCharCode(n >> 7) + (n & 127 ? String.fromCharCode(n & 127) : ''); } return s; }
+  name(s) {
+    for (let l = this.names; l; l = this.cdr[at(l)]) if (this.spelled(this.car[at(this.car[at(l)])]) === s) return this.car[at(l)];
+    const spelling = this.spell(s), n = this.pair(spelling, NOTHING, KIND.NAME); this.names = this.pair(n, this.names); return n;
+  }
+
+  // ---- reading. A name is letters and digits, and every other character stands for itself. So (^l) is the same as (^ l)
+  read(src) {                                                      // src: { text, i }. Gives undefined if nothing is left
+    const t = src.text;
+    for (;;) { while (/\s/.test(t[src.i] || '')) src.i++; if (t[src.i] !== ';') break; while (src.i < t.length && t[src.i] !== '\n') src.i++; }
+    if (src.i >= t.length) return undefined;
+    const c = t[src.i], m = /^(-?\d+|[A-Za-z][A-Za-z0-9]*)/.exec(t.slice(src.i, src.i + 40));
+    if (m) { src.i += m[0].length; return /\d$/.test(m[0]) && !/[A-Za-z]/.test(m[0]) ? number(+m[0]) : this.name(m[0]); }
+    src.i++;
+    const b = BUILTINS.indexOf(c);
+    if (BEFORE.includes(c) && /[^\s)]/.test(t[src.i] || ' ')) return this.safely(this.inside(src), v => this.pair(make(KIND.BUILTIN, b), this.pair(v, EMPTY)));
+    if (c === '"') { const e = t.indexOf('"', src.i); if (e < 0) throw new Stop('a " without its partner'); const l = this.spell(t.slice(src.i, e)); src.i = e + 1; return l ? make(KIND.TEXT, at(l)) : EMPTY; }
+    if (c === '(') {
+      const items = this.safe.length;
+      for (;;) { const v = this.read(src); if (v === undefined) throw new Stop('a ( without its partner'); if (v === CLOSE) break; this.safe.push(v); }
+      let l = EMPTY; while (this.safe.length > items) { l = this.pair(this.safe[this.safe.length - 1], l); this.safe.pop(); }
+      return l;
+    }
+    if (c === ')') return CLOSE;
+    if (b < 0) throw new Stop('what is ' + c);
+    return make(KIND.BUILTIN, b);
+  }
+  inside(src) { const v = this.read(src); if (v === undefined || v === CLOSE) throw new Stop('nothing to take'); return v; }
+  safely(v, f) { this.safe.push(v); const w = f(v); this.safe.pop(); return w; }
+
+  // ---- writing
+  show(v) {
+    const k = kind(v), p = at(v);
+    if (k === 'number') return String(valueOf(v));
+    if (k === KIND.EMPTY) return '()';
+    if (k === KIND.NAME) return this.spelled(this.car[p]);
+    if (k === KIND.BUILTIN) return BUILTINS[p];
+    if (k === KIND.TEXT) return '"' + this.spelled(make(KIND.PAIR, p)) + '"';
+    if (k === KIND.FUNCTION) return '(\\ ' + this.show(make(KIND.PAIR, at(this.car[p]))).slice(1);
+    if (kind(this.car[p]) === KIND.BUILTIN && BEFORE.includes(BUILTINS[at(this.car[p])]) && kind(this.cdr[p]) === KIND.PAIR && !this.cdr[at(this.cdr[p])]) return BUILTINS[at(this.car[p])] + this.show(this.car[at(this.cdr[p])]);
+    let s = '(' + this.show(this.car[p]), r = this.cdr[p];
+    for (; kind(r) === KIND.PAIR; r = this.cdr[at(r)]) s += ' ' + this.show(this.car[at(r)]);
+    return s + (r ? ' : ' + this.show(r) : '') + ')';              // a pair whose second half is no list
+  }
+
+  // ---- working it out. What has to wait goes into a row: [what to do then, and up to five addresses or values]
+  wait(...row) { if (this.stack.length >= ROWS) throw new Stop('too deep'); this.stack.push(row); this.count.rows = Math.max(this.count.rows, this.stack.length); }
+  first(v) { if (kind(v) !== KIND.PAIR) throw new Stop('^ of ' + this.show(v)); return this.car[at(v)]; }
+  rest(v) { if (kind(v) !== KIND.PAIR) throw new Stop('_ of ' + this.show(v)); return this.cdr[at(v)]; }
+  place(name, env) {                                               // the pair whose second half is this name's value: one of the function's own, or the name itself
+    for (let e = env; e; e = this.cdr[at(e)]) { this.count.looks++; const b = at(this.car[at(e)]); if (this.car[b] === name) return b; }
+    return at(name);
+  }
+  look(name) {
+    const v = this.cdr[this.place(name, this.r.env)]; if (v === NOTHING) throw new Stop('nobody knows ' + this.show(name)); return v;
+  }
+  go() {
+    const r = this.r; let evaluate = true;
+    for (;;) {
+      if (evaluate) {
+        if (++this.count.evals > this.most) throw new Stop('enough');
+        const k = kind(r.x);
+        if (k === KIND.NAME) { r.value = this.look(r.x); evaluate = false; continue; }
+        if (k !== KIND.PAIR) { r.value = r.x; evaluate = false; continue; }
+        const head = this.first(r.x), rest = this.rest(r.x);
+        if (kind(head) === KIND.BUILTIN) {
+          const b = BUILTINS[at(head)];
+          if (b === "'") { r.value = this.first(rest); evaluate = false; }
+          else if (b === '\\') { r.value = this.pair(rest, r.env, KIND.FUNCTION); evaluate = false; }
+          else if (b === '?') { if (this.rest(rest)) this.wait('if', this.rest(rest), r.env); r.x = this.first(rest); }
+          else if (b === '!') { this.wait('set', this.first(rest), r.env); r.x = this.first(this.rest(rest)); }
+          else if (b === '&') { if (rest === EMPTY) { r.value = EMPTY; evaluate = false; } else { if (this.rest(rest)) this.wait('body', this.rest(rest), r.env); r.x = this.first(rest); } }
+          else if (b === '.' && rest !== EMPTY) { this.wait('print', this.rest(rest), r.env); r.x = this.first(rest); }
+          else if (rest === EMPTY) { r.value = this.builtin(b, EMPTY, EMPTY); evaluate = false; }
+          else if (this.rest(rest) === EMPTY) { this.wait('one', head); r.x = this.first(rest); }
+          else { this.wait('left', head, this.first(this.rest(rest)), r.env); r.x = this.first(rest); }
+        } else { this.wait('function', rest, r.env); r.x = head; }
+        continue;
+      }
+      if (!this.stack.length) return r.value;
+      const row = this.stack.pop();
+      switch (row[0]) {
+        case 'if': {                                               // (? test this  test this ... otherwise)
+          const [, rest, env] = row; r.env = env;
+          if (r.value !== EMPTY) { r.x = this.first(rest); evaluate = true; break; }
+          const next = this.rest(rest); if (next === EMPTY) { r.value = EMPTY; break; }
+          if (this.rest(next)) this.wait('if', this.rest(next), env);
+          r.x = this.first(next); evaluate = true; break;
+        }
+        case 'set': if (kind(row[1]) !== KIND.NAME) throw new Stop('! wants a name'); this.cdr[this.place(row[1], row[2])] = r.value; if (row[2] === EMPTY) r.value = row[1]; break;      // (typed at the >, it says the name)
+        case 'print': this.print(kind(r.value) === KIND.TEXT ? this.spelled(make(KIND.PAIR, at(r.value))) : this.show(r.value)); if (row[1]) { this.wait('print', this.rest(row[1]), row[2]); r.x = this.first(row[1]); r.env = row[2]; evaluate = true; } break;
+        case 'one': if (BUILTINS[at(row[1])] === '`') { r.x = r.value; r.env = EMPTY; evaluate = true; break; }      // work out what came out
+          r.value = this.builtin(BUILTINS[at(row[1])], r.value, EMPTY, true); break;
+        case 'left': this.wait('right', row[1], r.value); r.x = row[2]; r.env = row[3]; evaluate = true; break;
+        case 'right': r.value = this.builtin(BUILTINS[at(row[1])], row[2], r.value); break;
+        case 'function': {
+          const f = r.value, [, rest, env] = row;
+          if (kind(f) === KIND.BUILTIN) { r.x = this.safely(f, f => this.pair(f, rest)); r.env = env; evaluate = true; break; }      // (a name for a built-in)
+          if (kind(f) !== KIND.FUNCTION) throw new Stop(this.show(f) + ' is no function');
+          this.bind(rest, env, this.car[at(this.car[at(f)])], this.cdr[at(f)], this.cdr[at(this.car[at(f)])]); evaluate = true; break;
+        }
+        case 'argument': {                                         // one more argument is there: it gets its name
+          const [, rest, env, params, inner, body] = row;
+          this.safe.push(rest, env, params, inner, body); const b = this.pair(this.first(params), r.value), e = this.pair(b, inner); this.safe.length -= 5;
+          this.bind(rest, env, this.rest(params), e, body); evaluate = true; break;
+        }
+        case 'body': { const [, rest, env] = row; r.env = env; if (this.rest(rest)) this.wait('body', this.rest(rest), env); r.x = this.first(rest); evaluate = true; break; }
+      }
+    }
+  }
+  bind(rest, env, params, inner, body) {                           // the next argument, or if there is none, the function's body. Nothing is left waiting for the last part of it: so a function may call itself for ever
+    const r = this.r;
+    if (rest !== EMPTY && params === EMPTY) throw new Stop('too many arguments');
+    for (; rest === EMPTY && params !== EMPTY; params = this.rest(params)) {       // a name that gets nothing is (), and free for the function to use
+      this.safe.push(params, inner, body); const b = this.pair(this.first(params), EMPTY); inner = this.pair(b, inner); this.safe.length -= 3;
+    }
+    if (rest !== EMPTY) { this.wait('argument', this.rest(rest), env, params, inner, body); r.x = this.first(rest); r.env = env; return; }
+    r.env = inner; if (this.rest(body)) this.wait('body', this.rest(body), inner); r.x = this.first(body);
+  }
+  builtin(b, x, y, single) {
+    const n = v => { if (!isNumber(v)) throw new Stop(b + ' of ' + this.show(v)); return valueOf(v); }, yes = t => t ? TRUE : EMPTY;
+    switch (b) {
+      case ':': return this.pair(x, y);
+      case '^': return this.first(x);
+      case '_': return this.rest(x);
+      case '@': return yes(kind(x) !== KIND.PAIR);
+      case '#': return yes(isNumber(x));
+      case '=': return yes(x === y);
+      case '-': return single ? number(-n(x)) : number(n(x) - n(y));
+      case '<': return yes(n(x) < n(y));
+      case '+': return number(n(x) + n(y));
+      case '*': return number(Math.imul(n(x), n(y)));
+      case '/': if (!n(y)) throw new Stop('/ by 0'); return number(Math.trunc(n(x) / n(y)));
+      case '%': if (single === undefined && x === EMPTY && y === EMPTY) { this.seed = Math.imul(this.seed || 1, 25173) + 13849 & 0xffff; return number(this.seed >> 2); }      // (%): nobody knows which. The ROM has counted while it waited for a key
+        if (!n(y)) throw new Stop('% by 0'); return number(n(x) % n(y));
+      case '.': this.print('\n'); return EMPTY;
+      case ',': this.print(String.fromCharCode(n(x) & 127)); return x;
+      case '$': { const k = this.input(); if (k === null) throw WAITS; return number(k.charCodeAt(0)); }
+      case '~': { const l = this.input(true); if (l === null) throw WAITS; return this.read({ text: l, i: 0 }); }
+    }
+    throw new Stop(b + ' can\'t stand there');
+  }
+  // run gives 'done', 'stopped' by an error, or 'waits' for a key. Then input() has to have one, and more() goes on
+  run(text, each, most = 2e9) { this.source = { text, i: 0 }; this.each = each || (() => {}); this.most = this.count.evals + most; return this.more(false); }
+  more(inside = true) {
+    try {
+      for (;; inside = false) {
+        if (!inside) { const x = this.read(this.source); if (x === undefined) return 'done'; if (x === CLOSE) throw new Stop('a ) too many'); this.r.x = x; this.r.env = EMPTY; }
+        this.each(this.show(this.go()));
+      }
+    } catch (e) {
+      if (e === WAITS) return 'waits';
+      if (!(e instanceof Stop)) throw e;
+      this.stack.length = this.safe.length = 0; this.print('\n?? ' + e.message + '\n'); return 'stopped';
+    }
+  }
+  // about how long B8SIX would take, in seconds: a guess, from counting what each of these would need in cycles. Nothing has been measured
+  seconds() { const c = this.count; return (c.evals * 170 + c.looks * 55 + c.pairs * 60 + c.marked * 120 + c.collections * PAIRS * 12) / 1843200; }
+}
+const CLOSE = -1;
+if (typeof module !== 'undefined') module.exports = { Lips, PAIRS, ROWS };
+
+if (typeof require !== 'undefined' && require.main === module) {
+  const fs = require('fs'), files = process.argv.slice(2).filter(a => a !== '--count'), l = new Lips(s => process.stdout.write(s));
+  for (const f of files) l.run(fs.readFileSync(f, 'utf8'));
+  if (process.argv.includes('--count')) console.log('\n', l.count);
+  else { const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout, prompt: '> ' }); rl.prompt(); rl.on('line', t => { l.run(t, v => console.log(v)); rl.prompt(); }); }
+}
+
+</script>
+<script>
+const PROGRAMS = [{"title": "Lists: a few functions that make the rest", "text": "; What one would want from every list, and none of it is in the ROM: a few lines make it.\n(! not     (\\ (x)     (? x () 1)))\n(! length  (\\ (l n)   (? @l (? n n 0) (length _l (? n (+ n 1) 1)))))\n(! append  (\\ (a b)   (? @a b (: ^a (append _a b)))))\n(! reverse (\\ (l so)  (? @l so (reverse _l (: ^l so)))))\n(! map     (\\ (f l)   (? @l () (: (f ^l) (map f _l)))))\n(! keep    (\\ (f l)   (? @l () (f ^l) (: ^l (keep f _l)) (keep f _l))))\n(! fold    (\\ (f so l) (? @l so (fold f (f so ^l) _l))))\n(! from    (\\ (a b)   (? (< b a) () (: a (from (+ a 1) b)))))\n(! same    (\\ (a b)   (? @a (= a b) @b () (same ^a ^b) (same _a _b))))\n\n(! ten (from 1 10))\n(. \"squares  \" (map (\\ (x) (* x x)) ten)) (.)\n(. \"odd ones \" (keep (\\ (x) (= 1 (% x 2))) ten)) (.)\n(. \"sum      \" (fold + 0 ten)) (.)\n(. \"product  \" (fold * 1 (from 1 7))) (.)\n(. \"backward \" (reverse ten)) (.)\n(. \"lengths  \" (map length '((a b) () (c d e)))) (.)\n\n; a function that makes a function: after hands back one that does g, and then f\n(! after (\\ (f g) (\\ (x) (f (g x)))))\n(. \"second   \" ((after ^ _) ten)) (.)\n"}, {"title": "Factorials, with all their digits", "text": "; 20! has 19 digits, and a number of Lips only goes to 16383.\n; So here a big number is a list of digits, the last one first: 120 is (0 2 1).\n\n; times: the list l times the number n. c is what is carried on, and s is for the function's own use\n(! times (\\ (l n c s)\n  (? @l (? (= c 0) () (: (% c 10) (times l n (/ c 10))))\n     (& (! s (+ c (* n ^l)))\n        (: (% s 10) (times _l n (/ s 10)))))))\n\n(! factorial (\\ (n) (? (= n 0) '(1) (times (factorial (- n 1)) n 0))))\n(! show (\\ (l) (? @l () (& (show _l) (. ^l)))))\n(! all (\\ (n) (? (< n 21) (& (. n \"! = \") (show (factorial n)) (.) (all (+ n 1))))))\n(all 1)\n"}, {"title": "The tower of Hanoi", "text": "; The tower of Hanoi. To move n disks from a to b: move the n-1 above it out of the way, to c. Move the big one. Move the others on top of it.\n(! hanoi (\\ (n a b c)\n  (? (< 0 n)\n     (& (hanoi (- n 1) a c b)\n        (. \"disk \" n \" from \" a \" to \" b) (.)\n        (hanoi (- n 1) c b a)))))\n(hanoi 4 'left 'right 'middle)\n"}, {"title": "Eight queens", "text": "; Eight queens, and none may see another. A board is a list of columns, one for each row, the last row first.\n\n; safe: may a queen stand in column q? d says how many rows away the first one of the board is\n(! safe (\\ (q board d)\n  (? @board 1\n     (= q ^board) ()\n     (= (+ q d) ^board) ()\n     (= (- q d) ^board) ()\n     (safe q _board (+ d 1)))))\n\n; place: the first board with n rows more that begins with this one, or () if there is none. found is for its own use\n(! place (\\ (n board q found)\n  (? (= n 0) board\n     (= q 0) ()\n     (& (? (safe q board 1) (! found (place (- n 1) (: q board) 8)))\n        (? found found (place n board (- q 1)))))))\n\n(! row (\\ (q n) (? (= n 0) (.) (& (. (? (= n q) \"Q \" \". \")) (row q (- n 1))))))\n(! draw (\\ (board) (? @board () (& (row ^board 8) (draw _board)))))\n(draw (place 8 () 8))\n"}, {"title": "Primes, and quicksort", "text": "; Primes, and then quicksort.\n(! not (\\ (x) (? x () 1)))\n(! from (\\ (a b) (? (< b a) () (: a (from (+ a 1) b)))))\n(! keep (\\ (f l) (? @l () (f ^l) (: ^l (keep f _l)) (keep f _l))))\n(! append (\\ (a b) (? @a b (: ^a (append _a b)))))\n\n; The sieve: take the first one, throw out what it divides, and do the same with the rest.\n; The inner \\ still knows l when keep calls it. That is what \"a function remembers\" means\n(! primes (\\ (l) (? @l () (: ^l (primes (keep (\\ (n) (< 0 (% n ^l))) _l))))))\n(. (primes (from 2 100))) (.)\n\n; Quicksort: the smaller ones sorted, then the first one, then the others sorted\n(! sort (\\ (l) (? @l ()\n  (append (sort (keep (\\ (n) (< n ^l)) _l))\n          (: ^l (sort (keep (\\ (n) (not (< n ^l))) _l)))))))\n\n; (%) is a number that nobody can foretell\n(! some (\\ (k) (? (= k 0) () (: (% (%) 100) (some (- k 1))))))\n(! l (some 40))\n(. l) (.) (. (sort l)) (.)\n"}, {"title": "Calculus", "text": "; Calculus: a formula is a list, so a program can take one apart and put a new one together. And ` works it out.\n(! first  (\\ (e) ^_e))\n(! second (\\ (e) ^__e))\n\n(! derive (\\ (e)\n  (? (= e 'x) 1\n     @e 0\n     (= ^e '+)   (plus (derive (first e)) (derive (second e)))\n     (= ^e '*)   (plus (times (first e) (derive (second e))) (times (derive (first e)) (second e)))\n     (= ^e 'pow) (times (times (second e) (power (first e) (- (second e) 1))) (derive (first e)))\n     'unknown)))\n\n; each of these makes a formula, and the simplest one that says the same\n(! list  (\\ (a b c) (: a (: b (: c ())))))\n(! both  (\\ (a b) (? #a #b)))\n(! plus  (\\ (a b) (? (= a 0) b (= b 0) a (both a b) (+ a b) (list '+ a b))))\n(! times (\\ (a b) (? (= a 0) 0 (= b 0) 0 (= a 1) b (= b 1) a (both a b) (* a b) (list '* a b))))\n(! power (\\ (a n) (? (= n 0) 1 (= n 1) a (list 'pow a n))))\n\n; what the formulas need to be worked out\n(! pow (\\ (a n) (? (= n 0) 1 (* a (pow a (- n 1))))))\n\n(! try (\\ (e d) (! d (derive e)) (. e) (.) (. \"  -> \" d) (.)\n  (! x 2) (. \"  at 2 it is \" `e \", and climbs by \" `d) (.)))\n(try '(+ (pow x 3) (* 5 x)))\n(try '(* (+ x 1) (+ x 2)))\n(try '(pow (+ (* 3 x) 1) 3))\n"}, {"title": "Lips, written in Lips", "text": "; Lips, written in Lips. work does for a program what the ROM does, and the program is a list like any other.\n; e is what the names stand for: a list of (name : value). A function is (made arguments body : what it remembers)\n(! work (\\ (x e)\n  (? #x x\n     @x (look x e)\n     (= ^x 'quote) ^_x\n     (= ^x 'fn)    (: 'made (: _x e))\n     (= ^x 'if)    (? (work ^_x e) (work ^__x e) (work ^___x e))\n     (apply (work ^x e) (each _x e)))))\n\n(! look (\\ (x e) (? @e x (= x ^^e) _^e (look x _e))))                  ; nobody knows it: then it stands for itself\n(! each (\\ (l e) (? @l () (: (work ^l e) (each _l e)))))\n(! bind (\\ (names l e) (? @names e (: (: ^names ^l) (bind _names _l e)))))\n(! apply (\\ (f l)\n  (? (= f 'car)   ^^l\n     (= f 'cdr)   _^l\n     (= f 'cons)  (: ^l ^_l)\n     (= f 'less)  (< ^l ^_l)\n     (= f 'minus) (- ^l ^_l)\n     (work ^_^_f (bind ^^_f l __f)))))\n\n; A program for it: the tenth Fibonacci number. There is no !, so go is handed itself, to be able to call itself\n(. (work '((fn (go) (go go 10))\n           (fn (go n) (if (less n 2) n\n                          (minus (go go (minus n 1)) (minus 0 (go go (minus n 2)))))))\n         ())) (.)\n"}, {"title": "Think of an animal: it learns", "text": "; Think of an animal. It asks until it has one, and if that is wrong, it learns a new question.\n; What it knows is a tree. An animal is a text, and a question is a list: (question if-yes if-no)\n(! tree '(\"Does it live in water\" \"fish\" \"dog\"))\n\n(! list (\\ (a b c) (: a (: b (: c ())))))\n(! yes  (\\ (key) (. \"? \") (! key ($)) (, key) (.) (= key 121)))                ; 121 is y\n\n; walk gives back the tree, with what it has learned in it\n(! walk (\\ (t)\n  (? @t (& (. \"Is it a \" t) (? (yes) (& (. \"I knew it!\") (.) t) (learn t)))\n     (& (. ^t) (? (yes) (list ^t (walk ^_t) ^__t) (list ^t ^_t (walk ^__t)))))))\n\n(! learn (\\ (t animal question)\n  (. \"What was it? In quotes: \") (! animal (~))\n  (. \"What can I ask that is yes for it? In quotes: \") (! question (~))\n  (list question animal t)))\n\n(! play (\\ () (.) (. \"Think of an animal.\") (.) (! tree (walk tree)) (. \"Again\") (? (yes) (play) (& (. tree) (.)))))\n(play)\n"}, {"title": "Tic-tac-toe: it can't be beaten", "text": "; Tic-tac-toe, and it can't be beaten, for it looks at all the games that can still come. A board is a list of 9: 0, 1 for you, 2 for it.\n(! at    (\\ (l n) (? (= n 0) ^l (at _l (- n 1)))))\n(! put   (\\ (l n v) (? (= n 0) (: v _l) (: ^l (put _l (- n 1) v)))))\n(! lines '((0 1 2) (3 4 5) (6 7 8) (0 3 6) (1 4 7) (2 5 8) (0 4 8) (2 4 6)))\n(! three (\\ (b who l) (? @l 1 (= who (at b ^l)) (three b who _l))))\n(! won   (\\ (b who l) (? @l () (three b who ^l) 1 (won b who _l))))\n(! full  (\\ (b) (? @b 1 (= 0 ^b) () (full _b))))\n\n; best: how good is this board for who, whose turn it is? 1, 0 or -1, and the square to take: (worth : square)\n; n is the square it looks at, and so the best so far. A win can't be bettered, so then it stops\n(! best (\\ (b who n so w)\n  (? (= n 9) so\n     (? so (= ^so 1)) so\n     (= 0 (at b n)) (& (! w (worth (put b n who) who)) (best b who (+ n 1) (? @so (: w n) (< ^so w) (: w n) so)))\n     (best b who (+ n 1) so))))\n(! worth (\\ (b who) (? (won b who lines) 1 (full b) 0 (- ^(best b (- 3 who) 0 ())))))\n\n(! draw (\\ (b n) (? @b (.) (& (, (? (= 0 ^b) (+ 49 n) (= 1 ^b) 88 79)) (, (? (= 2 (% n 3)) 10 32)) (draw _b (+ n 1))))))\n(! turn (\\ (b n) (draw b 0)\n  (? (won b 2 lines) (. \"I win.\")\n     (full b) (. \"A draw.\")\n     (& (. \"Your square? \") (! n (- ($) 49)) (, (+ n 49)) (.)\n        (? (= 0 (at b n)) (mine (put b n 1)) (turn b))))))\n; its first square needs no looking: the middle, and if that is taken, a corner\n(! first (\\ (b) (? (= 0 (at b 4)) 4 (= 1 (taken b)) 0 _(best b 2 0 ()))))\n(! taken (\\ (b) (? @b 0 (+ (? (= 0 ^b) 0 1) (taken _b)))))                   ; how many squares are taken\n(! mine (\\ (b) (? (won b 1 lines) (. \"You win.\") (full b) (turn b) (turn (put b (first b) 2)))))\n(turn '(0 0 0 0 0 0 0 0 0))\n"}];
+const $ = id => document.getElementById(id), screen_ = $('screen');
+let lips, typed = null, state = 'done';
+function print(s) { screen_.textContent = (screen_.textContent + s).slice(-20000); screen_.scrollTop = screen_.scrollHeight; }
+function fresh() { lips = new Lips(print, () => { const t = typed; typed = null; return t; }); lips.seed = Math.random() * 65536 | 0; screen_.textContent = ''; state = 'done'; say(); }
+function say() {
+  const c = lips.count, n = x => x.toLocaleString('en');
+  $('took').textContent = state === 'waits' ? 'The program waits for you. Type, and press Enter.' : c.evals ? `${n(c.evals)} steps. B8SIX would take roughly ${lips.seconds() < 1 ? 'less than a second' : Math.round(lips.seconds()) + ' seconds'}: a guess, nothing was measured.` : '';
+  $('line').placeholder = state === 'waits' ? 'Your answer' : '(+ 1 2)';
+}
+const most = 4e7;                                                  // so many steps, and then it gives up: a program that never ends must not hold the page
+$('run').onclick = () => { fresh(); state = lips.run($('text').value, null, most); if (state !== 'waits') print('\n> '); say(); };
+$('clear').onclick = () => { fresh(); print('> '); };
+$('form').onsubmit = e => {
+  e.preventDefault(); const t = $('line').value; $('line').value = '';
+  if (state === 'waits') { typed = t || '\r'; lips.most = lips.count.evals + most; state = lips.more(); }
+  else { print(t + '\n'); lips.count.evals = lips.count.looks = lips.count.pairs = lips.count.marked = lips.count.collections = 0; state = lips.run(t, v => print(v), most); }
+  if (state !== 'waits') print('\n> ');
+  say();
+};
+PROGRAMS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.title; $('which').append(o); });
+$('which').onchange = () => { $('text').value = PROGRAMS[$('which').value].text; fresh(); print('> '); };
+$('which').onchange();
+</script></body></html>

@@ -1,0 +1,27 @@
+; Calculus: a formula is a list, so a program can take one apart and put a new one together. And ` works it out.
+(! first  (\ (e) ^_e))
+(! second (\ (e) ^__e))
+
+(! derive (\ (e)
+  (? (= e 'x) 1
+     @e 0
+     (= ^e '+)   (plus (derive (first e)) (derive (second e)))
+     (= ^e '*)   (plus (times (first e) (derive (second e))) (times (derive (first e)) (second e)))
+     (= ^e 'pow) (times (times (second e) (power (first e) (- (second e) 1))) (derive (first e)))
+     'unknown)))
+
+; each of these makes a formula, and the simplest one that says the same
+(! list  (\ (a b c) (: a (: b (: c ())))))
+(! both  (\ (a b) (? #a #b)))
+(! plus  (\ (a b) (? (= a 0) b (= b 0) a (both a b) (+ a b) (list '+ a b))))
+(! times (\ (a b) (? (= a 0) 0 (= b 0) 0 (= a 1) b (= b 1) a (both a b) (* a b) (list '* a b))))
+(! power (\ (a n) (? (= n 0) 1 (= n 1) a (list 'pow a n))))
+
+; what the formulas need to be worked out
+(! pow (\ (a n) (? (= n 0) 1 (* a (pow a (- n 1))))))
+
+(! try (\ (e d) (! d (derive e)) (. e) (.) (. "  -> " d) (.)
+  (! x 2) (. "  at 2 it is " `e ", and climbs by " `d) (.)))
+(try '(+ (pow x 3) (* 5 x)))
+(try '(* (+ x 1) (+ x 2)))
+(try '(pow (+ (* 3 x) 1) 3))
