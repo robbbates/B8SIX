@@ -1,6 +1,6 @@
 # Would one more chip be worth it?
 
-Thinking only, 1 January 2027, for [`stage-seventh-chip.md`](stage-seventh-chip.md). Nothing is built or simulated. The equations below assemble with `tools/gal.py` on a copy. The timing is `tools/timing.py`'s sums, done again by hand.
+Thinking only, 1 January 2027, for [`stage-seventh-chip.md`](stage-seventh-chip.md). Nothing is built or simulated. The equations assemble with `tools/gal.py` on a copy, and the timing is `tools/timing.py`'s sums, by hand.
 
 ## The answer
 
@@ -15,15 +15,13 @@ Thinking only, 1 January 2027, for [`stage-seventh-chip.md`](stage-seventh-chip.
 | **Second ALU, for 8 bits** | 2 yes. 1 gets worse: a constant stays 4 bits | Nothing | Nothing | Seven carries, not three: 60 ns more | It wants 15 inputs, and the low half has no pin for its carry out | Two chips at least, all GALs anew | Sure that one is not enough |
 | **Second flash beside the RAM** | 1 for 0 bytes of code: text is read where it is | Nothing | Nothing | None | Needs an output, and the RAM silenced | Chip eight | Sure |
 
-**Why the UART can't come alone.** Three things are missing, and each is what BUS is made of. There is no code for it and no output to strobe it. It can't share `/OE` and `/WE` with the RAM, for the RAM's one select is the oscillator, so nothing can silence it. And it has 8 data pins on a bus of 4: the top half of a key has no way in. (Through four resistors onto I0 to I3 it can be written, not read.)
+**Why the UART can't come alone.** No code and no output is there to strobe it. It can't share `/OE` and `/WE` with the RAM, for the RAM's one select is the oscillator, and nothing silences it. And it has 8 data pins on a bus of 4: the top half of a key has no way in.
 
-**What it would gain then.** The line itself is the limit: 1,920 characters are half a second at 38,400, whoever shifts the bits. So the gain is 115,200 for sure, no lost key, and the program running while 16 characters go out. That is real, and it is what games miss. But it is two chips for it, and wish 1 is untouched. (Measured: B8Script's `.text` is 49 characters, about 220 bytes, 3% of its ROM. BASIC has none.)
+**What it would gain then.** The line itself is the limit: 1,920 characters are half a second at 38,400, whoever shifts the bits. So the gain is 115,200 for sure, no lost key, and a program that runs on while 16 characters go out. Games miss that. But it is two chips, and wish 1 is untouched. (Wish 1, measured: B8Script's `.text` is 49 characters, about 220 bytes, 3% of its ROM. BASIC has none.)
 
 ## BUS, in enough detail to build
 
-**Why a GAL and not a 74HCT125:** a buffer has to be told when nobody talks, and no output is free to tell it. A GAL works that out itself, and has six outputs over.
-
-**Why this enable:** a 22V10 has one product for a pin's enable. "Nobody talks" is six cases: codes 2, 6, A, E, F and a jump's second byte. But it is also "the RAM is neither read nor written", and CTL makes those two lines already.
+**Why a GAL and not a 74HCT125:** a buffer has to be told when nobody talks, and no output is free to tell it. A GAL sees that itself, and has six outputs over. But a 22V10 has one product for a pin's enable, and "nobody talks" is six cases: codes 2, 6, A, E, F and a jump's second byte. It is also "the RAM is neither read nor written", and CTL makes those two lines already.
 
 ```
 pins in:  CLK  /OE  /WE (both from CTL)  I0-I4  /RST         free: 10, 11, 13
@@ -56,15 +54,12 @@ With 2.2k the rows need 129 ns: too late. So 3.072 MHz with nothing changed, or 
 
 ## Looked good, and failed
 
-- **A 28C256 beside the RAM**, text and storage in one: like the flash, nothing silences the RAM.
-- **An RTC-72421**, a clock with a 4-bit bus and 16 registers, made like a row: the same. So there is still no clock.
+- **A 28C256 beside the RAM**, text and storage in one, and **an RTC-72421**, a clock with a 4-bit bus and 16 registers, made like a row: as for the flash, nothing silences the RAM. So there is still no clock.
 - **Ending the second-byte puzzle:** PC has 12 pins in: eight address bits, LD, GO, `/RST`, the clock. Ten bits come in two parts whatever is added. Only a PC of two chips ends it.
-- **A third cycle in a jump**, BUS keeping the page meanwhile: CTL needs a third state, and has no output.
 - **A second flash for a word of 16 bits**, a jump in one cycle: PC would need 13 pins, and all other code doubles.
 - **ROM bytes as a nibble and its column**, 2 bytes for a byte, not 4 or 5: a mode in three GALs, for 49 characters.
 - **The handshake of idea 6 on BUS's spare output:** it wants I5 to I7 and J, four inputs for three. It or the toggles.
-- **An ATF750C or a CPLD in a socket:** flip-flops are not what is missing. Pins are.
 
 ## How far is that from VMH11?
 
-BUS is no step towards it. The machine stays what it is: 4 bits, one cycle, no instruction register, a line that is counted. It is the same idea, twice as fast and with a way out of 8K. The UART and the 8 bits are steps towards it, and bad ones: 8 chips for the UART, 9 or more for both, and then it is a VMH11 with a column in every instruction and a PC of 10 bits. **Whoever wants wishes 1 to 3 wants VMH11.** If six chips is the point, leave it at six, and give the board the socket.
+BUS is no step towards it: the machine stays 4 bits, one cycle, no instruction register, a line that is counted. It is twice as fast, with a way out of 8K. The UART and the 8 bits are steps towards it, and bad ones: 8 chips for the UART, 9 or more for both, and then it is a VMH11 with a column in every instruction and a PC of 10 bits. **Whoever wants wishes 1 to 3 wants VMH11.** If six chips is the point, leave it at six, and give the board the socket.
