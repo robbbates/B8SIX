@@ -70,6 +70,9 @@ class Terminal:
                 t += BIT
 
 
+# An empty ROM bank says so, and stops. It sends its characters without serial.asm
+EMPTY = '\r\nEmpty ROM bank. Move the toggles, then RESET'
+
 entries = json.load(open(os.path.join(HERE, '..', 'rom', 'banks.json')))
 for bank in sys.argv[1:] or RUNS:
     program, want = RUNS[bank]
@@ -84,3 +87,10 @@ for bank in sys.argv[1:] or RUNS:
     got = t.run('\r\n>', 300000)
     assert got == want, got
     print(f'{entries[bank]["name"]} on the fuses, {t.board.cycles} cycles: {got[2:-3]!r}')
+if not sys.argv[1:]:
+    t = Terminal(open(os.path.join(HERE, '..', 'rom', 'empty', 'empty.bin'), 'rb').read())
+    assert t.run('RESET', 50000) == EMPTY, t.text
+    for _ in range(5000):
+        t.board.cycle()
+        assert t.board.net['TX'], 'it should have stopped'
+    print('an empty ROM bank: right')

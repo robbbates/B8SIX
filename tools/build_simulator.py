@@ -54,7 +54,7 @@ for p in programs:
         print(p['name'], 'has no buttons in simulator/keys.json')
 banks = {n: dict(name=name, most=entries[str(n)].get('most', 2000), rom=base64.b64encode(image).decode()) for n, (name, image) in build_flash.banks().items()}
 page = read('simulator', 'page.html')
-for mark, value in (('/*MACHINE*/', read('simulator', 'machine.js')), ('/*BANKS*/', json.dumps(banks)), ('/*KEYS*/', json.dumps({k: v for k, v in keys.items() if k != 'what'})),
+for mark, value in (('/*MACHINE*/', read('simulator', 'machine.js')), ('/*BANKS*/', json.dumps(banks)), ('/*EMPTY*/', json.dumps(base64.b64encode(build_flash.empty()).decode())), ('/*KEYS*/', json.dumps({k: v for k, v in keys.items() if k != 'what'})),
                     ('/*PROGRAMS*/', json.dumps(programs, ensure_ascii=True).replace('</', '<\\/'))):
     assert page.count(mark) == 1, mark
     page = page.replace(mark, value)

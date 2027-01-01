@@ -1,0 +1,408 @@
+; Made by tools/asm.py. Segment:address, the byte, the instruction, and the comment of the line it is from.
+; (2nd of 0:123) is the second byte of the jump at 0:123. It stands in the page that is jumped to, and is in the way of nobody.
+; A JMP with nothing behind it was put in by the assembler: a piece goes on elsewhere, or a jump comes in from another segment.
+0:000  60  NOP                     ; (after a reset two of the chips may begin a cycle apart)
+0:001  60  NOP
+0:002  E0  JMP START
+0:003  3B    (2nd of 0:002)
+0:008  5E    (2nd of 0:307)
+0:011  E0  JMP on1
+0:012  F4    (2nd of 0:011)
+SENT:
+0:018  10  LDA 0                   ; on to the next character
+0:019  64  CLC
+0:01A  A1  ADC #1
+0:01B  50  STA 0
+0:01C  11  LDA 1
+0:01D  A0  ADC #0
+0:01E  51  STA 1
+0:01F  E0  JMP NEXT
+0:020  3E    (2nd of 0:01F)
+0:021  E0  JMP on2
+0:022  F3    (2nd of 0:021)
+0:031  E0  JMP on3
+0:032  64    (2nd of 0:031)
+on2:
+0:03F  EE  JMX 2,0
+on3:
+0:046  EF  JMX 3,0
+on1:
+0:04F  ED  JMX 1,0
+START:
+0:0B3  20  LDA #0
+0:0B4  50  STA 0
+0:0B5  21  LDA #1
+0:0B6  51  STA 1
+0:0B7  2F  LDA #15                 ; the line has to be high for a while, so that the terminal sees where the first character begins
+0:0B8  64  CLC                     ; the line has to be high for a while, so that the terminal sees where the first character begins
+0:0B9  A1  ADC #1                  ; the line has to be high for a while, so that the terminal sees where the first character begins
+0:0BA  66  OUT
+0:0BB  2F  LDA #15
+more.2:
+0:0BC  64  CLC
+0:0BD  AF  ADC #15
+0:0BE  E8  JNZ more.2
+0:0BF  CB    (2nd of 0:0BE)
+0:0C0  2F  LDA #15
+more.3:
+0:0C1  64  CLC
+0:0C2  AF  ADC #15
+0:0C3  E8  JNZ more.3
+0:0C4  1C    (2nd of 0:0C3)
+0:0C5  2F  LDA #15
+more.4:
+0:0C6  64  CLC
+0:0C7  AF  ADC #15
+0:0C8  E8  JNZ more.4
+0:0C9  6C    (2nd of 0:0C8)
+0:0CA  2F  LDA #15
+more.5:
+0:0CB  64  CLC
+0:0CC  AF  ADC #15
+0:0CD  E8  JNZ more.5
+0:0CE  BC    (2nd of 0:0CD)
+0:0CF  2F  LDA #15
+more.6:
+0:0D0  64  CLC
+0:0D1  AF  ADC #15
+0:0D2  E8  JNZ more.6
+0:0D3  0D    (2nd of 0:0D2)
+0:0D4  2F  LDA #15
+more.7:
+0:0D5  64  CLC
+0:0D6  AF  ADC #15
+0:0D7  E8  JNZ more.7
+0:0D8  5D    (2nd of 0:0D7)
+0:0D9  2F  LDA #15
+more.8:
+0:0DA  64  CLC
+0:0DB  AF  ADC #15
+0:0DC  E8  JNZ more.8
+0:0DD  AD    (2nd of 0:0DC)
+0:0DE  2F  LDA #15
+more.9:
+0:0DF  64  CLC
+0:0E0  AF  ADC #15
+0:0E1  E8  JNZ more.9
+0:0E2  FD    (2nd of 0:0E1)
+NEXT:
+0:0E3  EC  JMX 0,1
+0:0E4  11    (2nd of 0:0E3)
+SEND:
+0:0E5  26  LDA #6                  ; ten turns: 6 to 15
+0:0E6  52  STA 2
+0:0E7  64  CLC                     ; the 0 that a character begins with
+BIT:
+0:0E8  66  OUT                     ; ---- 48 cycles from here to here
+0:0E9  27  LDA #7                  ; 29 of them
+more.10:
+0:0EA  64  CLC                     ; 29 of them
+0:0EB  AF  ADC #15                 ; 29 of them
+0:0EC  E8  JNZ more.10             ; 29 of them
+0:0ED  AE    (2nd of 0:0EC)
+0:0EE  60  NOP
+0:0EF  12  LDA 2
+0:0F0  64  CLC
+0:0F1  A1  ADC #1
+0:0F2  52  STA 2
+0:0F3  F0  JC SENT                 ; that was the last turn
+0:0F4  81    (2nd of 0:0F3)
+0:0F5  2F  LDA #15                 ; a 1 comes in behind the eight bits, and is the tenth to go out
+0:0F6  64  CLC                     ; a 1 comes in behind the eight bits, and is the tenth to go out
+0:0F7  A1  ADC #1                  ; a 1 comes in behind the eight bits, and is the tenth to go out
+0:0F8  17  LDA 7                   ; the character one place to the right. Its lowest bit falls into the carry
+0:0F9  62  ROR
+0:0FA  57  STA 7
+0:0FB  13  LDA 3
+0:0FC  62  ROR
+0:0FD  53  STA 3
+0:0FE  E0  JMP BIT
+0:0FF  8E    (2nd of 0:0FE)
+0:101  2D  LDA #13                 ; CR
+0:102  53  STA 3                   ; CR
+0:103  20  LDA #0                  ; CR
+0:104  57  STA 7                   ; CR
+0:105  E1  JMP OUT1                ; CR
+0:106  70    (2nd of 0:105)
+OUT1:
+0:107  E0  JMP SEND
+0:111  2A  LDA #10                 ; LF
+0:112  53  STA 3                   ; LF
+0:113  20  LDA #0                  ; LF
+0:114  57  STA 7                   ; LF
+0:115  E1  JMP OUT1                ; LF
+0:116  70    (2nd of 0:115)
+0:121  25  LDA #5                  ; E
+0:122  53  STA 3                   ; E
+0:123  24  LDA #4                  ; E
+0:124  57  STA 7                   ; E
+0:125  E1  JMP OUT1                ; E
+0:126  70    (2nd of 0:125)
+0:131  2D  LDA #13                 ; m
+0:132  53  STA 3                   ; m
+0:133  26  LDA #6                  ; m
+0:134  57  STA 7                   ; m
+0:135  E1  JMP OUT1                ; m
+0:136  70    (2nd of 0:135)
+0:141  20  LDA #0                  ; p
+0:142  53  STA 3                   ; p
+0:143  27  LDA #7                  ; p
+0:144  57  STA 7                   ; p
+0:145  E1  JMP OUT1                ; p
+0:146  70    (2nd of 0:145)
+0:150  10    (2nd of 0:04F)
+0:151  24  LDA #4                  ; t
+0:152  53  STA 3                   ; t
+0:153  27  LDA #7                  ; t
+0:154  57  STA 7                   ; t
+0:155  E1  JMP OUT1                ; t
+0:156  70    (2nd of 0:155)
+0:161  29  LDA #9                  ; y
+0:162  53  STA 3                   ; y
+0:163  27  LDA #7                  ; y
+0:164  57  STA 7                   ; y
+0:165  E1  JMP OUT1                ; y
+0:166  70    (2nd of 0:165)
+0:171  20  LDA #0                  ; a gap
+0:172  53  STA 3                   ; a gap
+0:173  22  LDA #2                  ; a gap
+0:174  57  STA 7                   ; a gap
+0:175  E1  JMP OUT1                ; a gap
+0:176  70    (2nd of 0:175)
+0:181  22  LDA #2                  ; R
+0:182  53  STA 3                   ; R
+0:183  25  LDA #5                  ; R
+0:184  57  STA 7                   ; R
+0:185  E1  JMP OUT1                ; R
+0:186  70    (2nd of 0:185)
+0:191  2F  LDA #15                 ; O
+0:192  53  STA 3                   ; O
+0:193  24  LDA #4                  ; O
+0:194  57  STA 7                   ; O
+0:195  E1  JMP OUT1                ; O
+0:196  70    (2nd of 0:195)
+0:1A1  2D  LDA #13                 ; M
+0:1A2  53  STA 3                   ; M
+0:1A3  24  LDA #4                  ; M
+0:1A4  57  STA 7                   ; M
+0:1A5  E1  JMP OUT1                ; M
+0:1A6  70    (2nd of 0:1A5)
+0:1B1  20  LDA #0                  ; a gap
+0:1B2  53  STA 3                   ; a gap
+0:1B3  22  LDA #2                  ; a gap
+0:1B4  57  STA 7                   ; a gap
+0:1B5  E1  JMP OUT1                ; a gap
+0:1B6  70    (2nd of 0:1B5)
+0:1C1  22  LDA #2                  ; b
+0:1C2  53  STA 3                   ; b
+0:1C3  26  LDA #6                  ; b
+0:1C4  57  STA 7                   ; b
+0:1C5  E1  JMP OUT1                ; b
+0:1C6  70    (2nd of 0:1C5)
+0:1D1  21  LDA #1                  ; a
+0:1D2  53  STA 3                   ; a
+0:1D3  26  LDA #6                  ; a
+0:1D4  57  STA 7                   ; a
+0:1D5  E1  JMP OUT1                ; a
+0:1D6  70    (2nd of 0:1D5)
+0:1E1  2E  LDA #14                 ; n
+0:1E2  53  STA 3                   ; n
+0:1E3  26  LDA #6                  ; n
+0:1E4  57  STA 7                   ; n
+0:1E5  E1  JMP OUT1                ; n
+0:1E6  70    (2nd of 0:1E5)
+0:1F1  2B  LDA #11                 ; k
+0:1F2  53  STA 3                   ; k
+0:1F3  26  LDA #6                  ; k
+0:1F4  57  STA 7                   ; k
+0:1F5  E1  JMP OUT1                ; k
+0:1F6  70    (2nd of 0:1F5)
+0:201  2E  LDA #14                 ; .
+0:202  53  STA 3                   ; .
+0:203  22  LDA #2                  ; .
+0:204  57  STA 7                   ; .
+0:205  E2  JMP OUT2                ; .
+0:206  70    (2nd of 0:205)
+OUT2:
+0:207  E0  JMP SEND
+0:211  20  LDA #0                  ; a gap
+0:212  53  STA 3                   ; a gap
+0:213  22  LDA #2                  ; a gap
+0:214  57  STA 7                   ; a gap
+0:215  E2  JMP OUT2                ; a gap
+0:216  70    (2nd of 0:215)
+0:221  2D  LDA #13                 ; M
+0:222  53  STA 3                   ; M
+0:223  24  LDA #4                  ; M
+0:224  57  STA 7                   ; M
+0:225  E2  JMP OUT2                ; M
+0:226  70    (2nd of 0:225)
+0:231  2F  LDA #15                 ; o
+0:232  53  STA 3                   ; o
+0:233  26  LDA #6                  ; o
+0:234  57  STA 7                   ; o
+0:235  E2  JMP OUT2                ; o
+0:236  70    (2nd of 0:235)
+0:240  10    (2nd of 0:03F)
+0:241  26  LDA #6                  ; v
+0:242  53  STA 3                   ; v
+0:243  27  LDA #7                  ; v
+0:244  57  STA 7                   ; v
+0:245  E2  JMP OUT2                ; v
+0:246  70    (2nd of 0:245)
+0:251  25  LDA #5                  ; e
+0:252  53  STA 3                   ; e
+0:253  26  LDA #6                  ; e
+0:254  57  STA 7                   ; e
+0:255  E2  JMP OUT2                ; e
+0:256  70    (2nd of 0:255)
+0:261  20  LDA #0                  ; a gap
+0:262  53  STA 3                   ; a gap
+0:263  22  LDA #2                  ; a gap
+0:264  57  STA 7                   ; a gap
+0:265  E2  JMP OUT2                ; a gap
+0:266  70    (2nd of 0:265)
+0:271  24  LDA #4                  ; t
+0:272  53  STA 3                   ; t
+0:273  27  LDA #7                  ; t
+0:274  57  STA 7                   ; t
+0:275  E2  JMP OUT2                ; t
+0:276  70    (2nd of 0:275)
+0:281  28  LDA #8                  ; h
+0:282  53  STA 3                   ; h
+0:283  26  LDA #6                  ; h
+0:284  57  STA 7                   ; h
+0:285  E2  JMP OUT2                ; h
+0:286  70    (2nd of 0:285)
+0:291  25  LDA #5                  ; e
+0:292  53  STA 3                   ; e
+0:293  26  LDA #6                  ; e
+0:294  57  STA 7                   ; e
+0:295  E2  JMP OUT2                ; e
+0:296  70    (2nd of 0:295)
+0:2A1  20  LDA #0                  ; a gap
+0:2A2  53  STA 3                   ; a gap
+0:2A3  22  LDA #2                  ; a gap
+0:2A4  57  STA 7                   ; a gap
+0:2A5  E2  JMP OUT2                ; a gap
+0:2A6  70    (2nd of 0:2A5)
+0:2B1  24  LDA #4                  ; t
+0:2B2  53  STA 3                   ; t
+0:2B3  27  LDA #7                  ; t
+0:2B4  57  STA 7                   ; t
+0:2B5  E2  JMP OUT2                ; t
+0:2B6  70    (2nd of 0:2B5)
+0:2C1  2F  LDA #15                 ; o
+0:2C2  53  STA 3                   ; o
+0:2C3  26  LDA #6                  ; o
+0:2C4  57  STA 7                   ; o
+0:2C5  E2  JMP OUT2                ; o
+0:2C6  70    (2nd of 0:2C5)
+0:2D1  27  LDA #7                  ; g
+0:2D2  53  STA 3                   ; g
+0:2D3  26  LDA #6                  ; g
+0:2D4  57  STA 7                   ; g
+0:2D5  E2  JMP OUT2                ; g
+0:2D6  70    (2nd of 0:2D5)
+0:2E1  27  LDA #7                  ; g
+0:2E2  53  STA 3                   ; g
+0:2E3  26  LDA #6                  ; g
+0:2E4  57  STA 7                   ; g
+0:2E5  E2  JMP OUT2                ; g
+0:2E6  70    (2nd of 0:2E5)
+0:2F1  2C  LDA #12                 ; l
+0:2F2  53  STA 3                   ; l
+0:2F3  26  LDA #6                  ; l
+0:2F4  57  STA 7                   ; l
+0:2F5  E2  JMP OUT2                ; l
+0:2F6  70    (2nd of 0:2F5)
+0:301  25  LDA #5                  ; e
+0:302  53  STA 3                   ; e
+0:303  26  LDA #6                  ; e
+0:304  57  STA 7                   ; e
+0:305  E3  JMP OUT3                ; e
+0:306  70    (2nd of 0:305)
+OUT3:
+0:307  E0  JMP SEND
+0:311  23  LDA #3                  ; s
+0:312  53  STA 3                   ; s
+0:313  27  LDA #7                  ; s
+0:314  57  STA 7                   ; s
+0:315  E3  JMP OUT3                ; s
+0:316  70    (2nd of 0:315)
+0:321  2C  LDA #12                 ; ,
+0:322  53  STA 3                   ; ,
+0:323  22  LDA #2                  ; ,
+0:324  57  STA 7                   ; ,
+0:325  E3  JMP OUT3                ; ,
+0:326  70    (2nd of 0:325)
+0:331  20  LDA #0                  ; a gap
+0:332  53  STA 3                   ; a gap
+0:333  22  LDA #2                  ; a gap
+0:334  57  STA 7                   ; a gap
+0:335  E3  JMP OUT3                ; a gap
+0:336  70    (2nd of 0:335)
+0:341  24  LDA #4                  ; t
+0:342  53  STA 3                   ; t
+0:343  27  LDA #7                  ; t
+0:344  57  STA 7                   ; t
+0:345  E3  JMP OUT3                ; t
+0:346  70    (2nd of 0:345)
+0:347  10    (2nd of 0:046)
+0:351  28  LDA #8                  ; h
+0:352  53  STA 3                   ; h
+0:353  26  LDA #6                  ; h
+0:354  57  STA 7                   ; h
+0:355  E3  JMP OUT3                ; h
+0:356  70    (2nd of 0:355)
+0:361  25  LDA #5                  ; e
+0:362  53  STA 3                   ; e
+0:363  26  LDA #6                  ; e
+0:364  57  STA 7                   ; e
+0:365  E3  JMP OUT3                ; e
+0:366  70    (2nd of 0:365)
+0:371  2E  LDA #14                 ; n
+0:372  53  STA 3                   ; n
+0:373  26  LDA #6                  ; n
+0:374  57  STA 7                   ; n
+0:375  E3  JMP OUT3                ; n
+0:376  70    (2nd of 0:375)
+0:381  20  LDA #0                  ; a gap
+0:382  53  STA 3                   ; a gap
+0:383  22  LDA #2                  ; a gap
+0:384  57  STA 7                   ; a gap
+0:385  E3  JMP OUT3                ; a gap
+0:386  70    (2nd of 0:385)
+0:391  22  LDA #2                  ; R
+0:392  53  STA 3                   ; R
+0:393  25  LDA #5                  ; R
+0:394  57  STA 7                   ; R
+0:395  E3  JMP OUT3                ; R
+0:396  70    (2nd of 0:395)
+0:3A1  25  LDA #5                  ; E
+0:3A2  53  STA 3                   ; E
+0:3A3  24  LDA #4                  ; E
+0:3A4  57  STA 7                   ; E
+0:3A5  E3  JMP OUT3                ; E
+0:3A6  70    (2nd of 0:3A5)
+0:3B1  23  LDA #3                  ; S
+0:3B2  53  STA 3                   ; S
+0:3B3  25  LDA #5                  ; S
+0:3B4  57  STA 7                   ; S
+0:3B5  E3  JMP OUT3                ; S
+0:3B6  70    (2nd of 0:3B5)
+0:3C1  25  LDA #5                  ; E
+0:3C2  53  STA 3                   ; E
+0:3C3  24  LDA #4                  ; E
+0:3C4  57  STA 7                   ; E
+0:3C5  E3  JMP OUT3                ; E
+0:3C6  70    (2nd of 0:3C5)
+0:3D1  24  LDA #4                  ; T
+0:3D2  53  STA 3                   ; T
+0:3D3  25  LDA #5                  ; T
+0:3D4  57  STA 7                   ; T
+0:3D5  E3  JMP OUT3                ; T
+0:3D6  70    (2nd of 0:3D5)
+STOP:
+0:3E1  E3  JMP STOP
+0:3E2  1E    (2nd of 0:3E1)

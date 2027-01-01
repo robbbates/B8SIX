@@ -13,7 +13,7 @@ says what that leaves open.
 
 ## ▶ Try it now: [B8SIX in your browser](https://robbbates.github.io/B8SIX/simulator/index.html)
 
-There is nothing to install. It has 43 programs in B8Script, 12 in BASIC, 44 BASIC games from David Ahl's book of 1978 and 9 in Lips, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
+There is nothing to install. It has 43 programs in B8Script, 12 in BASIC, 44 BASIC games from David Ahl's book of 1978 and 9 in Lips, and it types them into the machine as you would. Four toggles choose the language, as on the board: 0 is B8Script, 1 is BASIC, and 2 is Lips. On a phone, each game has its own keys on the screen.
 
 Or download [`simulator/index.html`](simulator/index.html) and open it. It is one file, and it needs no network.
 
@@ -93,6 +93,7 @@ python3 tools/gal.py gal/*.pld                      the GALs' fuses
 python3 tools/asm.py rom/b8script/b8script.asm      the interpreter
 python3 tools/asm.py rom/basic/basic.asm            the BASIC
 python3 tools/asm.py rom/lips/lips.asm              Lips. After a change: tools/fit.py, for it is nearly full
+python3 tools/asm.py rom/empty/empty.asm            what an empty ROM bank says
 python3 tools/build_flash.py                        rom/flash.bin
 python3 tools/build_simulator.py                    the page
 python3 tools/build_kicad.py                        the schematic

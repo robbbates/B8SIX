@@ -125,7 +125,7 @@ A cycle at 1.8432 MHz is 543 ns. That is 64 to spare, and the sum is a harsh one
 
 Four toggles are the flash's address lines A13 to A16. So each of the 16 ROM banks is a machine of its own, and **RAM keeps what is in it** when you go from one to the next. Move them, and press RESET: the program counter doesn't know that the ROM has changed under it.
 
-At +5V a toggle counts what it says: 8, 4, 2 and 1. RN2 holds the line low when it is open. `rom/banks.json` says what is in which ROM bank, and `tools/build_flash.py` makes `rom/flash.bin` out of it. A ROM bank that is still empty has a copy of number 0.
+At +5V a toggle counts what it says: 8, 4, 2 and 1. RN2 holds the line low when it is open. `rom/banks.json` says what is in which ROM bank, and `tools/build_flash.py` makes `rom/flash.bin` out of it. A ROM bank that nobody has filled says that it is empty: [`rom/empty/empty.asm`](../rom/empty/empty.asm). That is the shortest program here, and a good one to read first.
 
 ## The board
 
