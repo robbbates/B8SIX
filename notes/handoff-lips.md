@@ -36,3 +36,5 @@ Robb left the design to the session. Everything on the stage's list went in, so 
 ## Checked afterwards, in another session
 
 The ROM against the model as it was before this stage, with 2,240 expressions by chance and nine programs whose answers are known (Collatz, Ackermann, permutations, Church's numbers, 2 to the 100, a merge sort and others). One fault came out, and it was in the plan already, so the ROM and the model agreed on it: **in a function without arguments, `!` gave back the name and not the value.** It looked whether any names of a function are known, and such a function has none. Now it looks as well whether anything waits. 13 bytes.
+
+Lips has no keyboard of its own on the page (Robb, 1 January 2027): a phone has one, and it has parentheses. Only the keys that a game asks for are buttons: y and n for the animals, 1 to 9 for tic-tac-toe.
