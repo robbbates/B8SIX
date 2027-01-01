@@ -2,6 +2,8 @@
 
 Thinking only, 1 January 2027, for [`stage-seventh-chip.md`](stage-seventh-chip.md). Nothing is built or simulated. The equations assemble with `tools/gal.py` on a copy, and the timing is `tools/timing.py`'s sums, by hand.
 
+**Robb's decision, 1 January 2027: this stays research.** The machine has six chips, and the board gets no socket for a seventh.
+
 ## The answer
 
 **Yes, but as a socket that may stay empty: a fifth 22V10 beside R2 to R5, here called BUS.** It puts the constant on the data bus in place of the resistors and holds the ROM bank, so on paper the clock doubles to 3.6864 MHz and a program can reach all 128K of code. It does nothing for data from the ROM, for 8 bits, for a card, for the two columns or for a clock. **The UART does not help vastly, and it can't come alone:** it needs this GAL or one like it, so it is chip eight, and then its gain is small.
