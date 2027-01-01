@@ -1,6 +1,6 @@
 # Lips: the design so far
 
-A small Lisp for a ROM bank of B8SIX. The name is Robb's: Lisp with two sounds changed round, and `( )` looks like lips. He chose single characters for what is built in, and letters for the names that a program makes. **There is no ROM yet.** What there is:
+A small Lisp for a ROM bank of B8SIX. The name is Robb's: Lisp with two sounds changed round, and `( )` looks like lips. He chose single characters for what is built in, and letters for the names that a program makes. **There is no ROM yet:** [`stage-lips.md`](stage-lips.md) is the plan for it. What there is:
 
 | | |
 |---|---|
