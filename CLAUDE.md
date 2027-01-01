@@ -1,6 +1,6 @@
 # For a Claude session on B8SIX
 
-B8SIX is Robb Bates's 4-bit computer on six chips, and B8Script is in its ROM bank 0, a small BASIC in ROM bank 1 (`docs/basic.md`), and Lips in ROM bank 2 (`docs/lips.md`). 13 more ROM banks are free: a toggle switch for each of the flash's top address lines chooses one. `README.md` says what is where, and how to make and check everything.
+B8SIX is Robb Bates's 4-bit computer on six chips, and B8Script is in its ROM bank 0, a small BASIC in ROM bank 1 (`docs/basic.md`), and Lips in ROM bank 2 (`docs/lips.md`). 13 more ROM banks are free, and have `rom/empty/`, which says so: a toggle switch for each of the flash's top address lines chooses one. `README.md` says what is where, and how to make and check everything.
 
 - **Six chips is the design.** PC, MAR, ALU, CTL, ROM, RAM. The oscillator and the reset chip don't count.
 - **Everything about B8SIX is in this repository,** and it is public. What a reader or a builder needs is in `README.md` and `docs/`. Stage prompts, handoffs and idea notes are in `notes/`.

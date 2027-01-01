@@ -2,7 +2,7 @@
 
 Lips is a small Lisp in ROM bank 2. All that is built in has a name of one character, and what you make yourself has names of letters. This page teaches it to somebody who knows [B8Script](b8script.md) or [BASIC](basic.md) and has never seen a Lisp. First ten small steps, then a whole program line by line, then everything that there is, and how it is made.
 
-Set the four toggles to ROM bank 2, press RESET, and there is a `>`. [The page](https://robbbates.github.io/B8SIX/simulator/index.html) has it too: choose one of the programs under "Lips", and when it is done, type.
+Set the four toggles to ROM bank 2, press RESET, and there is a `>`. [The page](https://robbbates.github.io/B8SIX/simulator/index.html) has it too: set its toggles to 2 as well, and type.
 
 Type what stands behind a `>`, and the machine answers what stands below. All of it was typed into the ROM, and [`test/test_lips.js`](../test/test_lips.js) does it again each time it runs.
 

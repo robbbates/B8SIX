@@ -26,6 +26,7 @@ section { min-width: 0; }
 button, select { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-height: 42px; cursor: pointer; }
 button:hover { border-color: var(--key); }
 button.main { background: var(--sun); color: var(--sunink); border: 0; box-shadow: 0 3px 0 var(--sundeep); font-weight: 700; }
+button:disabled, select:disabled { opacity: .5; cursor: default; }
 button.main:active { transform: translateY(3px); box-shadow: none; }
 #which { flex: 1 1 200px; min-width: 0; font-weight: 600; }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
@@ -40,11 +41,14 @@ button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3p
 aside > div { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
 #about { color: var(--soft); font-size: 14px; margin: 0 0 10px; }
 #note { font-size: 14px; margin: 0 0 10px; font-weight: 600; } #note:empty { display: none; }
-textarea#text { width: 100%; height: 130px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px; resize: vertical; }
+#program { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 14px; }
+[hidden] { display: none !important; }
+textarea#text { display: block; width: 100%; height: 340px; font: 13px/1.4 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 8px; resize: vertical; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 td { padding: 3px 0; vertical-align: top; } td:first-child { width: 46%; } .mono td:last-child { font-family: ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
 code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; }
-#toggles { display: flex; gap: 14px; margin: 4px 0 8px; }
+#rom { gap: 6px 18px; } #rom p { margin: 0; flex: 1 1 190px; } #bank { display: block; font-size: 18px; }
+#toggles { display: flex; gap: 12px; }
 #toggles label { display: flex; flex-direction: column; align-items: center; font-size: 13px; cursor: pointer; }
 #toggles input { appearance: none; -webkit-appearance: none; width: 26px; height: 46px; margin: 0 0 2px; border-radius: 13px; background: var(--line); position: relative; cursor: pointer; }
 #toggles input::after { content: ""; position: absolute; left: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--panel); transition: bottom .12s; }
@@ -63,6 +67,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 <p>A 4-bit computer on six chips: four 22V10s, a ROM and a RAM. There is no UART: the ROM makes each bit of what you see by counting cycles, and this page listens to that line.</p>
 </header>
 <section>
+<div class="row" id="rom"><div id="toggles" role="group" aria-label="The four toggles: which ROM bank"></div><p class="small"><b id="bank" role="status"></b> <span id="banks"></span></p></div>
 <div class="row"><select id="which" aria-label="A program"></select><button class="main" id="run">Type it in and run it</button></div>
 <div id="frame"><pre id="screen" aria-label="The terminal"></pre><textarea id="typed" aria-label="Type to the machine" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
 <div id="pad" aria-label="The keys of this program"></div>
@@ -75,15 +80,15 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 <button data-key="&#3;">Ctrl-C</button>
 <button id="board">Keyboard</button>
 </div>
-</section>
-<aside>
-<div>
+<div id="program">
 <h2>This program</h2>
 <p id="about"></p>
 <p id="note" role="status"></p>
 <textarea id="text" aria-label="The program's text" spellcheck="false"></textarea>
 </div>
-<div>
+</section>
+<aside>
+<div id="prompt">
 <h2>At the &gt; prompt</h2>
 <table data-keys="0">
 <tr><td><code>1 2+#</code></td><td>Runs at once. Begin with a space if it begins with a digit</td></tr>
@@ -110,11 +115,6 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 <tr><td>RESET</td><td>Keeps what was made. <a href="https://github.com/robbbates/B8SIX/blob/main/docs/lips.md">Ten small steps to learn Lips</a></td></tr>
 </table>
 </div>
-<div>
-<h2>The four toggles</h2>
-<div id="toggles"></div>
-<p class="small" id="bank"></p>
-</div>
 <div class="mono">
 <h2>Inside</h2>
 <table>
@@ -129,9 +129,10 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 </main>
 <script>
 /*MACHINE*/
-const BANKS = /*BANKS*/;                // ROM bank: its name, the longest program, and its 8192 bytes in base64. The others are copies of ROM bank 0, as in rom/flash.bin
+const BANKS = /*BANKS*/;                // ROM bank: its name, the longest program, and its 8192 bytes in base64. The others are empty, and have EMPTY, as in rom/flash.bin
+const EMPTY = /*EMPTY*/;
 const ROM = new Uint8Array(16 * 8192);
-for (let n = 0; n < 16; n++) ROM.set(Uint8Array.from(atob((BANKS[n] || BANKS[0]).rom), c => c.charCodeAt(0)), n * 8192);
+for (let n = 0; n < 16; n++) ROM.set(Uint8Array.from(atob(BANKS[n] ? BANKS[n].rom : EMPTY), c => c.charCodeAt(0)), n * 8192);
 const PROGRAMS = /*PROGRAMS*/;
 const KEYS = /*KEYS*/;
 const $ = id => document.getElementById(id);
@@ -260,34 +261,44 @@ function pad(name) {
     return div;
   }));
 }
-for (const words of new Set(PROGRAMS.map(p => p.group))) {
-  const group = document.createElement('optgroup'); group.label = words;
-  PROGRAMS.forEach((p, i) => { if (p.group !== words) return; const o = document.createElement('option'); o.value = i; o.textContent = p.title; group.append(o); });
-  $('which').append(group);
+function pick() {
+  const p = PROGRAMS[$('which').value]; if (!p) return;
+  chosen[p.bank] = $('which').value; $('about').textContent = p.about; $('text').value = p.text; $('note').textContent = ''; pad(p.name); fit();
 }
-function pick() { const p = PROGRAMS[$('which').value]; $('about').textContent = p.about; $('text').value = p.text; $('note').textContent = ''; pad(p.name); fit(); }
 $('which').addEventListener('change', pick);
 $('run').addEventListener('click', () => {
-  const t = $('text').value, n = PROGRAMS[$('which').value].bank, most = BANKS[n].most;
+  const t = $('text').value, most = BANKS[PROGRAMS[$('which').value].bank].most;
   if (t.length > most) { $('note').textContent = `This is ${t.length} characters long, and there is room for ${most}.`; return; }
-  for (const box of $('toggles').querySelectorAll('input')) box.checked = (n & box.value) > 0;
-  toggled(); typeAndRun(t); if (small.matches) $('frame').scrollIntoView({ block: 'start' }); else $('which').scrollIntoView({ block: 'nearest' }); focus();
+  typeAndRun(t); if (small.matches) $('frame').scrollIntoView({ block: 'start' }); else $('which').scrollIntoView({ block: 'nearest' }); focus();
 });
 
-// The toggles are the flash's top address lines. They are looked at all the time, so the machine falls into the other ROM bank at once: press RESET
+// The toggles are the flash's top address lines. They are looked at all the time, so on the board the machine falls into the other ROM bank at
+// once, and RESET puts it right. Here they press RESET too. The list has only the programs of the ROM bank that they choose
+const chosen = { 0: PROGRAMS.findIndex(p => p.name === 'HOPPER') };      // ROM bank: the program that was chosen there last
 for (const bit of [3, 2, 1, 0]) {
   const l = document.createElement('label'), b = document.createElement('input'); b.type = 'checkbox'; b.value = 1 << bit;
   b.addEventListener('change', () => { toggled(); reset(); });
   l.append(b, 1 << bit); $('toggles').append(l);
 }
 function toggled() {
-  const n = [...$('toggles').querySelectorAll('input')].reduce((v, b) => v + b.checked * b.value, 0);
+  const n = [...$('toggles').querySelectorAll('input')].reduce((v, b) => v + b.checked * b.value, 0), full = n in BANKS;
   m.at = n * 8192;
-  for (const t of document.querySelectorAll('[data-keys]')) t.hidden = t.dataset.keys != (BANKS[n] ? n : 0);      // the keys of this ROM bank. An empty one has a copy of number 0
-  $('bank').textContent = `ROM bank ${n}: ${(BANKS[n] || BANKS[0]).name}` + (BANKS[n] ? '.' : '. This one is still empty, so it has a copy.') + ' On the board, press RESET after moving them.';
+  $('bank').textContent = `ROM bank ${n}: ` + (full ? BANKS[n].name : 'empty');
+  for (const t of document.querySelectorAll('[data-keys]')) t.hidden = t.dataset.keys != n;
+  $('prompt').hidden = $('program').hidden = !full; $('run').disabled = $('which').disabled = !full;
+  $('which').replaceChildren();
+  if (!full) { $('which').append(new Option('No programs')); $('pad').replaceChildren(); fit(); return; }
+  for (const words of new Set(PROGRAMS.filter(p => p.bank === n).map(p => p.group))) {
+    const group = document.createElement('optgroup'); group.label = words;
+    PROGRAMS.forEach((p, i) => { if (p.bank === n && p.group === words) group.append(new Option(p.title, i)); });
+    $('which').append(group);
+  }
+  if (n in chosen) $('which').value = chosen[n];
+  pick();
 }
+$('banks').textContent = Object.keys(BANKS).map(n => `${n} is ${BANKS[n].name}`).join(', ') + '. The others are empty.';
 addEventListener('resize', fit);
-wipe(); toggled(); $('which').value = PROGRAMS.findIndex(p => p.name === 'HOPPER'); pick(); fit(); requestAnimationFrame(frame);
+wipe(); toggled(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
