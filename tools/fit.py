@@ -3,8 +3,8 @@
 
     python3 tools/fit.py rom/basic/basic.asm [seconds]
 
-It is for when the source has changed, and asm.py does not come to an end. It uses all processors, for ten minutes at most if nothing else is said. In
-PyPy it is some ten times as fast. What it finds goes into the .fit beside the source, and then asm.py makes the ROM as always.
+It is for when the source has changed, and asm.py does not come to an end. It uses all processors, for ten minutes at most if nothing else is said. How
+long it takes is partly luck: on four of them once two and a half minutes, and once one minute in PyPy. What it finds goes into the .fit beside the source, and then asm.py makes the ROM as always.
 
 Why it is hard: a jump inside one of the ROM's eight segments takes two bytes, and one to another segment takes more. So what belongs together should be
 in the same segment. But each has 1,024 bytes, and the slots of the JMX jumps have fixed places in it. asm.py begins anywhere and makes it better bit
