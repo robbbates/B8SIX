@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The real ROMs on the fuses: switch on, type a program on the serial line, and run it. Under a minute.
 
-    python3 test/test_rom.py [0 or 1]            one ROM bank, or all that have a program here
+    python3 test/test_rom.py [0, 1 or 2]         one ROM bank, or all that have a program here
 
-The fast model has run the same ROMs for hours (test/test_b8script.js, test/test_basic.js). This shows that the four GALs do the same with them.
+The fast model has run the same ROMs for hours (test/test_b8script.js, test/test_basic.js, test/test_lips.js). This shows that the four GALs do the same with them.
 """
 import json
 import os
@@ -21,6 +21,9 @@ RUNS = {
     # numbers, a string, an array, FOR, GOSUB, IF, * and /, and a fraction: some of everything
     '1': ('10 FOR I=1 TO 3:GOSUB 40:NEXT I\r20 A$="B"+CHR$(54):PRINT A$;LEN(A$);-100/7;10*.5\r30 END\r40 A(I)=I*I*I+A(I-1)\r50 IF A(I)>8 THEN PRINT A(I);\r60 RETURN',
           '\r\n 9  36 B6 2 -14  5 \r\n>'),
+    # a function that calls itself, a question, * and /, a list that is read and printed, a text, and the collector, which comes with the first pair
+    '2': ('(! f (\\ (n) (? (= n 0) 1 (* n (f (- n 1))))))\r(. (f 7) " " (/ -100 7) \'(a (b) "c") ^_\'(1 2))',
+          '\r\n5040 -14(a (b) "c")2\r\n>'),
 }
 
 

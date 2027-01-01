@@ -1,8 +1,8 @@
 // Lips in ROM bank 2, on the model of the machine. Everything here runs twice, on the ROM and in rom/lips/model.js, and both have to print the same, to the character:
 // the nine programs, each of the 22 characters, the errors, and expressions that nobody has thought of. Then what the model can't say: the editor, Ctrl-C, RESET, and
-// what happens when the memory is full. About half a minute, on all the processors there are.
+// what happens when the memory is full. A few seconds, on all the processors there are.
 //     node test/test_lips.js [words]           only the cases that have these words in their name
-//     node test/test_lips.js --long            also the longest thought of tic-tac-toe, and the collector at every moment of the longest programs: minutes
+//     node test/test_lips.js --long            also a whole game of tic-tac-toe with one of its longest thoughts, and the collector at every moment of two of the programs: a minute
 'use strict';
 const path = require('path'), at = f => path.join(__dirname, '..', 'rom', 'lips', f);
 process.env.ROM = at('lips.bin'); process.env.LST = at('lips.lst');
@@ -68,7 +68,7 @@ const PROGRAMS = {
 for (const p of ['lists', 'factorial', 'hanoi', 'queens', 'sort', 'derive', 'lips']) PROGRAMS['program ' + p] = [program(p)];
 PROGRAMS['program animal'] = [program('animal'), ['y', 'n', '"frog"\n', '"Does it jump"\n', 'y', 'y', 'y', 'y', 'y', 'n', 'n', '"cat"\n', '"Does it say miaow"\n', 'n']];
 PROGRAMS['program animal once'] = [program('animal'), ['n', 'y', 'n']];
-PROGRAMS['program tictactoe'] = [program('tictactoe'), LONG ? ['1', '9', '2', '2'] : ['5', '5', '2'], LONG ? undefined : 'part'];
+PROGRAMS['program tictactoe'] = [program('tictactoe'), LONG ? ['7', '6', '3'] : ['5', '5', '2'], LONG ? undefined : 'part'];
 
 // ---- expressions that nobody has thought of. They are typed, and so an error ends only its own line
 function nobodys(seed) {
@@ -86,6 +86,17 @@ function nobodys(seed) {
   const lines = ["(! a 5) (! b 'b) (! n -77) (! l '(3 1 2)) (! x 9) (! y \"why\")", '(! f (\\ (x) (+ (* x x) 1))) (! g (\\ (a b) (- (* a 3) b)))', '(! len (\\ (l) (? @l 0 (+ 1 (len _l))))) (! map (\\ (f l) (? @l () (: (f ^l) (map f _l)))))'];
   while (lines.length < 45) { const l = expr(2 + any(3)); if (l.length < 200) lines.push(l); }
   return { name: `nobody's expressions ${start}`, typed: lines };
+}
+
+// docs/lips.md teaches Lips with what one types and what comes back. That has to be true, and so all of it is typed here, one after the other
+const MANUAL = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lips.md'), 'utf8').match(/```\n>[^]*?```/g).map(b => b.slice(4, -3)).join('');
+function theManual(s) {
+  let want = '\n';
+  for (const part of MANUAL.split(/^>/m).slice(1)) {                    // what is typed goes on until the brackets are closed
+    const lines = part.split('\n'); let n = 1; while (Lips.isOpen(lines.slice(0, n).join('\n'))) n++;
+    typeLine(s, lines.slice(0, n).join('\n') + '\n'); want += '>' + part;
+  }
+  return both(clean(s.text), want + '>');
 }
 
 const cases = [...Object.entries(TYPED).map(([name, typed]) => ({ name, typed })),
@@ -145,6 +156,8 @@ const reset = s => { s.m.reset(); s.rest(3000); untilItWaits(s); };
 const force = m => { m.ram[6 << 11 | 1] = m.ram[7 << 11 | 1] = 0; m.ram[8 << 11 | 1] = 3; };                // P is at 300, so the next pair needs the collector
 const inUse = m => [0, 1, 2].reduce((n, c) => { for (let r = 0; r < 256; r++) for (let b = m.ram[c << 11 | r]; b; b >>= 1) n += b & 1; return n; }, 0);
 const BY_HAND = {
+  'all that docs/lips.md says': theManual,
+  'the program in docs/lips.md': () => { const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'lips.md'), 'utf8').match(/```lips\n[^]*?```/g).map(b => b.slice(8, -3)).join(''), bare = t => t.replace(/;.*/g, '').replace(/\s+/g, ' ').trim(); return both(bare(doc), bare(program('animal'))); },
   'edit: backspace': s => { say(s, '(+ 1 3\b\x7f 2)'); return ends(s, '\n3\n>'); },
   'edit: backspace at the beginning': s => { say(s, '\b\b\x7f5'); return ends(s, '>5\n5\n>'); },
   'edit: Ctrl-C lets go': s => { typeLine(s, '(+ 1 2\x03'); say(s, '6'); return ends(s, '>(+ 1 2\n>6\n6\n>'); },
@@ -192,7 +205,8 @@ const BY_HAND = {
   'memory full, and then all is well': s => { say(s, '(! l ())', '(! fill (\\ (n) (! l (: n l)) (fill (+ n 1))))', '(fill 0)', '^l'); const n = +clean(s.text).match(/\n(\d+)\n>$/)[1];
     if (n < 2500) return `only ${n} things in the list`; say(s, '(! l ())', '(+ 1 2)', '(! k (\\ (n) (? (= n 0) "ok" (k (- n 1)))))', '(k 3000)'); return ends(s, '\n"ok"\n>'); },
   // The collector, at each pair that a small program makes. P is moved to its end before the n-th pair, for all n. And when it is done, what is in use has to be what the model says
-  'the collector at every moment': s => { const t = ['(! back (\\ (l so) (? @l so (back _l (: ^l so)))))', "(! l '(1 (2 \"three\") x y1))", '(! f (\\ (a b) (\\ (c) (: a (: b c)))))', "(. (back l ()) ((f 1 ^_l) '(z)) `'(+ 1 (* 2 3)) (% 7 4))"]; return everyMoment(t.join('\n'), LONG ? 1 : 1); },
+  'the collector at every moment': s => { const t = ['(! back (\\ (l so) (? @l so (back _l (: ^l so)))))', "(! l '(1 (2 \"three\") x y1))", '(! f (\\ (a b) (\\ (c) (: a (: b c)))))', "(. (back l ()) ((f 1 ^_l) '(z)) `'(+ 1 (* 2 3)) (% 7 4))"]; return everyMoment(t.join('\n')); },
+  ...(LONG ? { 'the collector at every moment of lists.lips': () => everyMoment(program('lists')), 'the collector at every moment of derive.lips': () => everyMoment(program('derive')) } : {}),
   'the collector while it reads': s => {
     let all = 0, want;
     for (let n = 0; n < 400; n++) {
