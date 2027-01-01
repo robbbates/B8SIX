@@ -2,7 +2,7 @@
 ;  * AND /
 ; =================================================================================================================================
 ; Both want four registers more than there are. So I waits on the return stack meanwhile, and IL, IM, IH and X are a number, P.
-.segment 4
+.any
 .macro BORROWI
         PARKI
         STA IL              ; (PARKI leaves a 0 in A)
@@ -60,6 +60,7 @@ TM2:    CLC
 ; / ( a b -- quotient rest ). Without the signs: a goes out at the top, a bit at a time, into P. Whenever b can be taken from P, a gets a 1
 ; at the bottom. After 16 bits a is the quotient, and P the rest.
 ; The signs: the quotient is negative if just one of a and b is, and the rest if a is
+.any
 DIVIDE: .each n 0 1 2 3
         LDA T{n}
         JNZ DVGOOD

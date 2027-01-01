@@ -1,5 +1,5 @@
 ; =================================================================================================================================
-;  MEMORY: @ ! ^ , . _ `
+;  MEMORY: @ ! ^ , . _
 ; =================================================================================================================================
 ; An address is a byte's. T2, T1 and T0 are its row, and T3 and the top bit of T2 say which pair of columns (PART, in names.asm).
 ;
@@ -159,6 +159,7 @@ ADEND:  STA T3
         STA Z
         JMP NEXT
 ; _ ( n -- address ): the heap's top, and then it moves by n. It has to stay from 0800 to 17FE
+.any
 HEAP:   NOTE3
         CLC
         .each n 0 1 2 3
@@ -193,68 +194,7 @@ HPGOOD: .each n 0 1 2 3
         JMP NEXT
 ERRHEAP: JMP ERRH
 
-; ` ( address -- address ): the hex digits that follow go to memory, two to a byte, and the address of the
-; next byte is left. Nothing in RAM can be run on this machine, so a ` with no digits after it just takes the address away
-.macro HEXAT none          ; X = the value of the hex digit at I, or go to none
-        ROW IH,IM,IL
-        LDA [A0]
-        STA X
-        LDA [B0]
-        CLC
-        ADC #13
-        JZ @digit           ; 30 to 3F
-        CLC
-        ADC #15
-        JZ @letter          ; 40 to 4F
-        CLC
-        ADC #14
-        JNZ none            ; 60 to 6F
-@letter: LDA X
-        JZ none
-        CLC
-        ADC #9              ; A is 1, and has to be 10
-        JC none
-        STA X
-        JMP @ok
-@digit: LDA X
-        CLC
-        ADC #6
-        JC none
-@ok:
-.endm
-SEEN  = SLASH               ; (nothing is being printed now.) 0: no digit yet. 1: a first one is in Y. 2: a whole byte has been stored
-GRAVE:  LDA #0
-        NOTE1
-        STA [SEEN]
-GR1:    HEXAT GREND
-        UP3 IL,IM,IH
-        NOTE1
-        LDA [SEEN]
-        CLC
-        ADC #15
-        JZ GR2
-        LDA #1
-        STA [SEEN]
-        LDA X
-        STA Y
-        JMP GR1
-GR2:    LDA #2
-        STA [SEEN]
-        ROW T2,T1,T0
-        PARTO GR0P,GR1P,GR2P,GR3P
-.each r 0 1 2 3
-GR{r}P: LDA X
-        STA [A{r}]
-        LDA Y
-        STA [B{r}]
-        JMP GR3
-.end
-GR3:    TUP
-        JMP GR1
-GREND:  NOTE1
-        LDA [SEEN]
-        JZ DROP
-        JMP NEXT
+.segment 1
 OUTSIDE: LDA #0             ; the address of a store is 2000 or more
         STA Z
         JMP ERRO

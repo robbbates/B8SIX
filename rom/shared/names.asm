@@ -33,6 +33,16 @@ B3 = 9
 
 ; The stacks are in columns 0-3 and 4-7, rows 010 to 0FF. Rows 000 to 00F are for notes.
 
+; Row 000 is serial.asm's:
+R0    = 0           ; what comes in while a character goes out: the last eight bits that were seen
+R1    = 1
+KX    = 2           ; a key that came at such a time, and waits
+KY    = 3
+BACK  = 4           ; where EMIT and GETKEY go on
+COUNT = 5
+KEYED = 6           ; not 0: a key waits
+MORE  = 7           ; where EMIT goes on, if BACK is 15
+
 ; ---- ROWS OF INSTRUCTIONS ---------------------------------------------------------------------------------------------------------------
 .macro ROW a b c            ; point MAR at a row
         LDM a
@@ -280,8 +290,8 @@ B3 = 9
         LDA #name1
         STA T1
 .endm
-.macro SAY name step       ; print it. Then the program goes on at step, in start.asm
+.macro SAY name then       ; print it. Then the program goes on at .slot GOT,then
         ROWOF name
-        LDA #step
+        LDA #then
         JMP SAYIT
 .endm

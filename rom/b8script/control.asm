@@ -2,7 +2,7 @@
 ;  WORDS, BLOCKS AND SKIPPING
 ; =================================================================================================================================
 .segment 3
-SKIPPED = 3                 ; page 3: where SKIP goes back to, by the nibble in Y
+SKIPPED = 15                ; page 3: where SKIP goes back to, by the nibble in Y
 
 .macro CELL                 ; MAR goes to the word or variable whose letter is in X and Y: byte 1F00 and twice its code. X, Y and IH are lost
         LDA X
@@ -116,6 +116,7 @@ DFE1:   ROW Z,Z,X
 ERRW:   JMP ERRWHAT
 
 ; { and }: a number to the return stack, and back
+.any
 PARK:   ROW Z,RH,RL
         LDA T0
         STA [4]
@@ -140,6 +141,7 @@ UNPARK: PUSH
         STA T3
         JMP NEXT
 
+.segment 3
 ; ( ( flag -- ): true: the block's start goes on the return stack, and in. False: over it, and if a ( follows at once, into that one
 .macro TAKEFLAG             ; take T from the stack. A is not 0 if T was not
         .each n 0 1 2 3

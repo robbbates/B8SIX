@@ -105,7 +105,7 @@ PRSEMI: CLC                 ; /; is a new line
         ADC #5
         JZ PRLINE
         JMP PROUT
-.segment 3
+.any
 PR60:   LDA X
         JNZ PRVAR
         LDA #HIDETEXT0
@@ -144,7 +144,7 @@ PRINNER: STA Y              ; print another text in the middle of this one
         POP
         JMP PRINT
 ; a to z: that variable's number. X is its low nibble, and Y its high one less 4
-.segment 6
+.any
 PRVAR:  PUSH
         LDA X
         CLC
@@ -175,7 +175,7 @@ PRVAR:  PUSH
         JMP PRINT
 ; ~ ( row column -- ): ESC [ row+1 ; column+1 H. The address of the text changes places with the row, so that POP brings first the column
 ; and then the address
-.segment 4
+.any
 PRPLACE: BELOW SL,SH,14,EMPTYS
         .each n 0 1 2 3
         LDA [{n}]
@@ -210,8 +210,8 @@ PRPLACE: BELOW SL,SH,14,EMPTYS
 
 ; # ( n -- ): as a decimal number. NUM prints T for everybody: A says where to go on. X, Y and T are lost.
 ; The digits come out last one first, so they wait on the data stack, above an F
-.segment 4                  ; (there is more room)
-NUMBER: LDA #10
+.any
+NUMBER: LDA #5
 NUM:    STA X
         NOTE1
         LDA X
@@ -225,7 +225,7 @@ NUM:    STA X
 .segment 2
 .slot SENT,7,LDA [c]
         JMP NUMMINUS
-.segment 4
+.any
 NUMMINUS: NEG4 T0,T1,T2,T3
 NM1:    ROW Z,SH,SL
         LDA #15
@@ -293,8 +293,6 @@ NMEND:  NOTE1
 .slot SENT,8,LDA [c]
         JMP NM6
 NUMBACK: JMX GOT,[AFTER]
-.slot GOT,10,LDA [c]
-        JMP PRINTED
 
 ; ---- ? ----------------------------------------------------------------------------------------------------------------------------------
 ; n? above 0: wait up to n ms for a key   ( n -- key rest ), or ( n -- 0 0 )
@@ -311,9 +309,9 @@ KEY:    LDA T3
         LDA T{n}
         JNZ KEYMS
         .end
-        JMP IDLE            ; (see events.asm. It comes back to KEYFOR)
-KEYFOR: LISTEN 0
-        JMP KEYWAIT
+KEYFOR: LISTEN 0            ; 0?: 19 ms, and then the idle event gets its turn. If there is none, it comes back here at once
+        LDA #0
+        JMP LOOKLONG
 KEYHAVE: LDA #0
         STA [KEYED]
         LDA [KX]
@@ -325,14 +323,14 @@ KEYMS:  LISTEN 0
 MS0:    LDA #1              ; 15 times round this is a thousandth of a second
         STA X
 MS1:    LDA #0
-MS2:    JRL GETKEY
+MS2:    JRL MSKEY
         NOP
         CLC
         ADC #15
         JNZ MS2
         UP X
         JNC MS1
-        JRL GETKEY
+        JRL MSKEY
         CLC                 ; T = T - 1. Adding F to each nibble takes 1 from it, or nothing if the one before carried
         .each n 0 1 2 3
         LDA T{n}
@@ -344,13 +342,14 @@ MS2:    JRL GETKEY
         JNZ MS0
         .end
         JMP DUP             ; the time is over: 0 0
+MSKEY:  JMP GETKEY          ; (a JRL has to stay in its 256 bytes, and GETKEY's are full)
 RESUME: LDA [BACK]          ; it was no character
         JNZ RES1
         .each n 0 1 2 3
         LDA T{n}
         JNZ MS0
         .end
-        JMP KEYWAIT
+        JMP KEYFOR
 RES1:   CLC
         ADC #15
         JZ NEXT             ; a program that looked
@@ -371,7 +370,7 @@ KEYCTRL:
         JNZ KEYIN
         DOWN3 IL,IM,IH      ; Ctrl-C. If the program goes on after that, the ? is done again
         JMP BREAK
-.segment 1
+.any
 KEYIN:  .each n 0 1 2 3
         LDA T{n}
         JNZ KEYREST
@@ -398,7 +397,7 @@ POLLED: LISTEN 1
         JMP LATE
 .slot GOT,1,LDA [c]
         JMP LOOKED
-.segment 1
+.any
 LOOKED: LDA Y
         JZ LTCTRL
         CLC
@@ -455,18 +454,22 @@ ANYKEY: NOTE
 ; ESC. The arrow keys send it, and then [ and a letter, all without a gap. If nothing comes for 5 ms it was the key Esc
 ESCAPE: LISTEN 3
         LDA #12
-        STA T2
+; Look for a key for 1.2 ms, as many times as A is below 16. MAR is on row 000. If none comes: Esc is the key Esc, and 0? has waited
+LOOKLONG: STA [COUNT]
         LDA #0
         STA X
         STA Y
-ESC1:   JRL GETKEY          ; 8 cycles, 16 times 16 times 4
+ESC1:   JRL ESCKEY          ; 8 cycles, 16 times 16 times
         UP X
         JNC ESC1
         UP Y
         JNC ESC1
-        UP T2
+        UP [COUNT]
         JNC ESC1
-        JMP ERASE
+        LDA [BACK]
+        JNZ ERASE
+        JMP IDLE
+ESCKEY: JMP GETKEY
 .slot GOT,3,LDA [c]
         LDA Y               ; [ is 5B. Some terminals send an O, 4F
         CLC
@@ -484,7 +487,7 @@ ESC2:   LISTEN 4
         JMP ESC2
 
 ; It looks at the line by itself, so it can be in another segment
-.segment 5
+.any
 ; ---- Ctrl-R -------------------------------------------------------------------------------------------------------------------------------
 ; The program comes in at full speed, and there is nothing between two characters but the last bit of one, a 1. So this doesn't wait for
 ; the middle of that bit, as GETKEY does. From the middle of the eighth bit it has 72 cycles until the next 0.

@@ -10,13 +10,16 @@ A jump is two bytes. What can stand after LDA, ADC and so on:
     LDA #n      the number n itself
 
     .segment n          the code from here on goes into segment n. A ROM bank has eight, of 1K
+    .any                the code from here on, up to the next .segment or .any, may go into any segment. It must not count on MAR, for
+                        that is lost on the way to some of them
+                        A page is a number too: 4 times its segment, and 0 to 3
     .slot page,n,LDA [c]    this piece starts where JMX page,[c] lands when the nibble is n   (LDA r: where JMX page,r lands)
     .at a               this piece starts at address a of the segment
     .whole              this piece may not be cut. For code that counts cycles
     .macro NAME a b / .endm     a name for a row of lines. a and b are replaced where they stand as words
     .each n 0 1 2 3 / .end      the lines between, once for each number. {n} is replaced
     .text A B NAME "words"  the instructions that write this text to memory, from MAR's row on, into columns A and B. ~ stands for an
-                        ESC, ^ for a CR LF, and ` for a quote. NAME0 and NAME1 are the two low nibbles of its row, as long as MAR's
+                        ESC, ^ for a CR, and ` for a quote. NAME0 and NAME1 are the two low nibbles of its row, as long as MAR's
                         row is the one that .row has named, and only .text has moved it since
     .row n              MAR's row (its low eight bits), for .text
     .use file           the lines of another file, from the same folder or one beside it
@@ -33,6 +36,7 @@ offset k + 1 of the other one. There the assembler puts the JMP. MAR is lost if 
 
 JRH and JRL, which look at the serial line, have to stay in their page. The assembler puts all pieces that they join into one.
 """
+import json
 import os
 import random
 import re
@@ -60,7 +64,7 @@ def expand(lines, macros, names, depth=0):
         i += 1
         m = re.match(r'\s*\.text\s+(\w+)\s+(\w+)\s+(\w+)\s+"(.*)"\s*$', text)
         if m:
-            words = m[4].replace('~', '\x1b').replace('^', '\r\n').replace('`', '"')
+            words = m[4].replace('~', '\x1b').replace('^', '\r').replace('`', '"')
             names[m[3] + '0'], names[m[3] + '1'] = names['.row'] & 15, names['.row'] >> 4
             names['.row'] += len(words)
             for operation, operand in write(words, m[1], m[2]):
@@ -159,23 +163,24 @@ def value_of(text, names, number):
 
 class Piece:
     def __init__(self, segment):
-        self.segment, self.items, self.fixed, self.whole = segment, [], None, False
+        self.segment, self.items, self.fixed, self.whole, self.group = segment, [], None, False, None
 
     def size(self):
         return sum(len(i['bytes']) for i in self.items)
 
 
-def read(path):
-    """The source as pieces. An item is what may not be cut: a byte, a jump of two, or a label."""
+def read(path, homes):
+    """The source as pieces. An item is what may not be cut: a byte, a jump of two, or a label. homes: the segment of each .any"""
+    made[0] = 0
     names, macros, pieces = {}, {}, []
     lines = source(path)
-    segment, piece, whole, fixed = 0, None, False, None
+    segment, piece, whole, fixed, group, groups = 0, None, False, None, None, 0
 
     def need():
         nonlocal piece, whole, fixed
         if piece is None:
             piece = Piece(segment)
-            piece.whole, piece.fixed = whole, fixed
+            piece.whole, piece.fixed, piece.group = whole, fixed, group
             whole, fixed = False, None
             pieces.append(piece)
         return piece
@@ -183,21 +188,40 @@ def read(path):
     def put(number, data, **more):
         need().items.append(dict(line=number, bytes=data, label=None, to=None, far=False, **more))
 
+    abroad = None                                       # a slot of another segment that waits for its JMP
     last = []                                           # the registers of the LDMs just before
     for number, label, operation, operand in expand(lines, macros, names):
+        if abroad and (label or operation and operation[0] != '.'):
+            slot = Piece(abroad[0])
+            slot.fixed, abroad = abroad[1], None
+            pieces.append(slot)
+            there = operand if operation == 'JMP' and not label else label or f'slot{len(pieces)}'
+            slot.items.append(dict(line=number, bytes=[0xE0, 0], label=None, to=there, far=False, jump='JMP'))
+            if operation == 'JMP' and not label:
+                continue
+            if not label:
+                label = there
         if label:
             need().items.append(dict(line=number, bytes=[], label=label, to=None, far=False))
         if operation is None:
             continue
         if operation == '.segment':
-            segment, piece = value_of(operand, names, number), None
+            segment, piece, group = value_of(operand, names, number), None, None
+        elif operation == '.any':
+            group, groups, piece = groups, groups + 1, None
+            segment = homes.setdefault(group, 1)
         elif operation == '.whole':
             piece, whole = None, True
         elif operation == '.at':
             piece, fixed = None, value_of(operand, names, number)
         elif operation == '.slot':
             page, n, how = (w.strip() for w in operand.split(','))
-            piece, fixed = None, value_of(page, names, number) * 256 + value_of(n, names, number) * 16 + (0 if '[' in how else 1)
+            page = value_of(page, names, number)
+            place = (page & 3) * 256 + value_of(n, names, number) * 16 + (0 if '[' in how else 1)
+            if page >> 2 == segment and group is None:
+                piece, fixed = None, place
+            else:                                       # a slot of another segment: only a JMP stands there
+                piece, abroad = None, (page >> 2, place)
         elif operation in PLAIN:
             put(number, [PLAIN[operation]])
         elif operation == 'SEG':
@@ -226,7 +250,10 @@ def read(path):
             # two instructions that belong together: the jump, and the LDA whose nibble says where to
             page, what = (w.strip() for w in operand.split(','))
             m = re.match(r'(\[)?(\w+)\]?$', what)
-            put(number, [0xEC | value_of(page, names, number), (0 if m[1] else 0x10) | value_of(m[2], names, number)], jmx=value_of(page, names, number))
+            page = value_of(page, names, number)
+            if page >> 2 != segment or group is not None:
+                raise Error(f'line {number}: a JMX has to stay in its segment')
+            put(number, [0xEC | page & 3, (0 if m[1] else 0x10) | value_of(m[2], names, number)], jmx=page & 3)
             piece = None
         else:
             raise Error(f'line {number}: {operation}?')
@@ -243,14 +270,51 @@ class Full(Exception):
 
 
 def assemble(path):
-    """Tries some orders in which to place the pieces, and takes the first that works. What had no place comes earlier the next time."""
-    sooner, dice = {}, random.Random(1)
-    for _ in range(400):
+    """Tries orders in which to place the pieces, and segments for those that may go anywhere, until everything has a place.
+
+    What had no place comes earlier the next time. And now and then a group moves out of the segment that was too full. If that
+    brought more pieces to their places it stays there, or else it goes back. What worked is kept in the .fit file, and is tried
+    first the next time: after a small change it mostly works again."""
+    fit = path[:-4] + '.fit'
+    try:
+        old = json.load(open(fit))
+        homes, sooner, seed = {int(k): v for k, v in old['homes'].items()}, old['sooner'], old['seed']
+    except FileNotFoundError:
+        homes, sooner, seed = {}, {}, 1
+    old_homes = bool(homes)
+    pieces, load, size = read(path, homes), [0] * 8, {}
+    for p in pieces:                                    # new groups: the biggest first, and each into the segment that has least
+        if p.group is None or p.group in homes and old_homes:
+            load[p.segment] += p.size() + 3 * (p.fixed is not None)
+        else:
+            size[p.group] = size.get(p.group, 0) + p.size()
+    for group in sorted(size, key=size.get, reverse=True):
+        homes[group] = load.index(min(load))
+        load[homes[group]] += size[group]
+    chance, best, moved = random.Random(seed), (-9999, None), None
+    for turn in range(3000):
+        pieces = read(path, homes)
         try:
-            return lay_out(read(path), dice, sooner)
+            out = lay_out(pieces, random.Random(seed), sooner)
+            json.dump(dict(homes=homes, sooner=sooner, seed=seed), open(fit, 'w'), indent=0)
+            return out
         except Full as e:
-            why, key = e.args
-            sooner[key] = sooner.get(key, 0) + 1
+            why, key, full, done, left = e.args
+        if os.environ.get('SHOW'):
+            print(turn, done, why, left, flush=True)
+        if done >= best[0]:
+            best, moved = (done, dict(homes)), None
+        elif moved is not None:
+            homes, moved = dict(best[1]), None
+        sooner = {k: v * .97 for k, v in sooner.items() if v > .1}
+        sooner[key] = sooner.get(key, 0) + 1
+        seed += 1
+        # a group out of the full segment, into one that has room left
+        here = sorted({p.group for p in pieces if p.group is not None and p.segment == full})
+        if here and chance.random() < .6:
+            homes = dict(homes)
+            homes[chance.choice(here)] = max((s for s in range(8) if s != full), key=lambda s: left[s] * chance.uniform(.5, 1))
+            moved = True
     raise Error(why)
 
 
@@ -313,6 +377,11 @@ def lay_out(pieces, dice, sooner):
                 return False
             write[s, k] = value
             return True
+
+        def jump_to(s, k, label_at):
+            """The second byte of a jump that stands at k. If that very byte is there already, for another jump, it does for both."""
+            to = second(k, label_at >> 8)
+            return to < 1024 and (write.get((s, to), rom[s][to]) == swap(label_at) or take(s, to, swap(label_at)))
         spots = []
         for i in items:
             if i['label']:
@@ -345,8 +414,11 @@ def lay_out(pieces, dice, sooner):
                 else:
                     if i['jump'] in ('JRH', 'JRL') and target >> 8 != at >> 8:
                         return None
-                    write[segment, at] = i['bytes'][0] | target >> 8
-                    if not take(segment, second(at, target >> 8), swap(target)):
+                    for target in [target] + ([] if i['jump'] in ('JRH', 'JRL') or i['to'] in here else ways.get(i['to'], [])):
+                        write[segment, at] = i['bytes'][0] | target >> 8
+                        if jump_to(segment, at, target):
+                            break
+                    else:
                         return None
             elif i['far']:
                 other, k = home[i['to']], at + 1
@@ -364,8 +436,11 @@ def lay_out(pieces, dice, sooner):
                     write[other, k + 1] = SOFT
                     soft.append((dict(to=i['to'], bytes=[0xE0, 0], jump='JMP', line=i['line'], segment=other), k))
                 else:
-                    write[other, k] = 0xE0 | target >> 8
-                    if not take(other, second(k, target >> 8), swap(target)):
+                    for target in [target] + ways.get(i['to'], []):
+                        write[other, k] = 0xE0 | target >> 8
+                        if jump_to(other, k, target):
+                            break
+                    else:
                         return None
         # jumps that were waiting for a label in here
         given = []
@@ -375,7 +450,7 @@ def lay_out(pieces, dice, sooner):
                 if i['jump'] in ('JRH', 'JRL') and target >> 8 != at >> 8:
                     return None
                 k = second(at, target >> 8)
-                if k != at + 1 and not take(s, k, swap(target)):
+                if k != at + 1 and not jump_to(s, at, target):
                     return None
                 given.append((s, at, i['bytes'][0] | target >> 8, k, swap(target)))
         return write, here, soft, given, spots
@@ -417,47 +492,68 @@ def lay_out(pieces, dice, sooner):
     def body(items):
         return sum(1 if i.get('jump') == 'JMP' or i.get('jmx') is not None else len(i['bytes']) for i in items)
 
+    def price(segment, items, a, size, hole, plan):
+        """What is bad about this place? The fewer bytes are left that nobody can use, the better."""
+        start, length = hole
+        bad = sum(n for n in (a - start, start + length - size - a) if n < 5)       # scraps beside it
+        for t, k in plan[0]:
+            if t == segment and a <= k < a + size:
+                continue
+            left, right = k & 255 and rom[t][k - 1] is None, k & 255 != 255 and rom[t][k + 1] is None
+            bad += 3 if left and right else 1 if left or right else 0               # a second byte elsewhere fits best where just one is free
+        for i, at in zip(items, plan[4]):                                           # the byte behind a jump that leaves the page
+            bad += i.get('jump') not in (None, 'JMP') and (segment, at + 1) not in plan[0]
+        return bad
+
     def settle(p, items, page):
-        """Find a place for the whole of it, the tightest hole first. If there is none, cut it."""
-        size, pages, best = body(items), range(4) if page is None else [page], None
+        """Find a place for the whole of it. If there is none, cut it."""
+        size, pages, found = body(items), range(4) if page is None else [page], []
         for length, start in sorted(h for h in holes(p.segment, pages) if h[0] >= size):
             for a in range(start, start + length - size + 1):
                 plan = fits(p.segment, items, a, page)
                 if plan:
-                    cost = sum(key[0] != p.segment for key in plan[0])              # bytes in other segments
-                    if best is None or cost < best[0]:
-                        best = cost, a, plan
-                    if not cost:
-                        break
-            if best and not best[0]:
+                    found.append((price(p.segment, items, a, size, (start, length), plan), len(found), a, plan))
+            if len(found) > 40:
                 break
-        if best:
-            return put(p.segment, items, *best[1:])
+        if found:
+            return put(p.segment, items, *min(found)[2:])
         if not p.whole:
+            upto = [0]
+            for i in items:
+                upto.append(upto[-1] + body([i]))
             for length, start in sorted(holes(p.segment, pages), reverse=True):
                 for a in range(start, start + min(length, 12)):
                     for n in range(len(items) - 1, 0, -1):
-                        if body(items[:n]) > start + length - a - 1 or items[n - 1]['label'] and not items[n - 1]['bytes'] or body(items[:n]) < 4:
+                        if upto[n] > start + length - a - 1 or upto[n] < 3 or items[n - 1]['label']:
                             continue
                         name = f'on{count[0] + 1}'
                         home[name] = p.segment
                         head = items[:n] + [dict(line=items[n]['line'], bytes=[0xE0, 0], label=None, to=name, far=False, jump='JMP')]
                         plan = fits(p.segment, head, a, page)
                         if plan:
-                            count[0] += 1
-                            before = save()
-                            put(p.segment, head, a, plan)
-                            try:
-                                return settle(p, [dict(line=items[n]['line'], bytes=[], label=name, to=None, far=False)] + items[n:], page)
-                            except Full as e:                   # the rest has no place. Take it back, and cut elsewhere
-                                restore(before)
-                                tries[0] -= 1
-                                if tries[0] < 0:
-                                    raise
+                            found.append((price(p.segment, head, a, body(head), (start, length), plan) - .5 * upto[n], len(found), a, plan, n, head, name))
                             break
-        raise Full(f'line {items[0]["line"]}: {size} bytes have no place in segment {p.segment}', p.items[0]['line'])
+                if len(found) > 25:
+                    break
+            for _, _, a, plan, n, head, name in sorted(found)[:8]:
+                before = save()
+                count[0] += 1
+                new = f'on{count[0]}'
+                home[new] = p.segment
+                head[-1]['to'] = new
+                plan = fits(p.segment, head, a, page)
+                put(p.segment, head, a, plan)
+                try:
+                    return settle(p, [dict(line=items[n]['line'], bytes=[], label=new, to=None, far=False)] + items[n:], page)
+                except Full:                            # the rest has no place. Take it back, and cut elsewhere
+                    restore(before)
+                    tries[0] -= 1
+                    if tries[0] < 0:
+                        raise
+        raise Full(f'line {items[0]["line"]}: {size} bytes have no place in segment {p.segment}', (p.items or items)[0]['line'], p.segment)
 
     tries, rests = [0], []
+    ways = {}                                           # a place that is hard to jump to: where JMPs stand that go there
 
     def place_fixed(p):
         """A piece that has to stand where it stands. All of it, or as much as goes, and a JMP to the rest."""
@@ -479,10 +575,10 @@ def lay_out(pieces, dice, sooner):
                     more.items = [dict(line=rest[0]['line'], bytes=[], label=name, to=None, far=False)] + rest
                     rests.append(more)
                 return
-        raise Full(f'line {p.items[0]["line"]}: something stands at {p.fixed:03X} of segment {p.segment} already', None)
+        raise Full(f'line {p.items[0]["line"]}: something stands at {p.fixed:03X} of segment {p.segment} already', p.items[0]['line'], p.segment, *state_of())
 
     def save():
-        return [r[:] for r in rom], dict(where), {k: v[:] for k, v in waiting.items()}, len(placed)
+        return [r[:] for r in rom], dict(where), {k: v[:] for k, v in waiting.items()}, len(placed), {k: v[:] for k, v in ways.items()}
 
     def restore(state):
         for r, old in zip(rom, state[0]):
@@ -492,44 +588,82 @@ def lay_out(pieces, dice, sooner):
         waiting.clear()
         waiting.update({k: v[:] for k, v in state[2].items()})
         del placed[state[3]:]
+        ways.clear()
+        ways.update({k: v[:] for k, v in state[4].items()})
+
+    def relay(label, line):
+        """A JMP to a place, for others to jump to. Gives its own place, or None."""
+        count[0] += 1
+        name = f'by{count[0]}'
+        home[name] = home[label]
+        try:
+            settle(Piece(home[label]), [dict(line=line, bytes=[], label=name, to=None, far=False),
+                                        dict(line=line, bytes=[0xE0, 0], label=None, to=label, far=False, jump='JMP')], None)
+        except Full:
+            return None
+        ways.setdefault(label, []).append(where[name])
+        return True
+
+    def state_of():
+        """For assemble(): how much has no place yet (below 0, so that more is better), and what is free in each segment."""
+        done = {id(x) for x in placed}
+        return -sum(len(i['bytes']) for q in pieces for i in q.items if id(i) not in done), [sum(b is None for b in r) for r in rom]
 
     def place(p):
-        tries[0] = 30
-        if id(p) not in joined:
+        for _ in range(4):
+            state = save()
             try:
-                return settle(p, p.items, None)
+                return place_once(p)
             except Full as e:
                 why = e
-            # Too many jumps wait for this one, and no place is good for them all. Then some of them go by way of a JMP of their own
-            state = save()
-            jumps = [(i['label'], w) for i in p.items if i['label'] for w in waiting.get(i['label'], ())]
-            dice.shuffle(jumps)
-            for n in range(1, len(jumps) + 1):
-                tries[0] = 10
-                for label, w in jumps[:n]:
-                    waiting[label].remove(w)
-                try:
-                    settle(p, p.items, None)
-                    for label, w in jumps[:n]:
-                        count[0] += 1
-                        name = f'by{count[0]}'
-                        home[name] = p.segment
-                        waiting[name] = [(dict(w[0], to=name), w[1])]
-                        settle(p, [dict(line=w[0]['line'], bytes=[], label=name, to=None, far=False),
-                                   dict(line=w[0]['line'], bytes=[0xE0, 0], label=None, to=label, far=False, jump='JMP')], None)
-                    return
-                except Full:
-                    restore(state)
-            raise why
+                restore(state)
+            # Perhaps the bytes that its jumps want in the pages of their targets are taken. A JMP to each target, somewhere else, gives
+            # them another chance. It costs two cycles when it is used
+            wants = sorted({(i['to'], i['line']) for i in p.items if i['to'] in where and i.get('jump') not in ('JRH', 'JRL')})
+            if id(p) in joined or not any([relay(*w) for w in wants]):
+                break
+        raise Full(*why.args[:3], *state_of())
+
+    def place_once(p):
+        if id(p) not in joined:
+            return settle_all(p, None)
         key = min(group[id(p)])
         for page in [page_of[key]] if key in page_of else sorted(range(4), key=lambda g: -sum(n for n, _ in holes(p.segment, [g]))):
             try:
-                settle(p, p.items, page)
+                settle_all(p, page)
                 page_of[key] = page
                 return
             except Full as e:
                 failed = e
         raise failed
+
+    def settle_all(p, page):
+        tries[0] = 6
+        try:
+            return settle(p, p.items, page)
+        except Full as e:
+            why = e
+        # Too many jumps wait for this one, and no place is good for them all. Then some of them go by way of a JMP of their own
+        state = save()
+        jumps = [(i['label'], w) for i in p.items if i['label'] for w in waiting.get(i['label'], ()) if w[0]['jump'] not in ('JRH', 'JRL')]
+        dice.shuffle(jumps)
+        for n in range(1, len(jumps) + 1):
+            tries[0] = 4
+            for label, w in jumps[:n]:
+                waiting[label].remove(w)
+            try:
+                settle(p, p.items, page)
+                for label, w in jumps[:n]:
+                    count[0] += 1
+                    name = f'by{count[0]}'
+                    home[name] = p.segment
+                    waiting[name] = [(dict(w[0], to=name), w[1])]
+                    settle(p, [dict(line=w[0]['line'], bytes=[], label=name, to=None, far=False),
+                               dict(line=w[0]['line'], bytes=[0xE0, 0], label=None, to=label, far=False, jump='JMP')], None)
+                return
+            except Full:
+                restore(state)
+        raise why
 
     # The order. A jump to a place that is known has to find one free byte, in that page. But a place that jumps wait for already has to find
     # one for each of them, all at once. So the places that many want come first. Then the slots, and then the rest, big ones before small

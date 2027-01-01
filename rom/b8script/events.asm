@@ -9,7 +9,7 @@
 ;     07FA    00          where [2 comes back to: the program ends
 ;     0000    03          where a word points that nobody has defined: see WORD
 ; The routine of event n is in note row 005 + n, columns 4 to 6. 0 is none.
-.segment 4
+.any
 .macro ROW6                 ; event 1
         LDA #6
         STA X
@@ -63,6 +63,7 @@ EVENT:  STA Y               ; 07F8 or 07F9. X is the event's row
         STA [6]
         UP2 RL,RH,FULLR
         JMP NEXT
+.any
 BACKIDLE: LDA #8
         JMP BACKTO
 BACKBREAK: LDA #6
@@ -88,6 +89,7 @@ BACKTO: STA X               ; the event's row: it is set again
         JMP THEEND
 
 ; The end of a program, whatever ended it. Is there an event [2? Then it runs, on empty stacks, and comes back here
+.any
 THEEND: SET X,7
         ROW Z,Z,X
         UNSET STOP

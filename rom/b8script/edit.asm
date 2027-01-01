@@ -7,7 +7,7 @@
 .segment 5
 CL = 4                      ; (IL and IM)
 CH = 5
-CTRL = 3                    ; page 3: the keys Ctrl-@ to Ctrl-O, by their number
+CTRL = 23                   ; page 3: the keys Ctrl-@ to Ctrl-O, by their number
 
 ; n? ( -n -- address )
 ASKLINE: PARKI
@@ -100,7 +100,7 @@ EDREAD: LDA #2
 EDWRITE: LDA #1
         JMP COMMAND
 EDCTRL: JMX CTRL,X
-.each n 0 2 4 9 10 15
+.each n 0 2 4 6 9 10 15
 .slot CTRL,{n},LDA r
         JMP EDIT
 .end
@@ -110,9 +110,6 @@ EDCTRL: JMX CTRL,X
         JMP CANCEL
 .slot CTRL,5,LDA r          ; Ctrl-E
         LDA #5
-        JMP COMMAND
-.slot CTRL,6,LDA r          ; Ctrl-F
-        LDA #6
         JMP COMMAND
 .slot CTRL,7,LDA r          ; Ctrl-G
         LDA #7
@@ -356,8 +353,11 @@ KILL:   ROW Z,CH,CL
         LDA #0
         STA [A3]
         STA [B3]
-        SAY EOLTEXT,0           ; ESC [K
+        SAY EOLTEXT,10          ; ESC [K
+.slot GOT,10,LDA [c]
+        JMP EDIT
 ; The up arrow: the line that was typed last, if nothing has been typed yet. It is still there, but for its first character
+.any
 RECALL: LDA CL
         JNZ EDIT
         LDA CH
@@ -381,6 +381,7 @@ RECALL: LDA CL
         STA [B3]
         JMP TOEND
 
+.segment 5
 ; Enter. For a program: a CR goes at the end of the line, and the address is 1800
 ENTERKEY: NOTE1
         LDA [ASKED]
@@ -402,13 +403,8 @@ EK3:    LDA #13
         LDA #0
         STA [A3]
         STA [B3]
-        CHAR 13,0
-        SEND2 12
-.slot SENT2,12,LDA [c]
-        CHAR 10,0
-        SEND2 13
-.slot SENT2,13,LDA [c]
-        JMP EKEND
+        JMP EKEND           ; (the cursor stays where it is: the program decides about a new line)
+.any
 EKEND:  DOWN2 SL,SH,EMPTYS  ; the ?'s number has been used
         LDA #0
         STA T0

@@ -9,14 +9,14 @@
 ;
 ;     ../shared/names.asm     the registers, the columns of memory, and rows of instructions that everybody uses. Begin there
 ;     core.asm                segment 0   the loop, numbers, sums and compares
-;     memory.asm          segment 1   @ ! ^ , . _ and the hex loader
+;     memory.asm          segment 1   @ ! ^ , . _
 ;     ../shared/serial.asm    segment 2   a character out, a character in
 ;     console.asm             segment 2   $ # ' ?
 ;     control.asm             segment 3   words, ( ) [ ] \ and strings
 ;     muldiv.asm              segment 4   * and /
 ;     events.asm              segment 4   events and the break key
 ;     edit.asm                segment 5   the line that is being typed
-;     program.asm             segment 6   the keys of the editor: list, edit, read, write, find
+;     program.asm             segment 6   the keys of the editor: list, edit, read, write
 ;     texts.asm, start.asm    segment 7   after a reset, the texts, and the error report
 ;
 ; A NUMBER has 16 bits, in four nibbles, the lowest first. The top of the data stack is always in T, and so the other numbers are in the
@@ -60,21 +60,15 @@ CODE   = 7          ; the key that the editor obeys, by its low nibble
 ; row 004: "B853", if this RAM has been set up. Rows 005 to 008: the events 0 to 3, in columns 4 to 6. Row 009:
 FIRST0 = 0          ; the first character of the line that was typed last
 FIRST1 = 1
-STEPN  = 2          ; where the error report goes on
-LET0   = 3          ; the error's letter
-LET1   = 4
-RDEEP0 = 5          ; the return stack's place when it happened
-RDEEP1 = 6
-COLUMN = 7          ; (row 00A, columns 0 to 2, is the error's column)
 
 .use ../shared/names.asm
 .use texts.asm
 .use core.asm
 .use memory.asm
 .segment 2
-SENT  = 3                   ; page 3: where EMIT goes on, by the nibble in BACK
-SENT2 = 2                   ; page 2: 16 more, by the nibble in MORE. They are the editor's
-GOT   = 1                   ; page 1: where GETKEY goes on (0 to 4), PRINT (5 to 9, in DONE), and NUM (10 to 15, in AFTER)
+SENT  = 11                   ; page 3: where EMIT goes on, by the nibble in BACK
+SENT2 = 10                   ; page 2: 16 more, by the nibble in MORE. They are the editor's
+GOT   = 9                   ; page 1: where GETKEY goes on (0 to 4), and PRINT and NUM by the one in DONE or AFTER
 .use ../shared/serial.asm
 .use console.asm
 .use control.asm

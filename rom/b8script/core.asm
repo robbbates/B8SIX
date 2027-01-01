@@ -71,7 +71,7 @@ NXPAGE: LDA IM              ; once in 16 characters the carry goes on
         JMP HEAP            ; 15: _
 .slot DISP,6,LDA [c]        ; ` and a to o
         LDA [A0]
-        JZ GRAVE
+        JZ DROP             ; `: nothing in RAM can be run on this machine. It takes the address away
         JMP VAR
 .slot DISP,7,LDA [c]        ; p to z, and { | } ~
         LDA [A0]
@@ -261,6 +261,7 @@ BITAND: UNDER
         STA T{n}
         .end
         JMP NEXT
+.any
 OR:     UNDER               ; there is no OR. The bits in both, and the bits in just one: together they are it
         .each n 0 1 2 3
         LDA [{n}]
@@ -273,6 +274,7 @@ OR:     UNDER               ; there is no OR. The bits in both, and the bits in 
         .end
         JMP NEXT
 
+.segment 0
 ; ---- compares: -1 for yes, 0 for no ------------------------------------------------------------------------------------------------------
 EQUAL:  UNDER
         .each n 0 1 2 3

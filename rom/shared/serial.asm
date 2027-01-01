@@ -13,16 +13,6 @@
 ;
 ; It all has to be in one segment, together with the jumps that find the line low. The ROM that uses it sets SENT, SENT2 and GOT, pages
 ; of that segment, and has a label RESUME: what it was waiting for was no character, so wait again.
-;
-; Row 000, in the columns of the stacks:
-R0    = 0           ; what comes in while a character goes out: the last eight bits that were seen
-R1    = 1
-KX    = 2           ; a key that came at such a time, and waits
-KY    = 3
-BACK  = 4           ; where EMIT and GETKEY go on
-COUNT = 5
-KEYED = 6           ; not 0: a key waits
-MORE  = 7           ; where EMIT goes on, if BACK is 15
 .macro SEND back            ; (LDM leaves A alone, so the nibble stays in A until MAR is on row 000)
         LDA #back
         JMP EMITTO

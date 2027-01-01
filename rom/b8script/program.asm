@@ -4,8 +4,8 @@
 ; The program is lines, and each ends with a CR. The last one is followed by a 00. Lines have no numbers of their own: number 12 is the
 ; one that is 12th now. Here the stacks are at rest, and R is free for other things: it is empty when the next program runs.
 .segment 6
-CMDS  = 3                   ; page 3: the commands, by the key's low nibble in CODE
-FOUND = 2                   ; page 2: where FINDLINE goes on, by RL
+CMDS  = 27                  ; page 3: the commands, by the key's low nibble in CODE
+FOUND = 26                  ; page 2: where FINDLINE goes on, by RL
 
 .macro TOTOP                ; I = 0001, the program's first character
         LDA #0
@@ -124,8 +124,6 @@ PSGO:   NOTE2
         LDA #1              ; Ctrl-E
         STA RL
         JMP FINDLINE
-.slot CMDS,6,LDA [c]
-        JMP LISTALL         ; Ctrl-F: only the lines that have the text
 .slot CMDS,12,LDA [c]
         JMP LIST            ; Ctrl-L
 .slot CMDS,1,LDA [c]
@@ -207,6 +205,7 @@ FLDONE: JMX FOUND,RL
 ; The line at I goes away. RH, RL (and T3 on top) is where the next one begins, and everything from there on moves to I
 .slot FOUND,3,LDA r
         JMP REMOVE
+.any
 REMOVE: LDA IL
         STA RL
         LDA IM
@@ -244,9 +243,11 @@ RMDONE: NOTE2
         JNZ EN3
         JMP PROMPT
 
+.segment 6
 ; The text at FROM becomes a line at I. First: how long is it, with its CR? That is how far the rest of the program has to move
 .slot FOUND,2,LDA r
         JMP PUTIN
+.any
 PUTIN:  NOTE2
         LDA [FROM0]
         STA X
@@ -352,10 +353,11 @@ PI11:   STEP3 IL,IM,IH
         UP RH
         JMP PI10
 
+.segment 6
 ; ---- Ctrl-E -------------------------------------------------------------------------------------------------------------------------------
 .slot FOUND,1,LDA r
         JMP CHANGELINE
-.segment 3
+.any
 CHANGELINE: ROW IH,IM,IL
         LDA [A0]
         JNZ CH1
@@ -416,7 +418,7 @@ PUTN:   STA X               ; print N, and go on at this slot
         LDA X
         JMP NUM
 
-; ---- Ctrl-L, Ctrl-W and Ctrl-F ------------------------------------------------------------------------------------------------------------------
+; ---- Ctrl-L and Ctrl-W --------------------------------------------------------------------------------------------------------------------------
 LIST:   LDA IH
         JZ LISTALL
         LDA #0
@@ -443,10 +445,7 @@ LS2:    NOTE3
         CLC
         ADC #15
         JZ LS4              ; Ctrl-W
-        CLC
-        ADC #11
-        JZ SEARCH           ; Ctrl-F
-LS3:    LDA #14
+        LDA #14
         JMP PUTN
 .slot GOT,14,LDA [c]
         CHAR 0,2
@@ -497,71 +496,7 @@ LS8:    LDA Y
         JZ PROMPT
         JMP LS1
 
-.segment 1
-; Is the text at FROM in the line at I? T3, RH, RL go along the line, and from each character on it is compared. T2, T1 and T0 are
-; the place in the line meanwhile
-SEARCH: LDA IL
-        STA RL
-        LDA IM
-        STA RH
-        LDA IH
-        STA T3
-SE1:    NOTE2
-        LDA [FROM0]
-        STA X
-        LDA [FROM1]
-        STA Y
-        LDA RL
-        STA T0
-        LDA RH
-        STA T1
-        LDA T3
-        STA T2
-SE2:    ROW Z,Y,X           ; the next character of what is looked for. None: the line has it all
-        LDA [A3]
-        JNZ SE3
-        LDA [B3]
-        JZ LS3
-SE3:    ROW T2,T1,T0        ; (LDM leaves A alone, so A can take a nibble from one row to another)
-        LDA [A0]
-        ROW Z,Y,X
-        CLC
-        SBC [A3]
-        JNZ SE5
-        ROW T2,T1,T0
-        LDA [B0]
-        ROW Z,Y,X
-        CLC
-        SBC [B3]
-        JNZ SE5
-        STEP3 T0,T1,T2
-        UP X
-        JNC SE2
-        UP Y
-        JMP SE2
-SE5:    ROW T3,RH,RL        ; not from here. Was this the line's CR? Then it isn't in this line
-        LDA [A0]
-        STA X
-        LDA [B0]
-        STA Y
-        STEP3 RL,RH,T3
-        LDA Y
-        JNZ SE1
-        LDA X
-        CLC
-        ADC #3
-        JNZ SE1
-        LDA RL
-        STA IL
-        LDA RH
-        STA IM
-        LDA T3
-        STA IH
-        NOTE2
-        STEP3 [N0],[N1],[N2]
-        JMP LS1
-
-.segment 4
+.any
 ; ---- a line without a number ------------------------------------------------------------------------------------------------------------------
 ; It is run at once, from behind the program's 00. T comes back from the stack, where PROMPT has put it
 RUNLINE: TOTOP

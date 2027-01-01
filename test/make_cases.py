@@ -1,50 +1,99 @@
 #!/usr/bin/env python3
-"""Write test/cases.json: B8S Lite programs, the keys to type, and what B8Script's reference interpreter prints for them.
+"""Write test/cases.json: B8Script programs, what is typed at each ?, and what B8Script's reference interpreter prints.
 
     python3 test/make_cases.py ../B8Script         a clone of robbbates/B8Script
 
-The programs and the keys are that repository's own: the ones it checks its Lite programs with. Here are those whose text is at most
-1,000 characters and that keep to 3K of memory. Keys are a list of [how many looks at the keyboard find nothing first, the key].
+The programs and the keys are that repository's own tests: test_games.py and test_tweets.py. Here are the programs that are short enough
+for B8SIX. The reference says for every ? what came of it, and test/test_b8script.js does the same at the same ?:
+
+    [0, key]            0?      key 0: none yet, so the idle event gets its turn
+    [1, key, rest]      n?      the key, and how many milliseconds were left. key 0: the time ran out
+    [2, text]           n~?     the line, without its CR
 """
+import glob
 import json
 import os
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(sys.argv[1])
-sys.path.insert(0, os.path.join(ROOT, 'B8Script-interpreters', 'z80', 'lite'))
 sys.path.insert(0, os.path.join(ROOT, 'B8Script-interpreters', 'testing'))
-import corpus
-from run import LiteRef
+import test_games
+import test_tweets
+from ref import NeedKey, Ref
 
-# what does not run here, and why
-NOT = {'programs/SIEVE.B8S': '8.6K of memory', 'programs/HEXLOAD.B8S': 'it calls Z80 code', 'programs/MON.B8S': 'it calls Z80 code', 'programs/small/MON30.B8S': 'it calls Z80 code',
-       'games/tweet280/TICTAC.B8S': 'its stacks go 29 and 34 deep, and here they have 15 places'}
+LONGEST = 1990
+NOT = {'MON': 'it runs machine code', 'MON30': 'it runs machine code', 'HEXDUMP': 'it runs machine code', 'LEDIT': 'it runs machine code',
+       'HEXLOAD': 'it loads machine code', 'SIEVE': '8K of heap'}
 
-keys, cases = corpus.keys(), []
-for name in corpus.rewrites():
-    text = open(os.path.join(corpus.LITEDIR, name), 'rb').read()
-    if name not in keys:
-        continue
-    if len(text) > 1000 or name in NOT:
-        print(f'{name}: {len(text)} characters{", " + NOT[name] if name in NOT else ""}: not here')
-        continue
-    runs = []
-    for k in keys[name]:
-        want = LiteRef(text, k, idle=1000).run(maxsteps=100_000_000).decode('latin1')
-        typed, looks = [], 0
-        for c in k:
-            if c:
-                typed.append([looks, c])
-                looks = 0
-            else:
-                looks += 1
-        runs.append(dict(keys=typed, want=want))
-    about = []                          # the first lines of the commented source say what it is
-    for line in open(os.path.join(corpus.LITEDIR, name[:-4] + '.TXT'), encoding='latin1').read().split('\n'):
+
+class Logged(Ref):
+    """ref.py, with a note of what each ? gave. A ? with no keys left ends the run."""
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.log = []
+
+    def key_cmd(self):
+        if not self.inp and not self.keys_at:
+            raise NeedKey
+        n = self.s(self.ds[-1])
+        if n < 0:
+            super().key_cmd()
+            a = self.ds[-1]
+            self.log.append([2, bytes(self.m[a:self.m.index(13, a)]).decode('latin1')])
+            return
+        before = len(self.fired)
+        try:
+            super().key_cmd()
+        except NeedKey:
+            if n == 0 and self.inp:             # a look that finds nothing, and no idle event: look again
+                self.ip = self.at
+                self.ds.append(0)
+                return
+            raise
+        if n > 0:
+            self.log.append([1, self.ds[-2], self.ds[-1]])
+        else:
+            self.log.append([0, 0 if len(self.fired) > before else self.ds[-1]])
+
+
+def about(path):
+    """The first lines of the commented source say what it is."""
+    out = []
+    for line in open(path[:-4] + '.TXT', encoding='latin1').read().split('\n'):
         line = line.strip().rstrip(';').strip('"').replace('/"', '"').replace('//', '/')
-        if not line or line.startswith('Rewritten for'):
+        if not line or len(' '.join(out)) > 300:
             break
-        about.append(line)
-    cases.append(dict(name=name, about=' '.join(about), text=text.decode('latin1'), runs=runs))
-    print(name, len(runs), 'runs')
-json.dump(cases, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cases.json'), 'w'), separators=(',', ':'))
+        out.append(line)
+    return ' '.join(out)
+
+
+runs = {}                                       # path: [(keys, keys_at)]
+for game, what, keys, *_ in test_games.TESTS:
+    runs.setdefault(f'games/{game}.B8S', []).append((keys, ()))
+for folder, tests in test_tweets.TESTS.items():
+    for game, what, keys, *_ in tests:
+        timed = isinstance(keys, test_tweets.Timed)
+        runs.setdefault(f'games/{folder}/{game}.B8S', []).append((keys.keys, keys.at) if timed else (keys, ()))
+runs['programs/PI.B8S'] = [(b'60\r', ())]
+runs['programs/MANDEL.B8S'] = [(b'', ())]
+for path in glob.glob(os.path.join(ROOT, 'programs', '**', '*.B8S'), recursive=True):
+    runs.setdefault(os.path.relpath(path, ROOT), [(b'', ())])
+
+cases = []
+for name in sorted(runs):
+    text = open(os.path.join(ROOT, name), 'rb').read()
+    short = os.path.basename(name)[:-4]
+    if len(text) > LONGEST or short in NOT or '/cpm/' in name:
+        print(f'{name}: {len(text)} characters{", " + NOT[short] if short in NOT else ""}: not here')
+        continue
+    done = []
+    for keys, at in runs[name]:
+        r = Logged(text, keys, checked=True, keys_at=at)
+        out = r.run(300_000_000).decode('latin1')
+        if r.error:
+            print('ERROR', name, out[-80:])
+        done.append(dict(keys=r.log, want=out))
+    cases.append(dict(name=name, about=about(os.path.join(ROOT, name)), text=text.decode('latin1'), runs=done))
+    print(f'{name}: {len(text)} characters, {len(done)} runs, {sum(len(d["want"]) for d in done)} printed')
+json.dump(cases, open(os.path.join(HERE, 'cases.json'), 'w'), separators=(',', ':'))

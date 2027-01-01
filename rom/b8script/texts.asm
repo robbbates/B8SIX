@@ -12,10 +12,6 @@ SETUP:  LDA #0
         STA IH
         ROW IH,T1,T0
 .row 0
-        .text A3 B3 ERRTEXT "^Err `"
-        .text A3 B3 ATTEXT " @ `"
-        .text A3 B3 DTEXT "^D:`"
-        .text A3 B3 RTEXT "^R:`"
         .text A3 B3 CLSTEXT "~[H~[J`"
         .text A3 B3 EOLTEXT "~[K`"
         .text A3 B3 SHOWTEXT "~[?25h`"
@@ -42,4 +38,5 @@ SETUP:  LDA #0
         STA [A0]
         LDA #0
         STA [B0]
+        STA [KEYED]         ; no key waits
         JMP WAKE
