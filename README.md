@@ -115,9 +115,11 @@ B8SIX is copyright 2026 Robb Bates ([@robbbates](https://github.com/robbbates)),
 
 ## AI content disclaimer
 
-The questions, the choices and the direction of B8SIX are mine, and so are VMH11 and B8Script, which it is made from. Much of the work here was done with the help of AI: the logic equations, the interpreter, the simulator, the tests and the documentation.
+B8SIX is my project. The idea, the limits it has to keep to, the choices along the way and the direction are mine, and so are VMH11, the machine it grew out of, and B8Script, the language it runs. Most of the detailed work (the circuit, logic equations, the interpreter in ROM, the simulator, code, tests and documentation) was done with AI, to my instructions.
 
-I have one rule for that. I must understand all the code and every circuit, so they are written plainly, and every trick is explained. If you don't understand the design, you don't own it. If something here is wrong, that's on me, not the tool.
+The AI tools were used for drafting code, generating test cases, writing documentation, and exploring design ideas. I see this as part of a long tradition. Scientific calculators replaced slide rules, assemblers replaced hand-coded opcodes, optimizers tightened loops, logic minimizers fitted GAL equations, and simulators replaced breadboarding every idea. Each of those tools let builders spend less time on the mechanical parts and more time on the interesting ones. AI is the latest tool of that kind.
+
+What hasn't changed is responsibility. The AI suggested, and I decided what to build and what to leave out. My instructions to it were specific: I must understand all the code and every circuit, so they are written plainly, and every trick they use is explained, so that I, or anyone else, can wrap their head around them. If you don't understand the design, you don't own it. Everything here has been tested in the simulator, and nothing yet on a real board. If something is wrong, that's on me, not the tool.
 
 I know some people prefer to build without AI, and I respect that. For me, it shortens the distance between an idea and a working machine, which leaves more time for exploring, and exploring is the part I enjoy.
 

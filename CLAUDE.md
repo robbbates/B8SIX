@@ -5,6 +5,7 @@ B8SIX is Robb Bates's 4-bit computer on six chips, and B8Script is in its ROM ba
 - **Six chips is the design.** PC, MAR, ALU, CTL, ROM, RAM. The oscillator and the reset chip don't count.
 - **Everything about B8SIX is in this repository,** and it is public. What a reader or a builder needs is in `README.md` and `docs/`. Stage prompts, handoffs and idea notes are in `notes/`.
 - **It needs no other repository but public ones.** Its big sister is [VMH11](https://github.com/robbbates/VMH11), and its language is [B8Script](https://github.com/robbbates/B8Script). To read in one of them: `git clone --depth 1 https://github.com/robbbates/VMH11 ../VMH11`. Never change anything there from here.
+- **No CHIP-8** (Robb, 1 January 2027). The serial line is most likely too slow for the games, and there is no good way to get them into the machine.
 - Do not leave a result only in a chat or on claude.ai.
 - `simulator/index.html`, `rom/flash.bin`, each ROM's `.bin`, `.lst` and `.fit`, `gal/*.jed`, `kicad/` and the pictures in `docs/` are made by programs. Change the source, and build again. Never merge them by hand: merge the sources, and build.
 - **Don't run `tools/build_board.py` once Robb has begun to route the board.** He will say so, and then this line has to say it too. As of 1 January 2027 he has not begun.
