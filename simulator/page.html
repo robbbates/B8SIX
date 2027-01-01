@@ -64,7 +64,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 </header>
 <section>
 <div class="row"><select id="which" aria-label="A program"></select><button class="main" id="run">Type it in and run it</button></div>
-<div id="frame"><pre id="screen" aria-label="The terminal"></pre><textarea id="typed" aria-label="Type to the machine" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></div>
+<div id="frame"><pre id="screen" aria-label="The terminal"></pre><textarea id="typed" aria-label="Type to the machine" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div>
 <div id="pad" aria-label="The keys of this program"></div>
 <div class="row">
 <button id="reset">RESET</button>
@@ -100,6 +100,14 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 <tr><td>Ctrl-E</td><td>What is left of the last line comes back. Type up to where it was wrong, put it right, then Ctrl-E</td></tr>
 <tr><td>Ctrl-C</td><td>Stops the program. If nothing happens, press it again</td></tr>
 <tr><td>RESET</td><td>Forgets the program, unlike in B8Script</td></tr>
+</table>
+<table data-keys="2" hidden>
+<tr><td><code>(+ 1 2)</code></td><td>Runs at once. A line goes on until its brackets are closed</td></tr>
+<tr><td><code>(! a 5)</code> <code>a</code></td><td>Gives something a name, and shows it</td></tr>
+<tr><td>Ctrl-G, Ctrl-L</td><td>Runs the program again, and lists all that has a name</td></tr>
+<tr><td>Ctrl-E</td><td>What is left of the last line comes back</td></tr>
+<tr><td>Ctrl-C</td><td>Stops it. If nothing happens, press it again</td></tr>
+<tr><td>RESET</td><td>Keeps what was made. <a href="https://github.com/robbbates/B8SIX/blob/main/docs/lips.md">Ten small steps to learn Lips</a></td></tr>
 </table>
 </div>
 <div>
@@ -219,7 +227,9 @@ typed.addEventListener('keydown', e => {
   const c = e.key === 'Tab' && e.shiftKey ? '' : SPECIAL[e.key] || ctrl;
   if (c) { send(c); e.preventDefault(); }
 });
-typed.addEventListener('input', () => { send(typed.value.replace(/\r?\n/g, '\r')); typed.value = ''; });
+// (a phone's keyboard may turn quotes and dashes into curly ones, which the machine has never heard of)
+const plain = s => s.replace(/[\u201c\u201d\u201e]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u2014/g, '--').replace(/\u2013/g, '-').replace(/\u2026/g, '...');
+typed.addEventListener('input', () => { send(plain(typed.value).replace(/\r?\n/g, '\r')); typed.value = ''; });
 document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', () => { send(b.dataset.key); focus(); }));
 $('reset').addEventListener('click', () => { reset(); focus(); });
 $('speed').addEventListener('click', () => { fast = fast === 1 ? 8 : 1; $('speed').textContent = fast === 1 ? 'Speed: real' : 'Speed: 8 times'; $('speed').setAttribute('aria-pressed', fast !== 1); focus(); });

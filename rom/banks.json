@@ -1,4 +1,5 @@
 {
   "0": {"name": "B8Script", "file": "b8script/b8script.bin", "most": 1990},
-  "1": {"name": "BASIC", "file": "basic/basic.bin", "programs": {"BASIC": "programs.json", "BASIC: 44 games of 1978, from David Ahl's book": "ahl/games.json"}, "most": 5100}
+  "1": {"name": "BASIC", "file": "basic/basic.bin", "programs": {"BASIC": "programs.json", "BASIC: 44 games of 1978, from David Ahl's book": "ahl/games.json"}, "most": 5100},
+  "2": {"name": "Lips", "file": "lips/lips.bin", "programs": {"Lips": "programs.json"}, "most": 5050}
 }

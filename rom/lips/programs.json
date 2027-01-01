@@ -1,0 +1,20 @@
+[
+  {"name": "lists.lips", "file": "programs/lists.lips", "title": "Lists",
+   "about": "A few lines make what one wants from every list: map, fold, append, backward. Good to begin with."},
+  {"name": "factorial.lips", "file": "programs/factorial.lips", "title": "Factorials, with all their digits",
+   "about": "Up to 20!, which has 19 digits. A number of Lips only goes to 16383, so here a big number is a list of digits."},
+  {"name": "hanoi.lips", "file": "programs/hanoi.lips", "title": "The tower of Hanoi",
+   "about": "Says how to move the tower, disk by disk. It is a function that calls itself twice."},
+  {"name": "queens.lips", "file": "programs/queens.lips", "title": "Eight queens",
+   "about": "Eight queens on a board, and none sees another. It takes ten seconds."},
+  {"name": "sort.lips", "file": "programs/sort.lips", "title": "Primes, and quicksort",
+   "about": "The primes below 100 with a sieve, and then 40 numbers by chance, sorted."},
+  {"name": "derive.lips", "file": "programs/derive.lips", "title": "Calculus",
+   "about": "Takes a formula apart, makes the one that says how fast it climbs, and works both of them out."},
+  {"name": "lips.lips", "file": "programs/lips.lips", "title": "Lips, written in Lips",
+   "about": "A small Lisp that runs on this one, and works out the tenth Fibonacci number in 16 seconds."},
+  {"name": "animal.lips", "file": "programs/animal.lips", "title": "Think of an animal",
+   "about": "It asks until it has your animal. If it is wrong, it learns a new question. Answer y or n, and when it asks for words, put them in quotes."},
+  {"name": "tictactoe.lips", "file": "programs/tictactoe.lips", "title": "Tic-tac-toe",
+   "about": "You are X and begin. It looks at all the games that can still come, so it cannot be beaten. Its second move may take two minutes: press Speed."}
+]

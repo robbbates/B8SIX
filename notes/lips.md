@@ -1,12 +1,11 @@
-# Lips: the design so far
+# Lips: the design
 
-A small Lisp for a ROM bank of B8SIX. The name is Robb's: Lisp with two sounds changed round, and `( )` looks like lips. He chose single characters for what is built in, and letters for the names that a program makes. **There is no ROM yet:** [`stage-lips.md`](stage-lips.md) is the plan for it. What there is:
+A small Lisp for a ROM bank of B8SIX. The name is Robb's: Lisp with two sounds changed round, and `( )` looks like lips. He chose single characters for what is built in, and letters for the names that a program makes. **It is in ROM bank 2 now,** and [`docs/lips.md`](../docs/lips.md) teaches it. This page is how the design came about. What was decided while the ROM was made is in [`handoff-lips.md`](handoff-lips.md).
 
 | | |
 |---|---|
-| [`rom/lips/model.js`](../rom/lips/model.js) | The language, made the way the ROM would be: the same values, pairs, rows of waiting work, and collector |
+| [`rom/lips/model.js`](../rom/lips/model.js) | The language, made the way the ROM is: the same values, pairs, rows of waiting work, and collector |
 | [`rom/lips/programs/`](../rom/lips/programs) | Nine programs |
-| [`rom/lips/try.html`](../rom/lips/try.html) | A page to try it on. `build_page.py` makes it |
 
 ## The characters
 
@@ -47,29 +46,29 @@ Four nibbles. The top bit says "a number", and the other 15 are the number: -163
 
 | RAM, in rows | |
 |---|---|
-| 1,450 | 2,900 pairs |
-| 512 | What waits |
-| 46 | The collector's marks, a bit for each pair |
-| 40 | The registers, the line that is typed, and room |
+| 1,279 | Pairs, two in a row: 2,558 |
+| 256 | In half of the columns 239 more pairs. In the other half the collector's marks, a bit for each pair, the line that is typed, the lists of names, and notes |
+| 511 | What waits. The collector keeps 16 of them for itself |
+| 2 | The program from Ctrl-R, and the registers |
 
 ## What they took
 
-| | Steps | Rows | Pairs alive, at a collection | Seconds on B8SIX, **a guess** |
-|---|---|---|---|---|
-| Lists | 1,132 | 13 | | under 1 |
-| Factorials to 20! | 30,990 | 26 | 208 | 4 |
-| Eight queens | 72,656 | 20 | 265 | 10 |
-| Primes, and a sort of 40 | 20,000 | 103 | 400 | 3 |
-| Lips in Lips, the tenth Fibonacci number | 116,180 | 40 | 542 | 15 |
-| Tic-tac-toe, its longest thought | | 36 | 705 | 120 |
+| | Steps | Rows | Pairs alive, at a collection | Seconds on B8SIX, measured | The guess before there was a ROM |
+|---|---|---|---|---|---|
+| Lists | 1,113 | 37 | | 0.2 | under 1 |
+| Factorials to 20! | 30,990 | 27 | 229 | 4.8 | 4 |
+| Eight queens | 72,656 | 29 | 269 | 9.7 | 10 |
+| Primes, and a sort of 40 | 20,021 | 104 | 389 | 2.9 | 3 |
+| Lips in Lips, the tenth Fibonacci number | 116,180 | 41 | 573 | 15.8 | 15 |
+| Tic-tac-toe, its longest thought | | 39 | 709 | 125 | 120 |
 
-The seconds are counted, not measured: 170 cycles for a step, 55 to look at a name, 60 for a new pair, and the collector. **So whether it is quick enough, only the ROM can say.** Memory is plenty.
+The cycles of the ROM were counted on the model of the machine. For tic-tac-toe it is the longest of all 63 ways to play the first two squares, and the shortest takes 7 seconds.
 
 Tic-tac-toe was played through: of all games that one can play against it, it wins 540, and 117 are a draw.
 
-## Not decided, and not known
+## What was not known then
 
-- **Does it fit into 8K?** A guess: yes. Reading, writing, the collector and the evaluator are all small, and the arithmetic and the serial line are there already.
-- The editor: as simple as BASIC's, or as good as B8Script's.
+- **Does it fit into 8K?** Yes: 6,743 bytes, with all that was on the list.
+- The editor is as simple as BASIC's.
 - `(1 : 2)` is how a pair looks whose second half is no list. It can't be typed in like that.
 - The numbers wrap round at 16384, and nobody says so. As in B8Script.
