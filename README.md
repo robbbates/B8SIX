@@ -115,9 +115,11 @@ B8SIX is copyright 2026 Robb Bates ([@robbbates](https://github.com/robbbates)),
 
 ## AI content disclaimer
 
-The questions, the choices and the direction of B8SIX are mine, and so are VMH11 and B8Script, which it is made from. Much of the work here was done with the help of AI: the logic equations, the interpreter, the simulator, the tests and the documentation.
+B8SIX is my own design. It began with a question about my other machine, [VMH11](https://github.com/robbbates/VMH11): how much of it could go, and still leave a computer? So it has one chip that counts, one that holds an address, one that calculates, and a single one to control it all, a data bus of 4 bits, resistors where a seventh chip would have been, a serial line that the program works by itself, toggle switches as on VMH11, and the rule that it stays at six chips. B8Script, the language it runs, is mine too. Much of the work here (logic equations, the interpreter in ROM, the simulator, the schematic, code, tests and documentation) was created or refined with the help of AI.
 
-I have one rule for that. I must understand all the code and every circuit, so they are written plainly, and every trick is explained. If you don't understand the design, you don't own it. If something here is wrong, that's on me, not the tool.
+The AI tools were used for drafting code, generating test cases, writing documentation, and exploring design ideas. I see this as part of a long tradition. Scientific calculators replaced slide rules, assemblers replaced hand-coded opcodes, optimizers tightened loops, logic minimizers fitted GAL equations, and simulators replaced breadboarding every idea. Each of those tools let builders spend less time on the mechanical parts and more time on the interesting ones. AI is the latest tool of that kind.
+
+What hasn't changed is responsibility. The machine, its concept, the architecture, the design decisions and the direction of the project are entirely mine. My instructions to the AI were specific: I must understand all the code and every circuit, so they are written plainly, and every trick they use is explained, so that I, or anyone else, can wrap their head around them. If you don't understand the design, you don't own it. Everything here has been reviewed, tested, and run, so far in the simulator. If something is wrong, that's on me, not the tool.
 
 I know some people prefer to build without AI, and I respect that. For me, it shortens the distance between an idea and a working machine, which leaves more time for exploring, and exploring is the part I enjoy.
 

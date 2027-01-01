@@ -2,8 +2,6 @@
 
 **For Opus 5.6, at high effort.** On a branch `basic` from `main`, and one pull request into `main`. First read `CLAUDE.md`, and then `docs/instruction-set.md`, `docs/b8script.md`, the top of `tools/asm.py`, and `rom/shared/`. Keep `notes/handoff-basic.md` up to date, so that another session can go on.
 
-Another session may be making CHIP-8 in ROM bank 2 at the same time. See [Side by side](#side-by-side).
-
 ## The goal
 
 Move a toggle, press RESET, and there is a BASIC: type a line with a number, `LIST`, `RUN`. It has whole numbers of 16 bits, and games are fun with it.
@@ -35,8 +33,6 @@ Work these out, and show them to Robb as short tables with what each costs and g
 
 The hardware, the GALs, the board, B8Script's commands, decimals.
 
-## Side by side
+## At the end
 
-Both stages change `rom/banks.json`, `README.md`, `simulator/keys.json`, and the files that are made from them. So keep the changes there to a line or two. Whoever comes second takes `main` into the branch, joins the sources, and builds `rom/flash.bin` and `simulator/index.html` again.
-
-At the end: say plainly that the pull request is ready to be merged, what was not tested, and how many bytes are left.
+Say plainly that the pull request is ready to be merged, what was not tested, and how many bytes are left.
