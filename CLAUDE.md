@@ -32,6 +32,6 @@ What a new ROM has to know (all of it is in `docs/instruction-set.md`, `docs/har
 - **A row's top nibble is in register 2, 6, 10 or 14,** and the other two in none of these.
 - **`INM` stops at 3FF and goes round.**
 - A key is only heard by whoever looks at RX at that moment: `GETKEY` while it waits, and `EMIT` while it sends.
-- The assembler places the code. If it says that something has no place, `SHOW=1` shows how near it came. B8Script has 7,094 of 8,192 bytes, and that took many tries. BASIC has 7,279, and Lips 6,730, and only `tools/fit.py` finds a place for them.
+- The assembler places the code. If it says that something has no place, `SHOW=1` shows how near it came. B8Script has 7,094 of 8,192 bytes, and that took many tries. BASIC has 7,279, and Lips 6,743, and only `tools/fit.py` finds a place for them.
 - `tools/run.js` runs a ROM and types into it. Its labels come from the `.lst`.
 

@@ -28,7 +28,11 @@ Robb left the design to the session. Everything on the stage's list went in, so 
 
 ## What is left
 
-- 1,462 bytes of 8,192 are empty. There are 6,078 bytes of source now, and above 6,500 or so there would be no place. So perhaps 400 can be used. **`tools/asm.py` alone doesn't find a place any more:** after a change, run `python3 tools/fit.py rom/lips/lips.asm 100`. It took a minute each time, and once it found none in 100 seconds, and the same source with one part in another segment went in.
+- 1,449 bytes of 8,192 are empty. There are 6,078 bytes of source now, and above 6,500 or so there would be no place. So perhaps 400 can be used. **`tools/asm.py` alone doesn't find a place any more:** after a change, run `python3 tools/fit.py rom/lips/lips.asm 100`. It took a minute each time, and once it found none in 100 seconds, and the same source with one part in another segment went in.
 - **Where the time goes,** from eight queens: looking up names 20%, taking a pair apart 19%, filling a row and taking it back 13%, and the rest in small parts. To be quicker: don't fill a row for an argument that is only a number or a name. That may save 15 to 20%, and would cost about 150 bytes. Nobody has tried it. It was left alone because the code is plainer as it is, and it is as quick as was hoped.
 - **Characters that seemed to be missing:** a key without waiting for it, for games where something moves. And a way to take a text apart: `^` and `_` of a text would give numbers of two letters each, which is no help. Neither is needed by the nine programs.
 - Known, and left as it is: a list for `` ` `` that was made with `:` and ends in something other than `()` is mostly the error L, but not everywhere. In a `?` and in a function's names nobody looks.
+
+## Checked afterwards, in another session
+
+The ROM against the model as it was before this stage, with 2,240 expressions by chance and nine programs whose answers are known (Collatz, Ackermann, permutations, Church's numbers, 2 to the 100, a merge sort and others). One fault came out, and it was in the plan already, so the ROM and the model agreed on it: **in a function without arguments, `!` gave back the name and not the value.** It looked whether any names of a function are known, and such a function has none. Now it looks as well whether anything waits. 13 bytes.

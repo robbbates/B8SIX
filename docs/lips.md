@@ -315,7 +315,7 @@ It is called with one thing, `t`, the wrong animal. The other two are names of i
 | `<` | `(< a b)` | Is a less than b? | |
 | `?` | `(? q a q a ... b)` | The answer to the first question that isn't `()`. If all are, b, and without a b, `()` | |
 | `\` | `(\ (a b) this that ...)` | A function. Its value is that of the last thing in it | |
-| `!` | `(! name x)` | The nearest `name` becomes x: the function's own, or that of one around it, and otherwise the one that everybody knows. The value is x in a function, and the name outside of all functions | |
+| `!` | `(! name x)` | The nearest `name` becomes x: the function's own, or that of one around it, and otherwise the one that everybody knows. The value is x. Only if you type it at the `>`, the name is shown | |
 | `&` | `(& this that ...)` | One after another. The value is that of the last one | |
 | `+` `-` `*` | `(+ a b)` | `(- a)` is a with the other sign | |
 | `/` `%` | `(/ a b)` `(% a b)` | How often b goes into a, and what is left. `(/ -7 2)` is `-3`, and `(% -7 2)` is `-1` | |
@@ -409,7 +409,7 @@ So it is about as quick as BASIC in the same machine: `FOR` and `NEXT` with an `
 
 ## How it is made
 
-[`rom/lips/lips.asm`](../rom/lips/lips.asm) says which file has what, and where everything is in the RAM. [`rom/lips/model.js`](../rom/lips/model.js) does the same in JavaScript, in the same steps. Where the one is hard to follow, look in the other. It has 6,730 of the ROM bank's 8,192 bytes. The rest is not really free: the assembler has to find a place for everything, and it takes a minute of trying as it is.
+[`rom/lips/lips.asm`](../rom/lips/lips.asm) says which file has what, and where everything is in the RAM. [`rom/lips/model.js`](../rom/lips/model.js) does the same in JavaScript, in the same steps. Where the one is hard to follow, look in the other. It has 6,743 of the ROM bank's 8,192 bytes. The rest is not really free: the assembler has to find a place for everything, and it takes a minute of trying as it is.
 
 **A pair is everything.** It is two values beside each other: in `(1 2 3)` the first pair has the 1, and the address of the second pair, which has the 2, and so on. The last one has `()`. `:` makes a pair, and `^` and `_` are its two halves. That is why they are quick, and why putting something in front of a list doesn't change it: the new pair just points to the old one. If the second half is no list, it is shown as `(1 : 2)`. You can't type that in, but `(: 1 2)` makes it.
 

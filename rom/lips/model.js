@@ -142,7 +142,7 @@ class Lips {
         case 'if': {                                               // (? test this  test this ... otherwise)
           const [it, next] = this.next(row[1]); if (r.value !== EMPTY) work(it, row[2]); else if (next === EMPTY) value(EMPTY); else test(next, row[2]); break;
         }
-        case 'set': this.cdr[this.place(row[2], row[3])] = r.value; if (row[3] === EMPTY) value(row[2]); break;      // (outside of all functions, it gives back the name)
+        case 'set': this.cdr[this.place(row[2], row[3])] = r.value; if (row[3] === EMPTY && this.stack.length === ground) value(row[2]); break;      // (typed at the >, it shows the name)
         case 'print':
           this.print(kind(r.value) === KIND.TEXT ? this.spelled(r.value) : this.show(r.value));
           if (row[1]) { const [x, rest] = this.next(row[1]); this.wait('print', rest, row[2]); work(x, row[2]); } else value(NOTHING); break;

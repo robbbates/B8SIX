@@ -68,7 +68,7 @@ Tic-tac-toe was played through: of all games that one can play against it, it wi
 
 ## What was not known then
 
-- **Does it fit into 8K?** Yes: 6,730 bytes, with all that was on the list.
+- **Does it fit into 8K?** Yes: 6,743 bytes, with all that was on the list.
 - The editor is as simple as BASIC's.
 - `(1 : 2)` is how a pair looks whose second half is no list. It can't be typed in like that.
 - The numbers wrap round at 16384, and nobody says so. As in B8Script.

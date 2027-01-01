@@ -107,7 +107,18 @@ SE5:    FRAME
 SE6:    .each a T0,12 T1,13 T2,14 T3,15
         KEEP {a}
         .end
-SE7:    LDA E2              ; outside of all functions it gives back the name, and otherwise the value
+; It gives back the value. Only if that goes straight to the > it is the name: then no names of a function are known, and nothing waits but row 101
+SE7:    LDA E2
+        JNZ RETURN
+        LDA SL              ; is S 102?
+        CLC
+        ADC #14
+        JNZ RETURN
+        LDA SM
+        JNZ RETURN
+        LDA SH
+        CLC
+        ADC #15
         JNZ RETURN
         FRAME
         .each a 8,T0 9,T1 10,T2
