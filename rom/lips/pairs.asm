@@ -27,7 +27,11 @@ NX2A:   .each a 8,T0 9,T1 10,T2 11,T3 12,U0 13,U1 14,U2 15,U3
         GET {a}
         .end
         JMX NXR,Y
-NXNONE: TNONE
+NXNONE: LDA U3              ; the top nibble of an address is 0. So this is () or a built-in, and either is the end of a list. But it may also be a small number
+        CLC
+        ADC #14
+        JC NXBAD
+        TNONE
         STA U0
         STA U1
         STA U3

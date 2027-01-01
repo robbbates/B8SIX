@@ -50,8 +50,10 @@ WK3:    NOTE3
 ; not, and then there are some of its 0s and behind them the 1s of a line where nobody sends: F8, F0, E0, C0. Ctrl-C has six 0s at its end, more than any
 ; key that one would type. So what has five or more of them was Ctrl-C
 .segment 2
-.slot GOT,1,LDA [c]
+.each n 0 1 4
+.slot GOT,{n},LDA [c]
         JMP BK1
+.end
 .any
 BK1:    LDA Y
         JZ BK2
@@ -59,12 +61,12 @@ BK1:    LDA Y
         ADC #8
         JNC BK3
         LDA X
-        JNZ EVAL
+        JNZ BK4
         LDA Y
         CLC
         ADC #4
         JC STOP             ; C0, E0, F0
-        JMP EVAL
+        JMP BK4
 BK2:    LDA X
         CLC
         ADC #13
@@ -73,7 +75,14 @@ BK3:    NOTE                ; another key waits for ($)
         KEEP X,KX
         KEEP Y,KY
         SET [KEYED],1
-        JMP EVAL
+BK4:    NOTE                ; who has looked?
+        LDA [BACK]
+        JZ RETURN
+        CLC
+        ADC #15
+        JZ EVAL
+        FRAME
+        JMP BIND
 
 ; A line is read into rows 010 to 0FF, columns 4 and 5. A 00 is the end. T1 and T0 are the place. Then the reader goes on with it
 .any

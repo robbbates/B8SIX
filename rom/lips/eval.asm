@@ -10,7 +10,9 @@
         NOP
         JMP START
 .segment 0
-EKEY:   LISTEN 1            ; the line is low. Is it a Ctrl-C? See edit.asm
+EKEY:   LISTEN 1            ; the line is low. Is it a Ctrl-C? See edit.asm. T, U's address, E and S are as before after that
+        JMP LATE
+RKEY:   LISTEN 0            ; the same, but it goes on at RETURN
         JMP LATE
 EVAL:   JRL EKEY
         LDA T3
@@ -20,7 +22,8 @@ EVAL:   JRL EKEY
         JNC RETURN          ; 0. (Here the carry is on for everything else)
         ADC #14
         JZ LOOK             ; 2
-RETURN: DOWNS               ; everything but lists and names stands for itself
+RETURN: JRL RKEY
+        DOWNS               ; everything but lists and names stands for itself
         FRAME
         JMX RET,[15]
 
@@ -126,7 +129,7 @@ LKBAD:  LDA #2
 ; What stood at the beginning of the list has been worked out. MAR is on the row where the arguments wait
 .slot RET,FUNCC,LDA [c]
         JMP FUNC
-.segment 1                  ; (beside NEWPAIR)
+.segment 0
 FUNC:   LDA T3
         JZ FUOP
         CLC
@@ -166,9 +169,14 @@ FU4:    FRAME
         KEEP {a}
         .end
         SET [15],ARGC
+        JMP BIND
+.segment 1                  ; (beside NEWPAIR)
+BKEY:   LISTEN 4
+        JMP LATE
 ; The next argument. MAR is on the row. First the name gets a pair, with () for its value, and that goes in front of the names that the function
 ; will know. Then the argument is worked out, if there is one, and its value takes the place of the (). So a name that is given nothing is ()
-BIND:   LDA [8]
+BIND:   JRL BKEY            ; (between this and the next EVAL is the longest time that nobody looks at the line)
+        LDA [8]
         JZ BODY
         STA U2
         GET 6,U0
@@ -263,14 +271,17 @@ BI10:   FRAME
         ROW U2,U1,U0
         CARRYOF U2
         JC BI11
-        .each a 0,T0 1,T1 2,T2 3,T3 4,U0 5,U1 6,U2
+        .each a 0,T0 1,T1 2,T2 3,T3 4,U0 5,U1 6,U2 7,U3
         GET {a}
         .end
         JMP BI12
-BI11:   .each a 8,T0 9,T1 10,T2 11,T3 12,U0 13,U1 14,U2
+BI11:   .each a 8,T0 9,T1 10,T2 11,T3 12,U0 13,U1 14,U2 15,U3
         GET {a}
         .end
-BI12:   FRAME
+BI12:   CLC                 ; (A is U3)
+        ADC #14
+        JC NXBAD            ; the rest of the arguments is no list
+        FRAME
         KEEP U0,0
         KEEP U1,1
         KEEP U2,2
@@ -323,5 +334,7 @@ OP:     LDA T1
         CLC
         ADC #14
         JZ OP2
+        LDA T1
+        JZ ERRF             ; (() 5): that is no function
         JMX OPH,T1          ; 3 to 7
 OP2:    JMX OPA,T0

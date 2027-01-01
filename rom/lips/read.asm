@@ -356,8 +356,8 @@ NAGET:  LDA #5
 NA2:    NOTE2
         LDA [TEXT]
         JZ NA3
-        LDA Y               ; a text goes on up to the next quote, or the end of the line
-        JZ NA4
+        LDA Y               ; a text goes on up to the next quote, or the end of the line. (A tab ends it too: that is 09, and a new line 0A or 0D)
+        JZ NASTEP
         CLC
         ADC #14
         JNZ NALETTER
@@ -365,9 +365,6 @@ NA2:    NOTE2
         CLC
         ADC #14
         JZ NAEND
-        JMP NALETTER
-NA4:    LDA X
-        JZ NASTEP
         JMP NALETTER
 NA3:    LDA Y               ; a name goes on as long as there are letters and digits
         CLC

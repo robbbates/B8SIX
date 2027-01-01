@@ -131,6 +131,7 @@ OP5:    LDA T0
         KEEP U0,8
         KEEP U1,9
         KEEP U2,10
+        JZ ERRL             ; nothing behind it
         LDA #0              ; (the collector will look at this row, and has to find nothing in it)
         STA [2]
         STA [5]

@@ -1,213 +1,262 @@
-// A model of Lips, to write programs in before there is a ROM. It is made the way the ROM would be: the same four nibbles for a value, the same
-// pairs in an array, one row of RAM for each thing that is waiting, and the same collector. So it can count what a program would need.
+// Lips in JavaScript, made the way the ROM is: the same four nibbles for a value, the same pairs, one row for each thing that waits, and the same
+// collector. test/test_lips.js holds the ROM against it. Where rom/lips/*.asm is hard to follow, look here first.
 //
 //    node rom/lips/model.js file.lips ...            runs the files, and then takes what you type
 //    node rom/lips/model.js --count file.lips        runs it and says what it took
 'use strict';
-const PAIRS = 2900, ROWS = 512;                       // room for so many pairs, and for so many rows of waiting work
+const PAIRS = 2797, ROWS = 494, FULL = 2720;          // room for so many pairs, and for so many rows of what waits. With more than FULL pairs in use the collector gives up
 
-// A value has 16 bits. The top bit says "a number", and then the other 15 are the number. If not, the top nibble is the kind, and the rest an address
-const KIND = { EMPTY: 0, PAIR: 1, NAME: 2, BUILTIN: 3, FUNCTION: 4, TEXT: 5, NOTHING: 6 };
+// A value has 16 bits. The top bit says "a number", and then the other 15 are the number. If not, the top nibble is the kind, and the rest an address, or
+// for a built-in its character
+const KIND = { EMPTY: 0, PAIR: 1, NAME: 2, FUNCTION: 4, TEXT: 5, NOTHING: 6 };
 const isNumber = v => (v & 0x8000) !== 0, number = n => 0x8000 | (n & 0x7fff), valueOf = v => ((v & 0x7fff) ^ 0x4000) - 0x4000;
 const kind = v => isNumber(v) ? 'number' : v >> 12, at = v => v & 0xfff, make = (k, a) => k << 12 | a;
 const EMPTY = 0, TRUE = number(1), NOTHING = make(KIND.NOTHING, 0);
-const BUILTINS = "':^_@#=<?\\!&+-*/%.,$~`";
+const BUILTINS = "':^_@#=<?\\!&+-*/%.,$~`", isBuiltin = v => v > 0 && v < 128, builtin = c => c.charCodeAt(0);
 const BEFORE = "'^_@#`";                               // these take one thing, and can stand right before it: ^l is (^ l)
+const ONE = '^_@#`,', TWO = ':=<-+*/%';                // these work out one argument, or two. The others have their own ways
 
-class Stop extends Error {}
-const WAITS = { waits: 'for a key' };                 // thrown by $ and ~ if nothing was typed yet. Nothing is lost by it: everything is in the registers and the rows, so go() just goes on
+class Stop extends Error { constructor(letter, thing = NOTHING) { super(letter); this.letter = letter; this.thing = thing; } }
+const WAITS = { waits: 'for a key' };                  // thrown by $ and ~ if nothing was typed yet. Nothing is lost by it: everything is in the registers and the rows, so go() just goes on
 
 class Lips {
   constructor(print, input) {
-    this.print = print; this.input = input || (() => null);
-    this.car = new Uint16Array(PAIRS + 1); this.cdr = new Uint16Array(PAIRS + 1);       // pair 0 is never used, so that address 0 is nobody's
-    this.names = EMPTY; this.stack = []; this.safe = [];                                // safe: what the reader is busy with
-    this.free = EMPTY; for (let i = PAIRS; i > 0; i--) { this.cdr[i] = this.free; this.free = i; }
-    this.count = { evals: 0, looks: 0, pairs: 0, collections: 0, marked: 0, rows: 0, live: 0 };
-    this.r = { x: EMPTY, env: EMPTY, value: EMPTY, name: EMPTY };
+    this.write = print; this.input = input || (() => null); this.line = false;           // line: something stands in this line already
+    this.car = new Uint16Array(4096); this.cdr = new Uint16Array(4096);
+    this.names = Array(16).fill(EMPTY); this.program = EMPTY;
+    this.stack = []; this.seed = 1; this.now = null;                                      // now: the row that the program is busy with
+    this.free = []; for (let i = 1; i <= PAIRS; i++) this.free.push(i);
+    this.count = { evals: 0, looks: 0, pairs: 0, collections: 0, marked: 0, rows: 0, live: 0, calls: 0, chars: 0 };
+    this.r = { x: EMPTY, env: EMPTY, value: EMPTY }; this.most = Infinity;
   }
+  print(s) { this.count.chars += s.length; if (s) { this.write(s); this.line = !s.endsWith('\n'); } }
+  newLine() { if (this.line) this.print('\n'); }
 
   // ---- pairs and the collector
   pair(a, d, k = KIND.PAIR) {
-    if (!this.free) { this.collect([a, d]); if (!this.free) throw new Stop('no pairs left'); }
-    const p = this.free; this.free = this.cdr[p]; this.car[p] = a; this.cdr[p] = d; this.count.pairs++;
+    if (!this.free.length) this.collect([a, d]);
+    const p = this.free.pop(); this.car[p] = a; this.cdr[p] = d; this.count.pairs++;
     return make(k, p);
   }
   collect(more) {
-    const marked = new Uint8Array(PAIRS + 1); let live = 0;
-    const todo = [this.names, this.r.x, this.r.env, this.r.value, this.r.name, ...this.safe, ...more]; for (const row of this.stack) todo.push(...row.slice(1));
-    while (todo.length) { const v = todo.pop(), p = at(v); if (isNumber(v) || [KIND.EMPTY, KIND.BUILTIN, KIND.NOTHING].includes(v >> 12) || marked[p]) continue; marked[p] = 1; live++; todo.push(this.car[p], this.cdr[p]); }
-    this.free = EMPTY; for (let i = PAIRS; i > 0; i--) if (!marked[i]) { this.cdr[i] = this.free; this.free = i; }
+    const marked = new Uint8Array(4096); let live = 0;
+    const todo = [...this.names, this.program, this.r.x, this.r.env, this.r.value, ...more];
+    for (const row of [...this.stack, this.now || []]) todo.push(...row.slice(1).filter(v => typeof v === 'number'));
+    while (todo.length) { const v = todo.pop(), p = at(v); if (isNumber(v) || v >> 12 === 0 || v === NOTHING || marked[p]) continue; marked[p] = 1; live++; todo.push(this.car[p], this.cdr[p]); }
+    this.free = []; for (let i = 1; i <= PAIRS; i++) if (!marked[i]) this.free.push(i);
     this.count.collections++; this.count.marked += live; this.count.live = Math.max(this.count.live, live);
+    if (live >= FULL) throw new Stop('M');
   }
 
-  // ---- letters. Two of them make 14 bits, and that is a number. So a text, and the spelling of a name, is a list of numbers
-  spell(s) { let l = EMPTY; for (let i = (s.length - 1) & ~1; i >= 0 && s.length; i -= 2) l = this.pair(number(s.charCodeAt(i) << 7 | (s.charCodeAt(i + 1) || 0)), l); return l; }
-  spelled(l) { let s = ''; for (; kind(l) === KIND.PAIR; l = this.cdr[at(l)]) { const n = this.car[at(l)] & 0x7fff; s += String.fromCharCode(n >> 7) + (n & 127 ? String.fromCharCode(n & 127) : ''); } return s; }
-  name(s) {
-    for (let l = this.names; l; l = this.cdr[at(l)]) if (this.spelled(this.car[at(this.car[at(l)])]) === s) return this.car[at(l)];
-    const spelling = this.spell(s), n = this.pair(spelling, NOTHING, KIND.NAME); this.names = this.pair(n, this.names); return n;
+  // ---- letters. Two of them make a number, a nibble for each half of a letter. So a text, and the spelling of a name, is a list of numbers
+  spell(s) { let l = EMPTY; for (let i = s.length - 1 & ~1; i >= 0 && s.length; i -= 2) l = this.pair(number(s.charCodeAt(i) | (s.charCodeAt(i + 1) || 0) << 8), l); return l; }
+  spelled(l) { let s = ''; for (; l; l = this.cdr[at(l)]) { const n = this.car[at(l)] & 0x7fff; s += String.fromCharCode(n & 127) + (n >> 8 ? String.fromCharCode(n >> 8) : ''); } return s; }
+  name(s) {                                                        // there are sixteen lists of names. The first letter says which
+    const k = s.charCodeAt(0) & 15;
+    for (let l = this.names[k]; l; l = this.cdr[at(l)]) if (this.spelled(this.car[at(this.car[at(l)])]) === s) return this.car[at(l)];
+    const n = this.pair(this.spell(s), NOTHING, KIND.NAME); this.names[k] = this.pair(n, this.names[k]); return n;
   }
 
   // ---- reading. A name is letters and digits, and every other character stands for itself. So (^l) is the same as (^ l)
-  read(src) {                                                      // src: { text, i }. Gives undefined if nothing is left
-    const t = src.text;
-    for (;;) { while (/\s/.test(t[src.i] || '')) src.i++; if (t[src.i] !== ';') break; while (src.i < t.length && t[src.i] !== '\n') src.i++; }
-    if (src.i >= t.length) return undefined;
-    const c = t[src.i], m = /^(-?\d+|[A-Za-z][A-Za-z0-9]*)/.exec(t.slice(src.i, src.i + 40));
-    if (m) { src.i += m[0].length; return /\d$/.test(m[0]) && !/[A-Za-z]/.test(m[0]) ? number(+m[0]) : this.name(m[0]); }
-    src.i++;
-    const b = BUILTINS.indexOf(c);
-    if (BEFORE.includes(c) && /[^\s)]/.test(t[src.i] || ' ')) return this.safely(this.inside(src), v => this.pair(make(KIND.BUILTIN, b), this.pair(v, EMPTY)));
-    if (c === '"') { const e = t.indexOf('"', src.i); if (e < 0) throw new Stop('a " without its partner'); const l = this.spell(t.slice(src.i, e)); src.i = e + 1; return l ? make(KIND.TEXT, at(l)) : EMPTY; }
-    if (c === '(') {
-      const items = this.safe.length;
-      for (;;) { const v = this.read(src); if (v === undefined) throw new Stop('a ( without its partner'); if (v === CLOSE) break; this.safe.push(v); }
-      let l = EMPTY; while (this.safe.length > items) { l = this.pair(this.safe[this.safe.length - 1], l); this.safe.pop(); }
-      return l;
+  // All of a text is read at once, as if there were brackets around it. A row for each ( and for each thing that is complete
+  read(text) {
+    let i = 0, open = 0; const wait = (...row) => this.wait(...row);
+    wait('top');
+    const complete = v => {
+      while (this.stack[this.stack.length - 1][0] === 'before') { this.now = this.stack.pop(); v = this.pair(v, EMPTY); v = this.pair(this.now[1], v); }
+      wait('item', v);
+    };
+    const close = from => {
+      let l = EMPTY;
+      for (;;) { const row = this.now = this.stack.pop(); if (row[0] === 'item') l = this.pair(row[1], l); else if (row[0] === from) return l; else throw new Stop('B'); }
+    };
+    while (i < text.length) {
+      const c = text[i], m = /^(-?[0-9]+|[A-Za-z][A-Za-z0-9]*)/.exec(text.slice(i, i + 300));
+      if (c <= ' ') { i++; continue; }
+      if (c === ';') { while (i < text.length && !/[\r\n]/.test(text[i])) i++; continue; }
+      if (m) { i += m[0].length; complete(/[0-9]/.test(m[0].slice(-1)) && !/[A-Za-z]/.test(m[0]) ? number([...m[0].replace('-', '')].reduce((n, d) => n * 10 + +d & 0xffff, 0) * (c === '-' ? -1 : 1)) : this.name(m[0])); continue; }
+      i++;
+      if (c === '"') { const s = /^[^"\x00-\x0f]*/.exec(text.slice(i))[0], l = this.spell(s); i += s.length; if (text[i] === '"') i++; complete(l ? make(KIND.TEXT, at(l)) : EMPTY); }
+      else if (c === '(') { open++; wait('open'); }
+      else if (c === ')') { open--; complete(close('open')); }
+      else if (!BUILTINS.includes(c)) throw new Stop('C', builtin(c));
+      else if (BEFORE.includes(c) && /[^\s)]/.test(text[i] || ' ')) wait('before', builtin(c));
+      else complete(builtin(c));
     }
-    if (c === ')') return CLOSE;
-    if (b < 0) throw new Stop('what is ' + c);
-    return make(KIND.BUILTIN, b);
+    return close('top');
   }
-  inside(src) { const v = this.read(src); if (v === undefined || v === CLOSE) throw new Stop('nothing to take'); return v; }
-  safely(v, f) { this.safe.push(v); const w = f(v); this.safe.pop(); return w; }
+  static isOpen(text) {                                            // is there a ( without its )? Then the line goes on
+    let n = 0; for (const m of text.match(/"[^"\x00-\x0f]*"?|;[^\r\n]*|[()]/g) || []) n += m === '(' ? 1 : m === ')' ? -1 : 0; return n > 0;
+  }
 
   // ---- writing
   show(v) {
     const k = kind(v), p = at(v);
     if (k === 'number') return String(valueOf(v));
-    if (k === KIND.EMPTY) return '()';
+    if (v === EMPTY) return '()';
+    if (isBuiltin(v)) return String.fromCharCode(v);
+    if (k === KIND.NOTHING) return '';
     if (k === KIND.NAME) return this.spelled(this.car[p]);
-    if (k === KIND.BUILTIN) return BUILTINS[p];
-    if (k === KIND.TEXT) return '"' + this.spelled(make(KIND.PAIR, p)) + '"';
-    if (k === KIND.FUNCTION) return '(\\ ' + this.show(make(KIND.PAIR, at(this.car[p]))).slice(1);
-    if (kind(this.car[p]) === KIND.BUILTIN && BEFORE.includes(BUILTINS[at(this.car[p])]) && kind(this.cdr[p]) === KIND.PAIR && !this.cdr[at(this.cdr[p])]) return BUILTINS[at(this.car[p])] + this.show(this.car[at(this.cdr[p])]);
-    let s = '(' + this.show(this.car[p]), r = this.cdr[p];
-    for (; kind(r) === KIND.PAIR; r = this.cdr[at(r)]) s += ' ' + this.show(this.car[at(r)]);
-    return s + (r ? ' : ' + this.show(r) : '') + ')';              // a pair whose second half is no list
+    if (k === KIND.TEXT) return '"' + this.spelled(v) + '"';
+    const rest = r => { let s = ''; for (; kind(r) === KIND.PAIR; r = this.cdr[at(r)]) s += ' ' + this.show(this.car[at(r)]); return s + (r ? ' : ' + this.show(r) : '') + ')'; };      // (a pair whose second half is no list)
+    if (k === KIND.FUNCTION) return '(\\' + rest(this.car[p]);
+    const a = this.car[p], d = this.cdr[p];
+    if (isBuiltin(a) && BEFORE.includes(String.fromCharCode(a)) && kind(d) === KIND.PAIR && !this.cdr[at(d)]) return String.fromCharCode(a) + this.show(this.car[at(d)]);
+    return '(' + this.show(a) + rest(d);
   }
 
   // ---- working it out. What has to wait goes into a row: [what to do then, and up to five addresses or values]
-  wait(...row) { if (this.stack.length >= ROWS) throw new Stop('too deep'); this.stack.push(row); this.count.rows = Math.max(this.count.rows, this.stack.length); }
-  first(v) { if (kind(v) !== KIND.PAIR) throw new Stop('^ of ' + this.show(v)); return this.car[at(v)]; }
-  rest(v) { if (kind(v) !== KIND.PAIR) throw new Stop('_ of ' + this.show(v)); return this.cdr[at(v)]; }
+  wait(...row) { if (this.stack.length >= ROWS) throw new Stop('D'); this.stack.push(row); this.count.rows = Math.max(this.count.rows, this.stack.length); }
+  next(l) {                                                        // the first thing of a list, and the rest. () gives () and (): so what is missing is () everywhere
+    if (l < 128) return [EMPTY, EMPTY];                            // (a built-in at the end of a list is as good as a ())
+    if (kind(l) !== KIND.PAIR) throw new Stop('L', l);
+    return [this.car[at(l)], this.cdr[at(l)]];
+  }
   place(name, env) {                                               // the pair whose second half is this name's value: one of the function's own, or the name itself
     for (let e = env; e; e = this.cdr[at(e)]) { this.count.looks++; const b = at(this.car[at(e)]); if (this.car[b] === name) return b; }
     return at(name);
   }
   look(name) {
-    const v = this.cdr[this.place(name, this.r.env)]; if (v === NOTHING) throw new Stop('nobody knows ' + this.show(name)); return v;
+    const p = this.place(name, this.r.env), v = this.cdr[p]; if (v === NOTHING && p === at(name)) throw new Stop('U', name); return v;
   }
-  go() {
-    const r = this.r; let evaluate = true;
+  go() {                                                           // works out r.x, and gives back its value when the rows are as they were
+    const r = this.r, ground = this.stack.length; let evaluate = true;
+    const value = v => { r.value = v; evaluate = false; }, work = (x, env = r.env) => { r.x = x; r.env = env; evaluate = true; };
+    const sequence = (l, env) => { const [x, rest] = this.next(l); if (rest) this.wait('body', rest, env); work(x, env); };
+    const test = (l, env) => { const [x, rest] = this.next(l); if (rest) this.wait('if', rest, env); work(x, env); };
+    this.resume = this.resume || null;
     for (;;) {
       if (evaluate) {
         if (++this.count.evals > this.most) throw new Stop('enough');
         const k = kind(r.x);
-        if (k === KIND.NAME) { r.value = this.look(r.x); evaluate = false; continue; }
-        if (k !== KIND.PAIR) { r.value = r.x; evaluate = false; continue; }
-        const head = this.first(r.x), rest = this.rest(r.x);
-        if (kind(head) === KIND.BUILTIN) {
-          const b = BUILTINS[at(head)];
-          if (b === "'") { r.value = this.first(rest); evaluate = false; }
-          else if (b === '\\') { r.value = this.pair(rest, r.env, KIND.FUNCTION); evaluate = false; }
-          else if (b === '?') { if (this.rest(rest)) this.wait('if', this.rest(rest), r.env); r.x = this.first(rest); }
-          else if (b === '!') { this.wait('set', this.first(rest), r.env); r.x = this.first(this.rest(rest)); }
-          else if (b === '&') { if (rest === EMPTY) { r.value = EMPTY; evaluate = false; } else { if (this.rest(rest)) this.wait('body', this.rest(rest), r.env); r.x = this.first(rest); } }
-          else if (b === '.' && rest !== EMPTY) { this.wait('print', this.rest(rest), r.env); r.x = this.first(rest); }
-          else if (rest === EMPTY) { r.value = this.builtin(b, EMPTY, EMPTY); evaluate = false; }
-          else if (this.rest(rest) === EMPTY) { this.wait('one', head); r.x = this.first(rest); }
-          else { this.wait('left', head, this.first(this.rest(rest)), r.env); r.x = this.first(rest); }
-        } else { this.wait('function', rest, r.env); r.x = head; }
+        if (k === KIND.NAME) { value(this.look(r.x)); continue; }
+        if (k !== KIND.PAIR) { value(r.x); continue; }
+        const [head, rest] = this.next(r.x);
+        if (isBuiltin(head)) this.builtin(head, rest, { value, work, sequence, test });
+        else { this.wait('function', rest, r.env); work(head); }
         continue;
       }
-      if (!this.stack.length) return r.value;
-      const row = this.stack.pop();
+      if (this.stack.length === ground) return r.value;
+      const row = this.now = this.stack.pop();
       switch (row[0]) {
         case 'if': {                                               // (? test this  test this ... otherwise)
-          const [, rest, env] = row; r.env = env;
-          if (r.value !== EMPTY) { r.x = this.first(rest); evaluate = true; break; }
-          const next = this.rest(rest); if (next === EMPTY) { r.value = EMPTY; break; }
-          if (this.rest(next)) this.wait('if', this.rest(next), env);
-          r.x = this.first(next); evaluate = true; break;
+          const [it, next] = this.next(row[1]); if (r.value !== EMPTY) work(it, row[2]); else if (next === EMPTY) value(EMPTY); else test(next, row[2]); break;
         }
-        case 'set': if (kind(row[1]) !== KIND.NAME) throw new Stop('! wants a name'); this.cdr[this.place(row[1], row[2])] = r.value; if (row[2] === EMPTY) r.value = row[1]; break;      // (typed at the >, it says the name)
-        case 'print': this.print(kind(r.value) === KIND.TEXT ? this.spelled(make(KIND.PAIR, at(r.value))) : this.show(r.value)); if (row[1]) { this.wait('print', this.rest(row[1]), row[2]); r.x = this.first(row[1]); r.env = row[2]; evaluate = true; } break;
-        case 'one': if (BUILTINS[at(row[1])] === '`') { r.x = r.value; r.env = EMPTY; evaluate = true; break; }      // work out what came out
-          r.value = this.builtin(BUILTINS[at(row[1])], r.value, EMPTY, true); break;
-        case 'left': this.wait('right', row[1], r.value); r.x = row[2]; r.env = row[3]; evaluate = true; break;
-        case 'right': r.value = this.builtin(BUILTINS[at(row[1])], row[2], r.value); break;
+        case 'set': this.cdr[this.place(row[2], row[3])] = r.value; if (row[3] === EMPTY) value(row[2]); break;      // (outside of all functions, it gives back the name)
+        case 'print':
+          this.print(kind(r.value) === KIND.TEXT ? this.spelled(r.value) : this.show(r.value));
+          if (row[1]) { const [x, rest] = this.next(row[1]); this.wait('print', rest, row[2]); work(x, row[2]); } else value(NOTHING); break;
+        case 'one': if (row[1] === builtin('`')) work(r.value, EMPTY); else value(this.apply(String.fromCharCode(row[1]), EMPTY, r.value, row[2])); break;      // ` works out what came out
+        case 'left': { const [x] = this.next(row[2]); this.wait('right', row[1], r.value); work(x, row[3]); break; }
+        case 'right': value(this.apply(String.fromCharCode(row[1]), row[2], r.value)); break;
         case 'function': {
           const f = r.value, [, rest, env] = row;
-          if (kind(f) === KIND.BUILTIN) { r.x = this.safely(f, f => this.pair(f, rest)); r.env = env; evaluate = true; break; }      // (a name for a built-in)
-          if (kind(f) !== KIND.FUNCTION) throw new Stop(this.show(f) + ' is no function');
-          this.bind(rest, env, this.car[at(this.car[at(f)])], this.cdr[at(f)], this.cdr[at(this.car[at(f)])]); evaluate = true; break;
+          if (isBuiltin(f)) { r.env = env; this.builtin(f, rest, { value, work, sequence, test }); break; }      // (a name for a built-in)
+          if (kind(f) !== KIND.FUNCTION) throw new Stop('F', f);
+          if (isNumber(rest) || rest >> 12 > 1) throw new Stop('F', f);
+          this.count.calls++; const [params, body] = this.next(this.car[at(f)]); this.bind([rest, env, params, this.cdr[at(f)], body], work, sequence); break;
         }
-        case 'argument': {                                         // one more argument is there: it gets its name
-          const [, rest, env, params, inner, body] = row;
-          this.safe.push(rest, env, params, inner, body); const b = this.pair(this.first(params), r.value), e = this.pair(b, inner); this.safe.length -= 5;
-          this.bind(rest, env, this.rest(params), e, body); evaluate = true; break;
-        }
-        case 'body': { const [, rest, env] = row; r.env = env; if (this.rest(rest)) this.wait('body', this.rest(rest), env); r.x = this.first(rest); evaluate = true; break; }
+        case 'argument': { this.cdr[at(this.car[at(row[4])])] = r.value; this.bind(row.slice(1), work, sequence); break; }
+        case 'body': sequence(row[1], row[2]); break;
       }
     }
   }
-  bind(rest, env, params, inner, body) {                           // the next argument, or if there is none, the function's body. Nothing is left waiting for the last part of it: so a function may call itself for ever
-    const r = this.r;
-    if (rest !== EMPTY && params === EMPTY) throw new Stop('too many arguments');
-    for (; rest === EMPTY && params !== EMPTY; params = this.rest(params)) {       // a name that gets nothing is (), and free for the function to use
-      this.safe.push(params, inner, body); const b = this.pair(this.first(params), EMPTY); inner = this.pair(b, inner); this.safe.length -= 3;
+  // The next name of a function gets a pair (name : ()), and that goes in front of what the function will know. If there is an argument for it, that is worked out, and its value
+  // takes the place of the (). If no names are left, the function's body is next. Nothing is left waiting for the last part of it: so a function may call itself for ever
+  bind([rest, env, params, inner, body], work, sequence) {
+    while (params !== EMPTY) {
+      let name; [name, params] = this.next(params);
+      this.now = ['argument', rest, env, params, inner, body];
+      inner = this.pair(this.pair(name, EMPTY), inner);
+      if (rest >= 128) { let x; [x, rest] = this.next(rest); if (isNumber(rest) || rest >> 12 > 1) throw new Stop('L', rest); this.wait('argument', rest, env, params, inner, body); work(x, env); return; }
     }
-    if (rest !== EMPTY) { this.wait('argument', this.rest(rest), env, params, inner, body); r.x = this.first(rest); r.env = env; return; }
-    r.env = inner; if (this.rest(body)) this.wait('body', this.rest(body), inner); r.x = this.first(body);
+    if (rest >= 128) throw new Stop('A');
+    sequence(body, inner);
   }
-  builtin(b, x, y, single) {
-    const n = v => { if (!isNumber(v)) throw new Stop(b + ' of ' + this.show(v)); return valueOf(v); }, yes = t => t ? TRUE : EMPTY;
+  builtin(head, rest, { value, work, sequence, test }) {
+    const r = this.r, b = String.fromCharCode(head);
+    if (b === "'") value(this.next(rest)[0]);
+    else if (b === '?') test(rest, r.env);
+    else if (b === '&') sequence(rest, r.env);
+    else if (b === '\\') {
+      if (rest === EMPTY) throw new Stop('L', head);
+      const [params, body] = this.next(rest); if (isNumber(params) || params >> 12 > 1 || isNumber(body) || body >> 12 > 1) throw new Stop('L', params);
+      value(this.pair(rest, r.env, KIND.FUNCTION));
+    } else if (b === '!') {
+      const [name, more] = this.next(rest); if (kind(name) !== KIND.NAME) throw new Stop('!', name);
+      const [x] = this.next(more); this.wait('set', this.next(more)[1], name, r.env); work(x);
+    } else if (b === '.') {
+      if (rest === EMPTY) { this.print('\n'); value(NOTHING); } else { const [x, more] = this.next(rest); this.wait('print', more, r.env); work(x); }
+    } else if (b === '$') { const k = this.input(false); if (k === null) throw WAITS; value(number(k.charCodeAt(0))); }
+    else if (b === '~') {
+      const l = this.input(true); if (l === null) throw WAITS;
+      value(this.next(this.read(l))[0]);
+    } else if (b === '%' && rest === EMPTY) {                      // (%): nobody knows which. The ROM counts while it waits for a key. The low bits of such a number are not good, so its nibbles are turned round
+      const s = this.seed = Math.imul(this.seed, 25173) + 13849 & 0xffff; value(number(s >> 12 | (s >> 8 & 15) << 4 | (s >> 4 & 15) << 8 | (s & 3) << 12));
+    } else if (ONE.includes(b)) { const [x] = this.next(rest); this.wait('one', head, false); work(x); }
+    else if (TWO.includes(b)) {
+      const [x, more] = this.next(rest);
+      if (b === '-' && more === EMPTY) this.wait('one', head, true); else this.wait('left', head, more, r.env);
+      work(x);
+    } else throw new Stop('C', head);
+  }
+  apply(b, x, y, single) {                                         // y is the only argument, or the second one
+    const n = v => { if (!isNumber(v)) throw new Stop('N', v); return valueOf(v); }, yes = t => t ? TRUE : EMPTY;
+    if (single) return number(-n(y));
+    if ('-<+*/%'.includes(b)) { n(y); n(x); }                      // (the ROM looks at the second one first)
     switch (b) {
       case ':': return this.pair(x, y);
-      case '^': return this.first(x);
-      case '_': return this.rest(x);
-      case '@': return yes(kind(x) !== KIND.PAIR);
-      case '#': return yes(isNumber(x));
+      case '^': case '_': if (kind(y) !== KIND.PAIR) throw new Stop('L', y); return this.next(y)[b === '_' ? 1 : 0];
+      case '@': return yes(kind(y) !== KIND.PAIR);
+      case '#': return yes(isNumber(y));
       case '=': return yes(x === y);
-      case '-': return single ? number(-n(x)) : number(n(x) - n(y));
+      case '-': return number(n(x) - n(y));
       case '<': return yes(n(x) < n(y));
       case '+': return number(n(x) + n(y));
       case '*': return number(Math.imul(n(x), n(y)));
-      case '/': if (!n(y)) throw new Stop('/ by 0'); return number(Math.trunc(n(x) / n(y)));
-      case '%': if (single === undefined && x === EMPTY && y === EMPTY) { this.seed = Math.imul(this.seed || 1, 25173) + 13849 & 0xffff; return number(this.seed >> 2); }      // (%): nobody knows which. The ROM has counted while it waited for a key
-        if (!n(y)) throw new Stop('% by 0'); return number(n(x) % n(y));
-      case '.': this.print('\n'); return EMPTY;
-      case ',': this.print(String.fromCharCode(n(x) & 127)); return x;
-      case '$': { const k = this.input(); if (k === null) throw WAITS; return number(k.charCodeAt(0)); }
-      case '~': { const l = this.input(true); if (l === null) throw WAITS; return this.read({ text: l, i: 0 }); }
+      case '/': if (!n(y)) throw new Stop('Z'); return number(Math.trunc(n(x) / n(y)));
+      case '%': if (!n(y)) throw new Stop('Z'); return number(n(x) % n(y));
+      case ',': this.print(String.fromCharCode(n(y) & 255)); return y;
     }
-    throw new Stop(b + ' can\'t stand there');
   }
-  // run gives 'done', 'stopped' by an error, or 'waits' for a key. Then input() has to have one, and more() goes on
-  run(text, each, most = 2e9) { this.source = { text, i: 0 }; this.each = each || (() => {}); this.most = this.count.evals + most; return this.more(false); }
-  more(inside = true) {
+  // Each thing of a list is worked out. each: what is done with its value. Gives 'done', 'stopped' by an error, or 'waits' for a key. Then input() has to have one,
+  // and more() goes on
+  run(text, each, most = Infinity) {
+    this.each = each || (() => {}); this.most = this.count.evals + most; this.stack.length = 0; this.inside = false;
+    try { this.program = EMPTY; this.todo = this.read(text); } catch (e) { return this.stopped(e); }
+    return this.more();
+  }
+  more() {
     try {
-      for (;; inside = false) {
-        if (!inside) { const x = this.read(this.source); if (x === undefined) return 'done'; if (x === CLOSE) throw new Stop('a ) too many'); this.r.x = x; this.r.env = EMPTY; }
-        this.each(this.show(this.go()));
+      for (;; this.inside = false) {
+        if (!this.inside) {
+          if (this.todo === EMPTY) { this.stack.length = 0; return 'done'; }
+          this.stack.length = 0; let x; [x, this.todo] = this.next(this.todo); this.wait('each', this.todo); this.r.x = x; this.r.env = EMPTY; this.inside = true;
+        }
+        this.each(this.go());
       }
-    } catch (e) {
-      if (e === WAITS) return 'waits';
-      if (!(e instanceof Stop)) throw e;
-      this.stack.length = this.safe.length = 0; this.print('\n?? ' + e.message + '\n'); return 'stopped';
-    }
+    } catch (e) { return this.stopped(e); }
   }
-  // about how long B8SIX would take, in seconds: a guess, from counting what each of these would need in cycles. Nothing has been measured
-  seconds() { const c = this.count; return (c.evals * 170 + c.looks * 55 + c.pairs * 60 + c.marked * 120 + c.collections * PAIRS * 12) / 1843200; }
+  stopped(e) {
+    if (e === WAITS) return 'waits';
+    if (!(e instanceof Stop)) throw e;
+    this.stack.length = 0; this.now = null; this.r.x = this.r.value = this.r.env = EMPTY;
+    this.newLine(); this.print('?' + e.letter + (e.thing === NOTHING ? '' : ' ' + this.show(e.thing)) + '\n'); return 'stopped';
+  }
+  // what the ROM prints for a line that is typed at the >
+  typed(text, most) { return this.run(text, v => { if (v !== NOTHING) { this.newLine(); this.print(this.show(v) + '\n'); } }, most); }
+  // about how long B8SIX takes, in seconds. The ROM was measured with the nine programs and ten others, and these are the numbers that fit best: within 15% for
+  // all that takes longer than a second
+  seconds() { const c = this.count; return (c.evals * 234 + c.looks * 14 + c.pairs * 18 + c.marked * 163 + c.collections * 15000 + c.chars * 550) / 1843200; }
 }
-const CLOSE = -1;
-if (typeof module !== 'undefined') module.exports = { Lips, PAIRS, ROWS };
+if (typeof module !== 'undefined') module.exports = { Lips, PAIRS, ROWS, BUILTINS };
 
 if (typeof require !== 'undefined' && require.main === module) {
   const fs = require('fs'), files = process.argv.slice(2).filter(a => a !== '--count'), l = new Lips(s => process.stdout.write(s));
   for (const f of files) l.run(fs.readFileSync(f, 'utf8'));
-  if (process.argv.includes('--count')) console.log('\n', l.count);
-  else { const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout, prompt: '> ' }); rl.prompt(); rl.on('line', t => { l.run(t, v => console.log(v)); rl.prompt(); }); }
+  if (process.argv.includes('--count')) console.log('\n', l.count, l.seconds().toFixed(1) + ' s');
+  else {
+    let part = ''; const rl = require('readline').createInterface({ input: process.stdin, output: process.stdout, prompt: '>' }); rl.prompt();
+    rl.on('line', t => { part += t + '\n'; if (!Lips.isOpen(part)) { l.typed(part); part = ''; } l.newLine(); rl.prompt(); });
+  }
 }

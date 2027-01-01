@@ -163,6 +163,8 @@ SH1:    FRAME
         SET [15],SRESTC
         LDA T3
         JNZ SHLIST
+        LDA T1
+        JZ SHLIST           ; ()
         LDA U3
         CLC
         ADC #15
@@ -283,7 +285,7 @@ BEYES:  LDA Y
         JNZ SHBEF
         JMP RDBEF
 
-; A number. The digits come out last one first, so each waits in a row. E0 counts them, and E1 is the DIVR number
+; A number. The digits come out last one first, so each waits in a row. E1 counts them, and E0 tells DIVIDE where to go on
 .any
 SHNUM:  LDA T3
         CLC
