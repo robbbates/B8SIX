@@ -48,6 +48,6 @@ At most two pages, and the answer first:
 2. **A table of the chips you took seriously:** what each does for the five wishes and for the pains above, in numbers where you can, what it costs, and how sure you are. The UART is one of them.
 3. **The best one, in enough detail to build:** what it is wired to, which outputs, codes or products it needs and where they come from, the timing, and what changes in the instruction set. And what you have not checked.
 4. **What looked good and failed,** a line each.
-5. **How far is that from [VMH11](https://github.com/robbbates/VMH11)?** It has 11 chips, 8 bits, a UART and a card. If the seventh chip only leads to a worse VMH11, say so.
+5. **How far is that from [VMH11](https://github.com/robbbates/VMH11)?** It has 11 chips, 8 bits, a UART (a TL16C550C) and an SD card, which hangs on spare pins of the UART. If the seventh chip only leads to a worse VMH11, say so.
 
 Write for Robb: he designed circuit boards for a living, and he wants to understand why, and not only what.
