@@ -13,7 +13,7 @@ says what that leaves open.
 
 ## ▶ Try it now: [B8SIX in your browser](https://robbbates.github.io/B8SIX/simulator/index.html)
 
-There is nothing to install. It has 43 programs in B8Script and 12 in BASIC, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
+There is nothing to install. It has 43 programs in B8Script, 12 in BASIC and 44 BASIC games from David Ahl's book of 1978, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
 
 Or download [`simulator/index.html`](simulator/index.html) and open it. It is one file, and it needs no network.
 
@@ -115,6 +115,8 @@ B8SIX is copyright 2026 Robb Bates ([@robbbates](https://github.com/robbbates)),
 - **To sell it, or something made of it,** ask first.
 
 [B8Script](https://github.com/robbbates/B8Script) and its programs are mine too, under the same licence in their own repository.
+
+**The 44 games in [`rom/basic/ahl/`](rom/basic/ahl/README.md) are not mine.** They are from David Ahl's *BASIC Computer Games*, and he put them in the public domain in 2022. [His terms](rom/basic/ahl/LICENSE.txt).
 
 ## AI content disclaimer
 

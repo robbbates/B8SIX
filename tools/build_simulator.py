@@ -4,8 +4,9 @@ the keys of simulator/keys.json.
 
     python3 tools/build_simulator.py
 
-Another ROM bank can have programs too. Its entry in rom/banks.json says so: "programs" is a file beside its .bin, a list of
-{"name": ..., "title": ..., "about": ..., "text": ...}, or with "file" and a path in place of "text", and "most" is how many characters such a text may have. The page types all of them
+Another ROM bank can have programs too. Its entry in rom/banks.json says so: "programs" is {words above the list: a file beside its .bin}. Such a file is a list of
+{"name": ..., "title": ..., "about": ..., "text": ...}, or with "file" and a path in place of "text", and
+"keys" if it wants one of the sets of buttons in simulator/keys.json. "most" is how many characters such a text may have. The page types all of them
 in the same way: when a > comes, Ctrl-R, the text, and Ctrl-Z. When the next > comes, Ctrl-G.
 """
 import base64
@@ -36,16 +37,18 @@ for c in json.loads(read('test', 'cases.json')):
     title = re.match(r'(.+?)(?:, solo|[.:,]|$)', words)[1]
     title = {'MANDEL': 'Mandelbrot set', 'MANDEL31': 'Mandelbrot set, a small one'}.get(name) or (title.title() if title.isupper() else title)
     title += ' in a tweet' * ('/tweet' in c['name'])
-    programs.append(dict(name=name, title=f'{title}, {len(c["text"])} characters', about=words, text=c['text'], bank=0))
+    programs.append(dict(name=name, title=f'{title}, {len(c["text"])} characters', about=words, text=c['text'], bank=0, group='B8Script'))
+keys = json.loads(read('simulator', 'keys.json'))
 entries = json.loads(read('rom', 'banks.json'))
 for n, e in entries.items():
-    if 'programs' in e:
-        folder = os.path.join('rom', os.path.dirname(e['file']))
-        for p in json.loads(read(folder, e['programs'])):
-            text = p['text'] if 'text' in p else read(folder, p['file'])
-            programs.append(dict(name=p['name'], title=p['title'], about=p['about'], text=text, bank=int(n)))
-programs.sort(key=lambda p: (p['bank'], p['title'].lower()))
-keys = json.loads(read('simulator', 'keys.json'))
+    for group, file in e.get('programs', {}).items():
+        file = os.path.join('rom', os.path.dirname(e['file']), file)
+        for p in json.loads(read(file)):
+            text = p['text'] if 'text' in p else read(os.path.dirname(file), p['file'])
+            programs.append(dict(name=p['name'], title=p['title'], about=p['about'], text=text, bank=int(n), group=group))
+            if 'keys' in p:
+                keys[p['name']] = p['keys']
+programs.sort(key=lambda p: (p['bank'], p['group'], p['title'].lower()))
 for p in programs:
     if p['name'] not in keys and p['name'] not in ('MANDEL', 'MANDEL31'):
         print(p['name'], 'has no buttons in simulator/keys.json')
