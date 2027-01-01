@@ -410,6 +410,7 @@ def lay_out(pieces, dice, sooner):
                     if i['jump'] != 'JMP' and not free(segment, at + 1, write) or i['jump'] == 'JMP' and not free(segment, at + 1, write):
                         return None
                     write[segment, at + 1] = SOFT
+                    write[segment, at] = -i['bytes'][0]         # (below 0: its page isn't known yet, so nobody may take it for finished)
                     soft.append((i, at))
                 else:
                     if i['jump'] in ('JRH', 'JRL') and target >> 8 != at >> 8:
@@ -434,6 +435,7 @@ def lay_out(pieces, dice, sooner):
                     if not free(other, k + 1, write):
                         return None
                     write[other, k + 1] = SOFT
+                    write[other, k] = -0xE0
                     soft.append((dict(to=i['to'], bytes=[0xE0, 0], jump='JMP', line=i['line'], segment=other), k))
                 else:
                     for target in [target] + ways.get(i['to'], []):

@@ -37,7 +37,7 @@ PRINT:  GETT
         NOTE1
         LDA [SLASH]
         JNZ PRSPEC
-        LDA Y
+PRPLAIN: LDA Y
         JZ PRLOW
         CLC
         ADC #14
@@ -63,14 +63,27 @@ PRLOW:  LDA X
         CLC
         ADC #3
         JNZ PROUT
-PRLINE: CHAR 13,0           ; the end of a line in the program is a CR alone. Here it is a new line
+        LDA #2              ; the end of a line in the program is a CR alone, and has to print as a new line. But a program may have put a
+        STA [SLASH]         ; CR and an LF into a text itself. So an LF that follows is stepped over
+PRLINE: CHAR 13,0
         SEND 3
 .slot SENT,3,LDA [c]
         CHAR 10,0
         JMP PROUT
 PRQ:    JMP ERRQ
-PRSPEC: LDA #0
+PRSPEC: CLC
+        ADC #15
+        JZ PRESC
+        LDA #0              ; 2: after a CR
         STA [SLASH]
+        LDA Y
+        JNZ PRPLAIN
+        LDA X
+        CLC
+        ADC #6
+        JZ PRINT
+        JMP PRPLAIN
+PRESC:  STA [SLASH]         ; 1: after a /. (A is 0)
         LDA Y
         CLC
         ADC #12

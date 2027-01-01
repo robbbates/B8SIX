@@ -35,7 +35,7 @@
 ; NOTES, in the columns of the stacks. Row 000 is in serial.asm. Row 001:
 DONE   = 0          ; where PRINT goes on at the end of a text
 AFTER  = 1          ; where NUM goes on
-SLASH  = 2          ; PRINT has just seen a /
+SLASH  = 2          ; PRINT has just seen: 1 a /, 2 a CR
 ASKED  = 3          ; the line that is typed is for: 0 the editor, 1 a ? in a program
 SIGNA  = 4          ; the top nibbles of what / divides. Their bits 3 are the signs
 SIGNB  = 5

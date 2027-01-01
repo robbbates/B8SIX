@@ -24,7 +24,7 @@ from ref import NeedKey, Ref
 
 LONGEST = 1990
 NOT = {'MON': 'it runs machine code', 'MON30': 'it runs machine code', 'HEXDUMP': 'it runs machine code', 'LEDIT': 'it runs machine code',
-       'HEXLOAD': 'it loads machine code', 'SIEVE': '8K of heap'}
+       'HEXLOAD': 'it loads machine code', 'SIEVE': '8K of heap', 'CHOMP': '4,096 bytes of heap, and there are 4,095'}
 
 
 class Logged(Ref):
