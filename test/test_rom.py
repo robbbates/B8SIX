@@ -15,7 +15,7 @@ from board import Board
 
 BIT = 48
 random.seed(6)
-rom = open(os.path.join(HERE, '..', 'rom', 'lite.bin'), 'rb').read()
+rom = open(os.path.join(HERE, '..', 'rom', 'b8script', 'b8script.bin'), 'rb').read()
 coming, text, state = [], '', dict(at=None, byte=0, n=0)            # coming: (cycle, level) for each change of the line
 
 
@@ -51,7 +51,7 @@ def run(until, limit):
 
 
 def type_in(words):
-    t = board.cycles + 4000              # (N clears the variables first, and for 1.4 ms nobody listens)
+    t = board.cycles + 4000              # (nobody is as quick as the prompt)
     for c in words:
         for bit in [0] + [ord(c) >> i & 1 for i in range(8)] + [1]:
             coming.append((t, bit))
@@ -59,12 +59,13 @@ def type_in(words):
 
 
 run('\r\n>', 50000)
-type_in('N')
-run('N\r\n', 20000)
-program = '[F:1>(:1-F*0)]7F#" "$100 7/#"/M/J"$#'
-type_in(program + '\x1b')
-run('\r\n>', 60000)
-type_in('G')
+type_in('\x12')
+for _ in range(9000):
+    board.cycle()
+program = '[F:1>(:1-F*0)]7F#" "$100~7/#"/;"$#'
+type_in(program + '\x1a')
+run('\r\n>', 90000)
+type_in('\x07')
 got = run('\r\n>', 200000)
-assert got == 'G\r\n5040 2\r\n14\r\n>', got
-print(f'on the fuses, {board.cycles} cycles: {program}  gives {got[3:-3]!r}')
+assert got == '\r\n5040 -2\r\n-14\r\n>', got
+print(f'on the fuses, {board.cycles} cycles: {program}  gives {got[2:-3]!r}')

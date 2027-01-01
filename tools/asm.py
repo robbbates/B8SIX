@@ -566,7 +566,7 @@ def lay_out(pieces, dice, sooner):
     def place_fixed(p):
         """A piece that has to stand where it stands. All of it, or as much as goes, and a JMP to the rest."""
         kept.difference_update({(p.segment, p.fixed), (p.segment, p.fixed + 1)})
-        for n in range(len(p.items), -1, -1):
+        for n in range(len(p.items), len(p.items) - 1 if p.whole else -1, -1):
             # a jump with a condition, to a place that isn't known yet, would be in the way of that place later: there are many slots
             known = {i['label'] for i in p.items[:n]} | set(where)
             if any(i.get('jump') not in (None, 'JMP') and i['to'] not in known for i in p.items[:n]):
@@ -730,6 +730,8 @@ def name_of(rom, at):
 def main():
     path = sys.argv[1]
     image, used, placed, where, home = assemble(path)
+    if image[:2] != b'\x60\x60':
+        raise Error('a ROM bank has to begin with two NOPs: PC and CTL can come out of a reset a cycle apart')
     base = path[:-4]
     open(base + '.bin', 'wb').write(image)
     text_of = dict(source(path))

@@ -75,6 +75,10 @@ s.rest(900000);
 // errors: the letter, and how far it is from the program's first character
 const fails = (program, want) => { s.load(program); check(`${program}   ${want}`, does(GO).split('|')[2], want); };
 fails('1 0/', 'Z3'); fails('1;;', 's2'); fails('AB', 'U0'); fails('[A 1(1:1-)B]A', 'U10'); fails('0(', 'N1'); fails('0(1]', 'N1'); fails('"abc', 'Q0');
-fails('[! ]', 'W1'); fails('}', 'r0'); fails('1:1(:1)', 'S5'); fails('[F F]F', 'R3'); fails('5000_', 'H4'); fails('1 8192!', 'O6'); fails('[0#" "$#]12 0/', '90 4');
+fails('[! ]', 'W1'); fails('}', 'r0'); fails('1:1(:1)', 'S5'); fails('[F F]F', 'R3'); fails('5000_', 'H4'); fails('1 8192!', 'O6');
+s.load('[0#" "$#]12 0/'); check('the error event gets the letter (Z is 90), and the address of the character', does(GO), '|90 14|>');
+s.load('[1 1]0?#'); s.type(GO); s.rest(50000); check('the break event, and the ? is done again', does(CTRLC) + does('A'), '65|>');
+s.load('[1 0]0?#'); s.type(GO); s.rest(50000); check('or the program ends', does(CTRLC), '|>');
+s.load('[2"bye"$]1 0/'); check('the end event runs after an error, too', does(GO), '||Z12bye|>');
 console.log(`bad: ${bad}`);
 process.exit(bad ? 1 : 0);

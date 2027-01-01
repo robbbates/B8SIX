@@ -6,6 +6,7 @@ DISP   = 1                  ; page 1: where a character's high nibble leads
 PUNCT  = 2                  ; page 2: where the low nibble leads, for a space to /
 DIGITS = 3                  ; page 3: the same for 0 to ?
 
+.whole
 .at 0                       ; reset comes here. The PC and CTL may wake up a cycle apart, so the first two bytes must be NOPs
         NOP
         NOP
