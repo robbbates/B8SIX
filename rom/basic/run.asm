@@ -230,6 +230,8 @@ RETURN: DOWN2 RL,RH,ERRRG
         STA X
         LDA [15]
         STA Y
+        LDA #0              ; behind ON n GOSUB there may be more numbers and commas. ON3 skips them
+        STA T0
         LDA #4
         JMP GOBACK
 GOBACK: STA SL              ; back to I, in the line of Y and X. (Between two statements S is empty, so SL is 0, and free for a moment)
@@ -244,20 +246,6 @@ GOBACK: STA SL              ; back to I, in the line of Y and X. (Between two st
         STA SL
         LDA X
         JMP FETCH
-.slot ADVR,4,LDA r
-        JMP RTSKIP
-RTSKIP: LDA C1              ; behind ON n GOSUB there may be more numbers and commas
-        JZ DONE
-        CLC
-        ADC #13
-        JNZ RTS1
-        LDA C0
-        CLC
-        ADC #6
-        JC DONE             ; 3A
-RTS1:   LDA #4
-        JMP ADV
-
 ; FIND looks for the line with the number T. It goes on at .slot FINDR,n,LDA r, without a carry if there is one.
 ; Y and X are its row, and C the one before. If there is none, the carry is on, and Y and X are the one that it would stand before. I is lost
 .segment 5
@@ -346,9 +334,20 @@ ON2:    LDA #7
         JMP ADV
 .slot ADVR,7,LDA r
         JMP ON3
-ON3:    LDA C1
+.slot ADVR,4,LDA r
+        JMP ON3
+ON3:    LDA C1              ; the list ends at the end of the line, or at ELSE, or at a :
         JZ DONE
-        IS 14,4,ON2
+        CLC
+        ADC #8
+        JC DONE
+        ADC #5
+        JNZ ON4
+        LDA C0
+        CLC
+        ADC #6
+        JC DONE
+ON4:    IS 14,4,ON2
         JMP ON1
 
 ; ---- LET and FOR --------------------------------------------------------------------------------------------------------------------------------

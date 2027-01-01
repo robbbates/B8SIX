@@ -55,9 +55,9 @@ NAME4:  IS 14,12,NAME6      ; $
         CLC
         ADC #1
         JZ NAME5
-        ADC #13
+        ADC #11
         JC ERRSN            ; (4 and more)
-        ADC #12             ; (14 to 17 and 12 are 10 to 13, and 16)
+        ADC #14             ; (12 to 15 become 10 to 13)
         JMP NAME5A
 NAME5:  LDA #14
 NAME5A: STA T0
@@ -390,6 +390,7 @@ ASSIGN: STA X
         JNZ ERRTM
         LDA SL
         JZ AS1
+        LDA #0
 AS0:    STA SH              ; a string: SH is 0 for a moment
         STA T0
 AS1:    LDA #0

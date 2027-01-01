@@ -296,11 +296,11 @@ PL2:    LDA T1
         UP T1
 PL5:    PLNEXT
         JMP PL1
-PL3:    ROW Z,T1,T0
+PL3:    PLNEXT
+PL4:    ROW Z,T1,T0
         LDA #0
         STA [A0]
         STA [B0]
-        PLNEXT
         ROW5
         LDA IL
         STA [0]
@@ -311,8 +311,11 @@ PL3:    ROW Z,T1,T0
         LDA T2
         STA [3]
         JMP PACKIT
-PLEND:  LDA #0
-        JMP CLEAR
+PLEND:  LDA T0              ; the last line may end without a CR. Then we come here once more
+        JNZ PL4
+        LDA T1
+        JNZ PL4
+        JMP CLEAR           ; (A is 0)
 
 ; ---- a line is packed, from page 0 to page 7 ------------------------------------------------------------------------------------------------------
 ; Spaces go, and a word becomes one character from 80 on. Not between quotes, and not behind REM.

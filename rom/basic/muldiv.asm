@@ -281,6 +281,7 @@ LN3:    LDA X
         STA T1
         LDA #0
         STA T2
+        STA T3
         JMP ISNUM
 .slot FUN,14,LDA [c]
         JMP ASC
@@ -292,6 +293,7 @@ ASC:    ROW T2,T1,T0
         STA T1
         LDA #0
         STA T2
+        STA T3
         JMP ISNUM
 
 ; LEFT$(a$,n), MID$(a$,i,n) and a$ + b$. T is the last one, and the others are on S. The string is copied from its first character on, and

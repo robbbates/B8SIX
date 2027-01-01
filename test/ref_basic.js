@@ -16,9 +16,9 @@ function split(line) {
   while (i < line.length) {
     if (line[i] === ' ') { i++; continue; }
     if (line[i] === '"') { let j = line.indexOf('"', i + 1); if (j < 0) j = line.length; out.push({ s: line.slice(i + 1, j) }); i = j + 1; continue; }
-    const rest = line.slice(i).replace(/ /g, '').toUpperCase(), word = WORDS.find(w => rest.startsWith(w));
+    const rest = line.slice(i).toUpperCase(), word = WORDS.find(w => rest.startsWith(w));
     if (word) {
-      for (let n = word.length; n; i++) if (line[i] !== ' ') n--;
+      i += word.length;
       out.push({ w: word });
       if (word === 'REM') return out;
       if (word === 'DATA') { out.push({ data: line.slice(i) }); return out; }
