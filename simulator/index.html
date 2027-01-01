@@ -8,6 +8,7 @@
 :root { --bg: #e3f2ff; --bg2: #c4e3ff; --ink: #0d2f5c; --soft: #41658f; --line: #a9d0f5; --panel: #ffffff; --screen: #0a2a66; --glow: #e6f5ff; --key: #1b7cf0; --keydeep: #0f57b4; --keyink: #ffffff; --sun: #ffd23f; --sundeep: #d69a00; --sunink: #3b2a00; }
 @media (prefers-color-scheme: dark) { :root { --bg: #0c2a58; --bg2: #123a78; --ink: #e8f4ff; --soft: #a6c8ee; --line: #2c5c9f; --panel: #16407f; --screen: #061a41; --key: #3f97ff; --keydeep: #1a62c2; } }
 * { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: linear-gradient(var(--bg2), var(--bg) 340px) no-repeat var(--bg); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
 main { max-width: 1160px; margin: 0 auto; padding: 18px 16px 48px; display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 18px 28px; }
 header { grid-column: 1 / -1; }
@@ -51,7 +52,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 #toggles input:focus-visible { outline: 3px solid var(--key); }
 .small { font-size: 14px; color: var(--soft); margin: 0; }
 @media (max-width: 860px), (pointer: coarse) { #pad { display: flex; } #board { display: inline-block; } }
-@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 10px 40px; } #frame { padding: 6px; border-width: 3px; border-radius: 12px; } h1 { font-size: 28px; } header p { font-size: 14px; } }
+@media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); padding: 12px 6px 40px; } #frame { padding: 6px 3px; border-width: 3px; border-radius: 12px; } h1 { font-size: 28px; } header p { font-size: 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 </head>
@@ -208,12 +209,9 @@ const $ = id => document.getElementById(id);
 
 // ---- the terminal: 80 by 24, and the few ANSI codes that the programs use
 const COLS = 80, ROWS = 24;
-let cells, x, y, code, cursor, dirty, wide, tall;
-// On a phone 80 columns would be too small to read. So there the screen is only as wide and as high as what has been printed
+let cells, x, y, code, cursor, dirty;
 const small = matchMedia('(max-width: 860px)');
-const columns = () => small.matches ? [32, 40, 48, 64, 80].find(n => n >= wide) : COLS;
-const rows = () => small.matches ? Math.min(ROWS, Math.max(10, tall)) : ROWS;
-function wipe() { cells = Array.from({ length: ROWS }, () => Array(COLS).fill(' ')); x = y = 0; code = null; cursor = true; dirty = true; wide = tall = 0; fit(); }
+function wipe() { cells = Array.from({ length: ROWS }, () => Array(COLS).fill(' ')); x = y = 0; code = null; cursor = true; dirty = true; }
 function show(c) {
   dirty = true;
   if (code !== null) {
@@ -230,23 +228,24 @@ function show(c) {
   if (c === '\r') x = 0;
   else if (c === '\n') down();
   else if (c === '\b') x = Math.max(0, x - 1);
-  else if (c >= ' ' && c < '\x7f') { if (x === COLS) { x = 0; down(); } cells[y][x++] = c; if (c !== ' ' && (x > wide || y >= tall)) { const before = columns() * 100 + rows(); wide = Math.max(wide, x); tall = Math.max(tall, y + 1); if (columns() * 100 + rows() !== before) fit(); } }
+  else if (c >= ' ' && c < '\x7f') { if (x === COLS) { x = 0; down(); } cells[y][x++] = c; }
 }
 function down() { if (y < ROWS - 1) y++; else { cells.shift(); cells.push(Array(COLS).fill(' ')); } }
 const safe = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function draw() {
   if (!dirty) return; dirty = false;
-  $('screen').innerHTML = cells.slice(0, rows()).map((r, i) => {
-    const s = r.join('').slice(0, columns()); if (i !== y || !cursor) return safe(s);
-    const at = Math.min(x, columns() - 1); return safe(s.slice(0, at)) + '<b>' + safe(s[at]) + '</b>' + safe(s.slice(at + 1));
+  $('screen').innerHTML = cells.map((r, i) => {
+    const s = r.join(''); if (i !== y || !cursor) return safe(s);
+    const at = Math.min(x, COLS - 1); return safe(s.slice(0, at)) + '<b>' + safe(s[at]) + '</b>' + safe(s.slice(at + 1));
   }).join('\n');
 }
+// The screen always has 80 by 24 characters. Only their size depends on the window, and not on what is printed
 function fit() {
-  const e = $('screen'), w = $('frame').clientWidth - 2 * parseFloat(getComputedStyle($('frame')).paddingLeft), n = columns();
+  const e = $('screen'), w = $('frame').clientWidth - 2 * parseFloat(getComputedStyle($('frame')).paddingLeft);
   e.style.fontSize = '10px';
-  const probe = document.createElement('span'); probe.textContent = '0'.repeat(n); e.append(probe);
+  const probe = document.createElement('span'); probe.textContent = '0'.repeat(COLS); e.append(probe);
   let size = Math.min(17, 10 * w / probe.getBoundingClientRect().width); probe.remove();
-  if (small.matches) size = Math.max(7, Math.min(size, (innerHeight - $('pad').offsetHeight - 50) / rows() / 1.25));        // the screen and the keys together
+  if (small.matches) size = Math.min(size, (innerHeight - $('pad').offsetHeight - 50) / ROWS / 1.25);        // the screen and the keys together
   e.style.fontSize = Math.floor(size * 20) / 20 + 'px'; dirty = true;
 }
 
