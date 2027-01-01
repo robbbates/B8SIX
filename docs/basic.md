@@ -119,11 +119,11 @@ Decimals, `^`, `SQR`, `SIN` and their family, `DEF FN`, `RANDOMIZE` (leave the l
 
 Twelve were written for it. They are in [`rom/basic/programs/`](../rom/basic/programs), and [the page](https://robbbates.github.io/B8SIX/simulator/index.html) types them in: a number to guess, matches, a moon lander, hangman, tic-tac-toe, a road to stay on, a maze, 256 rules, the tower of Hanoi, a calendar, 50 digits of e, and the Mandelbrot set.
 
-**The games from David Ahl's books** are in [VMH11's repository](https://github.com/robbbates/VMH11/tree/main/banks/languages/basic/ahl), 98 of them. Nothing was changed in them, and random answers were typed in. These 44 ran without an error, to their end or for as long as the test lasted. Nobody has played them through here, so that is all it says:
+**44 games from David Ahl's *BASIC Computer Games*** of 1978 are on the page too, and in [`rom/basic/ahl/`](../rom/basic/ahl/README.md): Hamurabi, Hurkle, Bagels, Gomoko, Acey Ducey and many more. 33 of them are as they were printed. In the other 11 some lines had to be changed for whole numbers, and that page lists them. Answer in capitals.
 
-ACEYDUCY, BAGELS, BATNUM, BATTLE, BOMBARD, BOMBSAWY, BOWLING, BOXING, BUZZWORD, CALENDAR, CHANGE, CHEMIST, CHOMP, COMBAT, CUBE, DIAMOND, DICE, EVENWIN2, EVENWINS, GOMOKO, HAMURABI, HELLO, HILO, HORSRACE, HURKLE, LETTER, LIFE2, LITQUIZ, MATCHES, MATHDICE, NAME, NICOMA, ONECHECK, PIZZA, QUEEN, REVERSE, ROCKSCIS, SLALOM, SLOTS, STARS, SYNONYM, TICTAC2, TRAP, WORD.
+[VMH11's repository](https://github.com/robbbates/VMH11/tree/main/banks/languages/basic/ahl) has 98 of Ahl's games. Most of the others want decimals, `SQR`, `SIN` or `DEF FN`, or they are too long.
 
-Where they reckon with a division's decimals, they now reckon with its whole part, and a game can be a little different for that. Most of the others want decimals, `SQR`, `SIN` or `DEF FN`, or they are too long.
+**If you type in an old listing,** look at every `/`. `IF B/2=INT(B/2)` asks if B is even, and here it is always true. Write `IF B=B/2*2`. And a sum must not go past 32767 on its way, for nobody says so.
 
 ## How long things take
 
@@ -163,7 +163,7 @@ Where they reckon with a division's decimals, they now reckon with its whole par
 
 ## How it was tested
 
-`node test/test_basic.js` types each program into the model of the machine, runs it, and compares what is printed with [`test/ref_basic.js`](../test/ref_basic.js), character by character. That is a second BASIC, in JavaScript, which was written from this page and not from the ROM. So where the two agree, either the page is right or the same mistake was made twice. There are small programs for each statement and each error, 60 programs of random expressions, and the twelve programs with typed answers. Another part does by hand what has no reference: the editor's keys, Ctrl-R, Ctrl-C, and a memory that is full.
+`node test/test_basic.js` types each program into the model of the machine, runs it, and compares what is printed with [`test/ref_basic.js`](../test/ref_basic.js), character by character. That is a second BASIC, in JavaScript, which was written from this page and not from the ROM. So where the two agree, either the page is right or the same mistake was made twice. There are small programs for each statement and each error, 60 programs of random expressions, the twelve programs with typed answers, and two rounds of each of Ahl's games. Another part does by hand what has no reference: the editor's keys, Ctrl-R, Ctrl-C, and a memory that is full.
 
 `python3 test/test_rom.py 1` runs one program on the four GALs' fuses, in half a minute.
 

@@ -56,6 +56,9 @@ const SMALL = {
 const programs = path.join(__dirname, '..', 'rom', 'basic', 'programs.json');
 const cases = Object.entries(SMALL).map(([name, [text, answers]]) => ({ name, text, answers: answers || [] }));
 if (fs.existsSync(programs)) for (const p of JSON.parse(fs.readFileSync(programs))) (p.test || []).forEach((answers, i) => cases.push({ name: `${p.name} ${i + 1}`, text: fs.readFileSync(path.join(path.dirname(programs), p.file), 'utf8'), answers, seed: 1000 * i + 7 }));
+// David Ahl's games, two rounds of each. rom/basic/ahl/README.md says how these answers came about
+const ahl = path.join(path.dirname(programs), 'ahl');
+for (const { game, seed, answers } of JSON.parse(fs.readFileSync(path.join(ahl, 'answers.json')))) cases.push({ name: `ahl ${game} ${seed}`, text: fs.readFileSync(path.join(ahl, game + '.BAS'), 'latin1'), answers, seed });
 
 // And expressions that nobody has thought of: whatever comes out of a random choice. Lines that the reference calls an error are left out
 function nobodys(seed) {
@@ -138,8 +141,9 @@ const queue = all.map((c, i) => i).filter(i => all[i].name.includes(wanted));
 if (process.argv[2] === 'part') {
   process.on('message', i => {
     const c = all[i]; let wrong = null, note = '';
+    const seen = t => t.replace(/[\0\x07]/g, '');           // without the characters that print nothing: some of Ahl's games have them
     try {
-      if (c.kind === 'program') { const got = onTheRom(c), want = inTheReference(c); if (got !== want) { let k = 0; while (got[k] === want[k]) k++; wrong = `at character ${k}\n  the ROM:       ${JSON.stringify(got.slice(Math.max(0, k - 60), k + 60))}\n  the reference: ${JSON.stringify(want.slice(Math.max(0, k - 60), k + 60))}`; } }
+      if (c.kind === 'program') { const got = seen(onTheRom(c)), want = seen(inTheReference(c)); if (got !== want) { let k = 0; while (got[k] === want[k]) k++; wrong = `at character ${k}\n  the ROM:       ${JSON.stringify(got.slice(Math.max(0, k - 60), k + 60))}\n  the reference: ${JSON.stringify(want.slice(Math.max(0, k - 60), k + 60))}`; } }
       else { const s = new Session(); s.until('>'); const ok = BY_HAND[c.name](s); if (!ok) wrong = JSON.stringify(s.text.slice(-300)); else if (ok > 1) note = ` (at most ${ok} times)`; }
     } catch (e) { wrong = e.stack.slice(0, 600); }
     process.send({ i, wrong, note });

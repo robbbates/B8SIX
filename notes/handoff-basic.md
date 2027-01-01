@@ -24,3 +24,7 @@ So whenever there was room, the question was which word lets most of Ahl's 98 ga
 - 913 bytes of 8,192 are empty, but hardly any of them can be used: with more than about 6,520 bytes of source, `tools/fit.py` finds no place. It is 6,499 now. To put something in, take something out.
 - Known, and left as it is: `LIST` shows one space too many behind `REM`. `/`, a `-` in front and the functions don't look whether they get a number. `RESET` forgets the program; to keep it would take about 20 bytes.
 - Ideas, if something goes out: `NEXT` without a name, `RIGHT$`, an answer in small letters for a number.
+
+## Ahl's 44 games, later on the same day
+
+They are in `rom/basic/ahl/`, and its `README.md` lists each line that was changed. "Ran without an error on random answers" had not been enough: 9 of the 44 did not play right in whole numbers, and two more had a fault of 1978. What found them: a small program for each game that gives sensible answers, and the same answers and dice for VMH11's `tools/ref_basic.py` with the original listing. (Its `RND` has to be B8SIX's for that: `x = x * 25173 + 13849`.) To add another game, do the same. `answers.json` has two rounds of each for `test/test_basic.js`.
