@@ -63,3 +63,28 @@ With 2.2k the rows need 129 ns: too late. So 3.072 MHz with nothing changed, or 
 ## How far is that from VMH11?
 
 BUS is no step towards it: the machine stays 4 bits, one cycle, no instruction register, a line that is counted. It is twice as fast, with a way out of 8K. The UART and the 8 bits are steps towards it, and bad ones: 8 chips for the UART, 9 or more for both, and then it is a VMH11 with a column in every instruction and a PC of 10 bits. **Whoever wants wishes 1 to 3 wants VMH11.** If six chips is the point, leave it at six, and give the board the socket.
+
+## Checked afterwards, 1 January 2027, in another session
+
+**BUS works, as far as logic goes.** The equations above and the changed ALU ran as fuses in a copy of `test/test_gals.py`: 60,518 random instructions after 112 resets, 189 of them changed the ROM bank. They agree with the instruction set, and nobody talked at once. The timing comes out the same when it is counted again.
+
+What has to be added:
+
+- **The ROMs of today don't run with BUS in its socket.** B8Script stores into register 15 at 32 places, and BASIC at 21. Each of them would jump into another ROM bank. So they need another register there first, and the assembler has to refuse `STA 15`. It is a byte of RAM less for each, or a change in what goes where.
+- **3.6864 MHz is tight.** 12 ns are left, the row has 13, and BUS has to be off 14 ns before the RAM wakes up. At an oscillator of 60% it fails. At 3.072 MHz there are 36 ns left and the rows can stay at 2.2k, but 38,400 is then the fastest baud rate of the usual ones.
+- **It does help with data from the ROM,** if not by itself. A character costs 4.7 bytes as `.text` is now. With 13 empty ROM banks in reach that is some 20,000 characters: most of the 43 B8Script programs (25,584) could be in the ROM, with a menu. No card, and nothing to paste.
+- **It takes the ALU's one free pin,** and the SD card of [`sd-card.md`](sd-card.md) wants the same one. It is one or the other, as both stand now.
+
+**"The UART can't come alone" is true of a TL16C550C, and not of every UART.** A MAX3100 has no data bus. It is spoken to over four wires, like an SD card: 14 pins, DIP, 5 V, 8 characters wait in it, up to 230,400 baud from a crystal of its own.
+
+| It wants | From |
+|---|---|
+| Data in | TX, by `OUT`. That pin is free then |
+| Data out | To RX, by `JRH`. Free as well |
+| Clock | B11, as for the SD card |
+| Select | Low only if B10 and B12 are both 0: two diodes and a resistor |
+
+- **No GAL changes at all,** and it could be a socket with a jumper.
+- **Counted on paper:** 16 bits at 3 to 6 cycles, so some 60 to 110 cycles for a character, and not 480. At 115,200 baud a full screen takes a sixth of a second, and not half a second. No key is lost as long as the program looks once in eight keys.
+- **Not solved:** every `SEG` between segments 0 and 2 is a clock for it. The assembler would have to lead the others round, or the select needs something better. What it does after fewer than 16 clocks is not looked up. And nothing was simulated.
+- It costs about 20 dollars, and does nothing for the code, for speed, or for data.
