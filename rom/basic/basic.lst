@@ -1,0 +1,7887 @@
+; Made by tools/asm.py. Segment:address, the byte, the instruction, and the comment of the line it is from.
+; (2nd of 0:123) is the second byte of the jump at 0:123. It stands in the page that is jumped to, and is in the way of nobody.
+; A JMP with nothing behind it was put in by the assembler: a piece goes on elsewhere, or a jump comes in from another segment.
+0:000  60  NOP
+0:001  60  NOP
+0:002  6F  SEG 7      -> SETUP
+0:003  9E    (2nd of 0:202)
+0:004  E3  JMP GOBACK
+0:005  F6    (2nd of 0:204)
+0:006  E0  JMP ST1
+0:007  76    (2nd of 0:306)
+PROMPT.from0:
+0:008  6B  SEG 5      -> PROMPT    ; that was a line without a number
+ERRSN.from0:
+0:009  69  SEG 4      -> ERRSN
+0:00A  E0  JMP ST1
+0:00B  76    (2nd of 0:00A)
+ERRRG.from0:
+0:00C  69  SEG 4      -> ERRRG
+0:00D  76    (2nd of 0:10C)
+0:00E  A9    (2nd of 0:20D)
+0:00F  9E    (2nd of 0:10E)
+0:010  E0  JMP FETCH
+0:011  5C    (2nd of 0:010)
+0:012  E0  JMP ADV
+0:013  9E    (2nd of 0:012)
+on97:
+0:014  02  LDA [2]
+0:015  56  STA 6
+0:016  2F  LDA #15
+0:017  5E  STA 14
+0:018  E0  JMP FETCH               ; (A is 15)
+0:019  5C    (2nd of 0:318)
+RDLINE:
+0:01A  26  LDA #6                  ; no comma: the next line with DATA
+0:01B  50  STA 0                   ; no comma: the next line with DATA
+0:01C  7A  LDM 10                  ; no comma: the next line with DATA
+0:01D  7A  LDM 10                  ; no comma: the next line with DATA
+0:01E  70  LDM 0                   ; no comma: the next line with DATA
+0:01F  04  LDA [4]
+0:020  53  STA 3
+0:021  05  LDA [5]
+0:022  57  STA 7
+0:023  21  LDA #1
+0:024  5A  STA 10
+0:025  7A  LDM 10
+0:026  77  LDM 7
+0:027  73  LDM 3
+0:028  20  LDA #0
+0:029  5A  STA 10
+0:02A  04  LDA [4]
+0:02B  53  STA 3
+0:02C  05  LDA [5]
+0:02D  57  STA 7
+0:02E  E8  JNZ RDL1
+0:02F  33    (2nd of 0:02E)
+0:030  13  LDA 3
+0:031  E5  JZ ERROD.from0
+by210:
+0:032  E2  JMP FE1
+RDL1:
+0:033  7A  LDM 10
+0:034  7A  LDM 10
+0:035  70  LDM 0
+0:036  13  LDA 3
+0:037  44  STA [4]
+0:038  17  LDA 7
+0:039  45  STA [5]
+0:03A  21  LDA #1
+0:03B  5A  STA 10
+0:03C  7A  LDM 10
+0:03D  77  LDM 7
+0:03E  73  LDM 3
+0:03F  20  LDA #0
+0:040  5A  STA 10
+0:041  06  LDA [6]
+0:042  54  STA 4
+0:043  07  LDA [7]
+0:044  55  STA 5
+0:045  08  LDA [8]
+0:046  56  STA 6
+0:047  E3  JMP RDFET
+0:048  9E    (2nd of 0:147)
+on96:
+0:049  64  CLC
+0:04A  AE  ADC #14
+0:04B  E8  JNZ IN7
+0:04C  85    (2nd of 0:14B)
+0:04D  1C  LDA 12
+0:04E  64  CLC
+0:04F  A4  ADC #4
+0:050  E8  JNZ IN7
+0:051  85    (2nd of 0:050)
+0:052  21  LDA #1
+0:053  47  STA [7]
+0:054  14  LDA 4
+0:055  44  STA [4]
+0:056  15  LDA 5
+0:057  45  STA [5]
+IN7:
+0:058  00  LDA [0]
+0:059  54  STA 4
+0:05A  01  LDA [1]
+0:05B  55  STA 5
+0:05C  E0  JMP on97
+0:05D  41    (2nd of 0:05C)
+0:05E  9E    (2nd of 0:25D)
+by344:
+0:05F  E1  JMP STLET               ; (A is 0 for 8, 1 for 9 and 2 for A)
+0:061  5C    (2nd of 0:360)
+0:063  E1  JMP DONE
+0:064  D8    (2nd of 0:163)
+on86:
+0:065  FC  JRL STLOOK
+0:066  4C    (2nd of 0:065)
+ST1:
+0:067  1D  LDA 13
+0:068  64  CLC
+0:069  A8  ADC #8
+0:06A  F4  JNC STLET               ; (A is 0 for 8, 1 for 9 and 2 for A)
+0:06B  F5    (2nd of 0:06A)
+0:06C  EA  JNZ ST9
+0:06D  5C    (2nd of 0:26C)
+0:06E  EE  JMX 2,12
+IN6:
+0:06F  1B  LDA 11
+0:070  64  CLC
+0:071  AF  ADC #15
+0:072  5B  STA 11
+0:073  F0  JC done.380
+0:074  87    (2nd of 0:073)
+0:075  1F  LDA 15
+0:076  AF  ADC #15
+0:077  5F  STA 15
+done.380:
+0:078  7A  LDM 10
+0:079  7F  LDM 15
+0:07A  7B  LDM 11
+0:07B  24  LDA #4
+0:07C  53  STA 3
+0:07D  7A  LDM 10
+0:07E  7A  LDM 10
+0:07F  73  LDM 3
+0:080  07  LDA [7]
+0:081  64  CLC
+0:082  AE  ADC #14
+0:083  E5  JZ RDAWAY
+0:084  9E    (2nd of 0:183)
+0:085  20  LDA #0
+0:086  47  STA [7]
+0:087  1D  LDA 13
+0:088  E0  JMP on96
+0:089  94    (2nd of 0:088)
+0:08A  E0  JMP ADV
+0:08B  9E    (2nd of 0:38A)
+0:08C  9E    (2nd of 0:18B)
+ENDLINE:
+0:08D  7A  LDM 10
+0:08E  7A  LDM 10
+0:08F  7A  LDM 10
+0:090  61  INM
+0:091  00  LDA [0]
+0:092  53  STA 3
+0:093  01  LDA [1]
+0:094  57  STA 7
+0:095  E8  JNZ NEXTLINE
+0:096  A9    (2nd of 0:095)
+0:097  13  LDA 3
+0:098  E4  JZ PROMPT.from0         ; that was a line without a number
+0:099  80    (2nd of 0:098)
+NEXTLINE:
+0:09A  21  LDA #1                  ; the line behind the one in Y and X
+0:09B  5A  STA 10                  ; the line behind the one in Y and X
+0:09C  7A  LDM 10                  ; the line behind the one in Y and X
+0:09D  77  LDM 7                   ; the line behind the one in Y and X
+0:09E  73  LDM 3                   ; the line behind the one in Y and X
+0:09F  20  LDA #0                  ; the line behind the one in Y and X
+0:0A0  5A  STA 10                  ; the line behind the one in Y and X
+0:0A1  04  LDA [4]
+0:0A2  53  STA 3
+0:0A3  05  LDA [5]
+0:0A4  57  STA 7
+0:0A5  E8  JNZ GOLINE
+0:0A6  AA    (2nd of 0:2A5)
+0:0A7  13  LDA 3
+0:0A8  E4  JZ PROMPT.from0         ; there is none
+0:0A9  80    (2nd of 0:0A8)
+GOLINE:
+0:0AA  7A  LDM 10                  ; the line in Y and X
+0:0AB  7A  LDM 10                  ; the line in Y and X
+0:0AC  7A  LDM 10                  ; the line in Y and X
+0:0AD  61  INM                     ; the line in Y and X
+0:0AE  13  LDA 3
+0:0AF  40  STA [0]
+0:0B0  17  LDA 7
+0:0B1  41  STA [1]
+0:0B2  07  LDA [7]
+0:0B3  5C  STA 12
+0:0B4  21  LDA #1
+0:0B5  5A  STA 10
+0:0B6  7A  LDM 10
+0:0B7  77  LDM 7
+0:0B8  73  LDM 3
+0:0B9  20  LDA #0
+0:0BA  5A  STA 10
+0:0BB  06  LDA [6]
+0:0BC  54  STA 4
+0:0BD  07  LDA [7]
+0:0BE  55  STA 5
+0:0BF  08  LDA [8]
+0:0C0  56  STA 6
+0:0C1  1C  LDA 12                  ; STATE, or LISTLINE
+0:0C2  E0  JMP FETCH
+0:0C3  5C    (2nd of 0:0C2)
+STLOOK:
+0:0C4  6C  SEG 2      -> POLLED
+FETCH:
+0:0C5  53  STA 3
+FET:
+0:0C6  76  LDM 6
+0:0C7  75  LDM 5
+0:0C8  74  LDM 4
+0:0C9  16  LDA 6
+0:0CA  64  CLC
+0:0CB  A8  ADC #8
+0:0CC  F0  JC FE1
+0:0CD  23    (2nd of 0:0CC)
+0:0CE  0A  LDA [10]
+0:0CF  5C  STA 12
+0:0D0  0B  LDA [11]
+0:0D1  5D  STA 13
+0:0D2  EF  JMX 3,3
+0:0D3  D8    (2nd of 0:3D2)
+0:0D4  A1    (2nd of 0:1D3)
+0:0D5  C0    (2nd of 0:2D4)
+0:0D9  A1    (2nd of 0:1D8)
+0:0DA  90    (2nd of 0:1D9)
+0:0DD  90    (2nd of 0:1DC)
+0:0DE  9E    (2nd of 0:1DD)
+0:0DF  E0  JMP ADV
+0:0E0  9E    (2nd of 0:0DF)
+0:0E1  9E    (2nd of 0:2E0)
+0:0E3  E0  JMP ADV
+0:0E4  9E    (2nd of 0:0E3)
+0:0E5  9E    (2nd of 0:2E4)
+0:0E6  9E    (2nd of 0:2E5)
+0:0E7  5C    (2nd of 0:3E6)
+0:0E8  9E    (2nd of 0:1E7)
+ADV:
+0:0E9  53  STA 3
+0:0EA  14  LDA 4
+0:0EB  64  CLC
+0:0EC  A1  ADC #1
+0:0ED  54  STA 4
+0:0EE  F4  JNC FET
+0:0EF  6C    (2nd of 0:0EE)
+0:0F0  15  LDA 5
+0:0F1  A0  ADC #0
+0:0F2  55  STA 5
+0:0F3  F4  JNC FET
+0:0F4  6C    (2nd of 0:0F3)
+0:0F5  16  LDA 6
+0:0F6  A0  ADC #0
+0:0F7  56  STA 6
+0:0F8  64  CLC
+0:0F9  A9  ADC #9                  ; page 7 is left out
+0:0FA  E8  JNZ FET
+0:0FB  6C    (2nd of 0:0FA)
+0:0FC  28  LDA #8
+0:0FD  56  STA 6
+0:0FE  E0  JMP FET
+0:0FF  6C    (2nd of 0:0FE)
+0:101  E1  JMP on62
+0:102  D8    (2nd of 0:101)
+IFYES:
+0:103  1D  LDA 13                  ; THEN is 90. Without one a statement may follow at once
+0:104  64  CLC                     ; THEN is 90. Without one a statement may follow at once
+0:105  A7  ADC #7                  ; THEN is 90. Without one a statement may follow at once
+0:106  EB  JNZ STATE               ; THEN is 90. Without one a statement may follow at once
+by171:
+0:107  E3  JMP ENDLINE
+0:108  1C  LDA 12                  ; THEN is 90. Without one a statement may follow at once
+0:109  64  CLC                     ; THEN is 90. Without one a statement may follow at once
+0:10A  A0  ADC #0                  ; THEN is 90. Without one a statement may follow at once
+0:10B  EB  JNZ STATE               ; THEN is 90. Without one a statement may follow at once
+by87:
+0:10C  E0  JMP ST1                 ; a program that looked
+IFTHEN:
+0:10D  26  LDA #6
+0:10E  E0  JMP ADV
+by176:
+0:10F  E1  JMP DONE
+0:110  89    (2nd of 0:10F)
+0:111  6C  SEG 2      -> LS1
+0:112  E0  JMP ADV
+RTSKIP:
+0:113  1D  LDA 13                  ; behind ON n GOSUB there may be more numbers and commas
+0:114  E5  JZ DONE
+0:115  89    (2nd of 0:114)
+0:116  64  CLC
+0:117  AD  ADC #13
+0:118  E9  JNZ RTS1
+0:119  E9    (2nd of 0:118)
+0:11A  1C  LDA 12
+0:11B  64  CLC
+0:11C  A6  ADC #6
+0:11D  F1  JC DONE                 ; 3A
+0:11E  89    (2nd of 0:11D)
+0:11F  E1  JMP on202
+0:120  E9    (2nd of 0:11F)
+0:121  E1  JMP RD1A
+0:122  33    (2nd of 0:121)
+by177:
+0:123  E1  JMP DONE
+0:124  89    (2nd of 0:123)
+0:125  E1  JMP DONE
+0:126  89    (2nd of 0:325)
+ERROD.from0:
+0:128  69  SEG 4      -> ERROD
+on175:
+0:129  1C  LDA 12
+0:12A  64  CLC
+0:12B  A6  ADC #6                  ; 3A
+0:12C  E9  JNZ ERRSN.from0
+0:12D  9D    (2nd of 0:12C)
+0:12E  20  LDA #0
+0:12F  E2  JMP ADV
+0:131  6E  SEG 3      -> NXMORE
+0:132  82    (2nd of 0:031)
+RD1A:
+0:133  1D  LDA 13
+0:134  64  CLC
+0:135  AE  ADC #14
+0:136  E9  JNZ RD1B
+0:137  CA    (2nd of 0:136)
+0:138  1C  LDA 12
+0:139  64  CLC
+0:13A  A4  ADC #4
+0:13B  E9  JNZ RD1B
+0:13C  CA    (2nd of 0:13B)
+RDADV:
+0:13D  2E  LDA #14                 ; behind a comma, or DATA
+0:13E  5E  STA 14                  ; behind a comma, or DATA
+0:13F  E1  JMP on157               ; behind a comma, or DATA
+0:140  A8    (2nd of 0:13F)
+0:141  69  SEG 4      -> NAME3
+0:142  31    (2nd of 0:341)
+0:143  1E    (2nd of 0:342)
+slot263:
+0:144  2D  LDA #13                 ; (the ; behind it)
+0:145  5E  STA 14                  ; (the ; behind it)
+0:146  2F  LDA #15                 ; (the ; behind it)
+0:147  E0  JMP ADV                 ; (the ; behind it)
+on145:
+0:148  7A  LDM 10
+0:149  7A  LDM 10
+0:14A  73  LDM 3
+0:14B  E0  JMP IN7
+0:151  69  SEG 4      -> NAME4
+0:152  26    (2nd of 0:351)
+0:154  E1  JMP slot263
+0:155  44    (2nd of 0:154)
+0:15D  E0  JMP ADV
+on343:
+0:15E  20  LDA #0
+0:15F  6C  SEG 2      -> NAME
+0:160  29    (2nd of 0:05F)
+0:161  69  SEG 4      -> NAME6
+on109:
+IFNO:
+0:162  1D  LDA 13                  ; not true: is there an ELSE?
+0:163  E4  JZ ENDLINE
+0:164  89    (2nd of 0:063)
+0:165  64  CLC
+0:166  A7  ADC #7
+0:167  E9  JNZ IFN1
+0:168  E6    (2nd of 0:167)
+0:169  1C  LDA 12
+0:16A  64  CLC
+0:16B  A9  ADC #9
+0:16C  E5  JZ IFTHEN
+0:16D  D0    (2nd of 0:16C)
+IFN1:
+0:16E  25  LDA #5
+0:16F  E1  JMP on110
+0:170  7E    (2nd of 0:16F)
+0:171  69  SEG 4      -> NAMEEND
+RDAWAY:
+0:172  26  LDA #6
+0:173  50  STA 0
+0:174  7A  LDM 10
+0:175  7A  LDM 10
+0:176  70  LDM 0
+0:177  14  LDA 4
+0:178  40  STA [0]
+0:179  15  LDA 5
+0:17A  41  STA [1]
+0:17B  16  LDA 6
+0:17C  42  STA [2]
+0:17D  24  LDA #4
+0:17E  53  STA 3
+0:17F  E1  JMP on145
+0:180  84    (2nd of 0:17F)
+0:181  6A  SEG 1      -> DIM5
+on154:
+0:182  2F  LDA #15
+0:183  E0  JMP ADV
+0:184  27    (2nd of 0:083)
+on157:
+0:18A  2F  LDA #15                 ; behind a comma, or DATA
+0:18B  E0  JMP ADV                 ; behind a comma, or DATA
+by349:
+0:18D  E3  JMP on62
+0:18E  89    (2nd of 0:28D)
+by247:
+0:18F  E3  JMP IN2
+0:191  6C  SEG 2      -> NAME2
+STLET:
+0:192  64  CLC                     ; below 80: a letter begins a LET. (A is 8 more than the nibble)
+0:193  A4  ADC #4
+0:194  F5  JNC DONE                ; nothing at all, or a second :
+0:195  89    (2nd of 0:194)
+0:196  E1  JMP on343
+0:197  E5    (2nd of 0:196)
+on2:
+DONE:
+0:198  1D  LDA 13
+0:199  E7  JZ ENDLINE
+0:19A  89    (2nd of 0:399)
+0:19B  E1  JMP on174
+0:19C  2A    (2nd of 0:19B)
+0:19D  30    (2nd of 0:39C)
+on202:
+RTS1:
+0:19E  24  LDA #4
+0:19F  E2  JMP ADV
+0:1A0  7C    (2nd of 0:39F)
+0:1A1  6C  SEG 2      -> LT2
+on174:
+0:1A2  64  CLC
+0:1A3  A7  ADC #7                  ; 9
+0:1A4  E5  JZ ENDLINE
+0:1A5  70    (2nd of 0:1A4)
+0:1A6  64  CLC
+0:1A7  A6  ADC #6                  ; 3
+0:1A8  E9  JNZ ERRSN.from0
+0:1A9  9D    (2nd of 0:1A8)
+0:1AA  E1  JMP on175
+0:1AB  92    (2nd of 0:1AA)
+RD1B:
+0:1AC  1D  LDA 13                  ; (the beginning of such a line)
+0:1AD  64  CLC                     ; (the beginning of such a line)
+0:1AE  A6  ADC #6                  ; (the beginning of such a line)
+0:1AF  E1  JMP on144               ; (the beginning of such a line)
+0:1B0  3D    (2nd of 0:1AF)
+0:1B1  E1  JMP on44
+0:1B2  4D    (2nd of 0:1B1)
+IN8:
+0:1B3  1D  LDA 13
+0:1B4  64  CLC
+0:1B5  AE  ADC #14
+0:1B6  E9  JNZ DONE
+0:1B7  F0    (2nd of 0:1B6)
+0:1B8  1C  LDA 12
+0:1B9  64  CLC
+0:1BA  A4  ADC #4
+0:1BB  E9  JNZ DONE
+0:1BC  32    (2nd of 0:1BB)
+0:1BD  2D  LDA #13
+0:1BE  5E  STA 14
+0:1BF  E1  JMP on154
+0:1C0  28    (2nd of 0:1BF)
+0:1C1  6F  SEG 7      -> PR4
+on108:
+0:1C7  E9  JNZ IFYES
+0:1C8  30    (2nd of 0:1C7)
+0:1C9  12  LDA 2
+0:1CA  E9  JNZ IFYES
+0:1CB  30    (2nd of 0:1CA)
+0:1CC  1E  LDA 14
+0:1CD  E9  JNZ IFYES
+0:1CE  30    (2nd of 0:1CD)
+0:1CF  E1  JMP on109               ; not true: is there an ELSE?
+0:1D0  26    (2nd of 0:1CF)
+0:1D1  E1  JMP IN2
+0:1D2  F8    (2nd of 0:1D1)
+on144:
+0:1D3  E8  JNZ RDLINE              ; (the beginning of such a line)
+by354:
+0:1D4  E2  JMP on44
+0:1D5  1C  LDA 12                  ; (the beginning of such a line)
+0:1D6  64  CLC                     ; (the beginning of such a line)
+0:1D7  A0  ADC #0                  ; (the beginning of such a line)
+0:1D8  E8  JNZ RDLINE              ; (the beginning of such a line)
+by172:
+0:1D9  E0  JMP ERRSN.from0
+0:1DA  E1  JMP RDADV
+0:1DB  D3    (2nd of 0:1DA)
+by173:
+0:1DC  E0  JMP ERRSN.from0
+0:1DD  E0  JMP ADV
+0:1DE  E1  JMP DONE
+0:1DF  89    (2nd of 0:1DE)
+0:1E0  AE    (2nd of 0:2DF)
+0:1E1  6B  SEG 5      -> IN4
+on254:
+0:1E2  E5  JZ READDATA
+0:1E3  4F    (2nd of 0:1E2)
+0:1E4  22  LDA #2
+0:1E5  5C  STA 12
+0:1E6  E3  JMP RESTORE
+on110:
+0:1E7  E0  JMP ADV
+0:1E8  E1  JMP ST1
+0:1E9  C0    (2nd of 0:1E8)
+on112:
+0:1EA  0E  LDA [14]
+0:1EB  53  STA 3
+0:1EC  0F  LDA [15]
+0:1ED  57  STA 7
+0:1EE  24  LDA #4
+0:1EF  E3  JMP GOBACK
+0:1F1  E1  JMP IN8
+0:1F2  3B    (2nd of 0:1F1)
+READDATA:
+0:1F4  24  LDA #4
+0:1F5  53  STA 3
+0:1F6  7A  LDM 10
+0:1F7  7A  LDM 10
+0:1F8  73  LDM 3
+0:1F9  22  LDA #2
+0:1FA  47  STA [7]
+0:1FB  2D  LDA #13
+0:1FC  5E  STA 14
+0:1FD  2F  LDA #15
+0:1FE  E2  JMP ADV
+0:1FF  2E    (2nd of 0:3FE)
+on6:
+0:200  6B  SEG 5      -> NEW
+0:201  22  LDA #2
+0:202  E0  JMP ADV                 ; PRINT
+0:203  E3  JMP STATE
+by363:
+0:204  E0  JMP IN6
+0:20B  E2  JMP DONE
+0:20C  36    (2nd of 0:20B)
+0:20D  E0  JMP NEXTLINE
+0:211  23  LDA #3
+0:212  E0  JMP ADV                 ; INPUT
+0:220  46    (2nd of 0:31F)
+0:221  20  LDA #0
+0:222  E3  JMP NAMENEXT            ; LET
+on44:
+0:226  69  SEG 4      -> LT4
+0:227  5A    (2nd of 0:326)
+slot56:
+0:228  25  LDA #5
+0:229  69  SEG 4      -> EQUALS
+0:22B  3E    (2nd of 0:32A)
+0:22C  0E    (2nd of 0:32B)
+on5:
+0:22D  6B  SEG 5      -> CLEAR     ; RUN
+0:22F  E3  JMP NAMENEXT
+0:230  0E    (2nd of 0:12F)
+0:231  20  LDA #0
+0:232  6A  SEG 1      -> EVALNEXT  ; IF
+0:233  BA    (2nd of 0:032)
+0:234  E2  JMP ADV
+0:235  0E    (2nd of 0:234)
+on148:
+0:23B  64  CLC
+0:23C  AE  ADC #14
+0:23D  E6  JZ RESTORED
+0:23E  38    (2nd of 0:23D)
+0:23F  1C  LDA 12
+0:240  6B  SEG 5      -> REST
+0:241  21  LDA #1
+0:242  6A  SEG 1      -> EVALNEXT  ; GOTO
+0:244  39    (2nd of 0:343)
+0:247  82    (2nd of 0:346)
+ST9:
+0:248  64  CLC
+0:249  AE  ADC #14
+0:24A  E7  JZ STA
+0:24C  1C  LDA 12                  ; 90 and more: STOP is 96
+0:24D  64  CLC
+0:24E  AA  ADC #10
+0:24F  E2  JMP on213
+0:250  D8    (2nd of 0:24F)
+0:251  22  LDA #2
+0:252  6A  SEG 1      -> EVALNEXT  ; GOSUB
+INASK:
+0:257  2F  LDA #15
+0:258  53  STA 3
+0:259  23  LDA #3
+0:25A  57  STA 7
+0:25B  29  LDA #9
+0:25C  6C  SEG 2      -> OUTCHAR
+0:25D  E0  JMP ADV
+0:261  E2  JMP RETURN
+0:262  7B    (2nd of 0:261)
+by178:
+0:263  E1  JMP DONE
+on286:
+0:264  6A  SEG 1      -> EVAL
+0:26C  E0  JMP FETCH
+0:26D  84    (2nd of 0:06C)
+0:26F  1C    (2nd of 0:06E)
+0:270  B3    (2nd of 0:36F)
+0:271  21  LDA #1
+0:272  E3  JMP NAMENEXT            ; FOR
+0:276  E3  JMP STATE
+0:277  3E    (2nd of 0:376)
+by283:
+0:278  E3  JMP ST1
+0:279  7C    (2nd of 0:378)
+0:281  22  LDA #2
+0:282  E3  JMP NAMENEXT            ; NEXT
+RESTORED:
+0:283  21  LDA #1                  ; RESTORE in a program: on to the next character, and DONE
+0:284  E2  JMP ADV
+0:285  0E    (2nd of 0:284)
+0:286  E2  JMP ADV
+0:287  0E    (2nd of 0:286)
+on139:
+0:288  2E  LDA #14
+0:289  5E  STA 14
+0:28A  2F  LDA #15
+0:28B  E0  JMP ADV
+on213:
+0:28D  E9  JNZ DONE
+0:28E  7C    (2nd of 0:38D)
+0:28F  6B  SEG 5      -> PROMPT
+0:290  0E    (2nd of 0:38F)
+0:291  6B  SEG 5      -> PROMPT    ; END
+IN3:
+0:293  24  LDA #4                  ; I waits
+0:294  53  STA 3                   ; I waits
+0:295  7A  LDM 10                  ; I waits
+0:296  7A  LDM 10                  ; I waits
+0:297  73  LDM 3                   ; I waits
+0:298  14  LDA 4
+0:299  40  STA [0]
+0:29A  15  LDA 5
+0:29B  41  STA [1]
+0:29C  16  LDA 6
+0:29D  42  STA [2]
+0:29E  07  LDA [7]
+0:29F  E3  JMP on138
+0:2A0  0E    (2nd of 0:19F)
+0:2A1  E2  JMP on4                 ; REM
+0:2A2  3A    (2nd of 0:2A1)
+on4:
+0:2A3  E3  JMP ENDLINE             ; REM
+0:2A4  75    (2nd of 0:3A3)
+by341:
+0:2A5  E0  JMP GOLINE
+FE1:
+0:2AB  0C  LDA [12]
+0:2AC  5C  STA 12
+0:2AD  0D  LDA [13]
+0:2AE  5D  STA 13
+0:2AF  EF  JMX 3,3
+0:2B0  88    (2nd of 0:3AF)
+0:2B1  6F  SEG 7      -> LIST
+0:2B2  E0  JMP FETCH
+on63:
+0:2B3  6F  SEG 7      -> LISTLINE
+0:2B4  3B    (2nd of 0:3B3)
+0:2B5  E2  JMP IN6
+0:2B6  40    (2nd of 0:2B5)
+RETURN:
+0:2B7  1B  LDA 11
+0:2B8  64  CLC
+0:2B9  AF  ADC #15
+0:2BA  5B  STA 11
+0:2BB  F2  JC done.19
+0:2BC  6D    (2nd of 0:2BB)
+0:2BD  1F  LDA 15
+0:2BE  AF  ADC #15
+0:2BF  E2  JMP on111
+0:2C0  3D    (2nd of 0:2BF)
+0:2C1  21  LDA #1
+0:2C2  E2  JMP on5                 ; RUN
+0:2C3  D2    (2nd of 0:2C2)
+0:2C5  E0  JMP ST1
+ON1:
+0:2C7  10  LDA 0
+0:2C8  64  CLC
+0:2C9  AF  ADC #15
+0:2CA  50  STA 0
+0:2CB  EA  JNZ ON2
+0:2CC  3E    (2nd of 0:2CB)
+0:2CD  17  LDA 7
+0:2CE  64  CLC
+0:2CF  AD  ADC #13
+0:2D0  6A  SEG 1      -> EVALNEXT  ; 1 or 2, as above
+0:2D1  E2  JMP on6
+0:2D2  00    (2nd of 0:2D1)
+on111:
+0:2D3  5F  STA 15
+0:2D4  E4  JZ ERRRG.from0
+0:2D5  62    (2nd of 0:1D4)
+done.19:
+0:2D6  7A  LDM 10
+0:2D7  7F  LDM 15
+0:2D8  7B  LDM 11
+0:2D9  04  LDA [4]
+0:2DA  54  STA 4
+0:2DB  05  LDA [5]
+0:2DC  55  STA 5
+0:2DD  06  LDA [6]
+0:2DE  56  STA 6
+0:2DF  E1  JMP on112
+by169:
+0:2E0  E0  JMP ADV
+0:2E1  23  LDA #3
+0:2E2  E3  JMP NAMENEXT            ; DIM
+ON2:
+0:2E3  27  LDA #7
+0:2E4  E0  JMP ADV
+0:2E5  E0  JMP ADV
+0:2F1  23  LDA #3
+0:2F2  6A  SEG 1      -> EVALNEXT  ; ON
+0:2FF  0E    (2nd of 0:1FE)
+STATE:
+0:301  7A  LDM 10                  ; has somebody pressed Ctrl-C?
+0:302  E3  JMP on3                 ; has somebody pressed Ctrl-C?
+0:303  AB    (2nd of 0:302)
+0:304  10    (2nd of 0:203)
+0:305  3C    (2nd of 0:004)
+by282:
+0:306  E0  JMP ST1
+0:307  10    (2nd of 0:106)
+0:308  2D    (2nd of 0:107)
+IN2:
+0:309  25  LDA #5
+0:30A  6C  SEG 2      -> NAME
+0:30C  10    (2nd of 0:10B)
+on284:
+0:30E  EB  JNZ ST1
+0:30F  60    (2nd of 0:30E)
+0:310  69  SEG 4      -> BREAK
+0:311  E3  JMP on2
+0:312  99    (2nd of 0:311)
+on19:
+0:313  6B  SEG 5      -> TAKETEXT
+on18:
+0:315  6B  SEG 5      -> DG3
+0:318  E0  JMP FETCH
+slot46:
+0:319  1D  LDA 13
+0:31A  64  CLC
+0:31B  AD  ADC #13
+0:31C  EB  JNZ STATE
+0:31D  10    (2nd of 0:31C)
+0:31E  21  LDA #1                  ; a number: GOTO
+0:31F  E2  JMP on286
+0:321  6F  SEG 7      -> PRINT
+0:323  4D    (2nd of 0:222)
+ON3:
+0:324  1D  LDA 13
+0:325  E5  JZ DONE
+0:326  E2  JMP GOLINE
+0:327  1D  LDA 13
+0:328  64  CLC
+0:329  AE  ADC #14
+0:32A  EA  JNZ ON2
+0:32B  E2  JMP ADV
+0:32C  1C  LDA 12
+0:32D  E3  JMP on187
+0:32E  47    (2nd of 0:32D)
+0:32F  E3  JMP NAMENEXT
+0:330  4D    (2nd of 0:22F)
+0:331  E3  JMP INPUT
+0:332  33    (2nd of 0:331)
+INPUT:
+0:333  24  LDA #4
+0:334  53  STA 3
+0:335  7A  LDM 10
+0:336  7A  LDM 10
+0:337  73  LDM 3
+0:338  20  LDA #0
+0:339  47  STA [7]
+0:33A  1D  LDA 13                  ; "
+0:33B  64  CLC                     ; "
+0:33C  AE  ADC #14                 ; "
+0:33D  EB  JNZ IN2                 ; "
+0:33E  90    (2nd of 0:33D)
+0:33F  E3  JMP on155               ; "
+0:340  A7    (2nd of 0:33F)
+0:341  E1  JMP RTSKIP
+on1:
+0:342  ED  JMX 1,14
+0:343  E2  JMP IN3
+0:344  E3  JMP IF
+0:345  B9    (2nd of 0:344)
+0:346  E2  JMP slot56
+0:347  E0  JMP ADV
+0:348  D5    (2nd of 0:047)
+on62:
+0:34A  6B  SEG 5      -> ENTERED
+0:34B  9F    (2nd of 0:24A)
+on20:
+0:34C  6B  SEG 5      -> TT4
+0:34F  E3  JMP slot54
+0:350  29    (2nd of 0:34F)
+0:351  E1  JMP IFNO
+RDITEM:
+0:352  26  LDA #6
+0:353  50  STA 0
+0:354  7A  LDM 10
+0:355  7A  LDM 10
+0:356  70  LDM 0
+0:357  00  LDA [0]
+0:358  54  STA 4
+0:359  01  LDA [1]
+0:35A  55  STA 5
+0:35B  02  LDA [2]
+0:35C  56  STA 6
+RDFET:
+0:35D  22  LDA #2
+0:35E  5E  STA 14
+0:35F  2F  LDA #15
+0:360  E0  JMP FETCH
+0:361  E3  JMP slot46
+0:362  91    (2nd of 0:361)
+RESTORE:
+0:363  26  LDA #6                  ; (CLEAR comes here too. C0 is what it has been told)
+0:364  50  STA 0                   ; (CLEAR comes here too. C0 is what it has been told)
+0:365  7A  LDM 10                  ; (CLEAR comes here too. C0 is what it has been told)
+0:366  7A  LDM 10                  ; (CLEAR comes here too. C0 is what it has been told)
+0:367  70  LDM 0                   ; (CLEAR comes here too. C0 is what it has been told)
+0:368  20  LDA #0
+0:369  40  STA [0]                 ; 000, the typed line, where there is no comma
+0:36A  41  STA [1]
+0:36B  42  STA [2]
+0:36C  44  STA [4]
+0:36D  45  STA [5]
+0:36E  1C  LDA 12
+0:36F  E2  JMP on148
+0:371  E3  JMP ON3
+0:372  42    (2nd of 0:371)
+0:373  4D    (2nd of 0:272)
+on187:
+0:374  64  CLC
+0:375  A4  ADC #4
+0:376  EA  JNZ ON2
+0:377  10    (2nd of 0:276)
+0:378  E2  JMP ON1
+0:379  60    (2nd of 0:278)
+on155:
+0:37A  1C  LDA 12                  ; "
+0:37B  64  CLC                     ; "
+0:37C  AE  ADC #14                 ; "
+0:37D  EB  JNZ IN2                 ; "
+0:37E  90    (2nd of 0:37D)
+0:37F  21  LDA #1
+0:380  6C  SEG 2      -> LIT
+0:381  E3  JMP on63
+0:382  3B    (2nd of 0:381)
+0:383  4D    (2nd of 0:282)
+0:384  E2  JMP ADV
+0:388  E3  JMP slot48
+0:389  B8    (2nd of 0:388)
+0:38A  E0  JMP ADV
+slot48:
+0:38B  1C  LDA 12                  ; ON: GOTO is 84 and GOSUB 85. T counts down
+0:38C  57  STA 7
+0:38D  E2  JMP ON1
+0:38E  A4    (2nd of 0:18D)
+0:38F  E2  JMP ADV
+0:390  90    (2nd of 0:18F)
+0:391  6B  SEG 5      -> VALUE
+slot54:
+0:392  24  LDA #4
+0:393  69  SEG 4      -> EQUALS
+by179:
+0:399  E1  JMP on2
+0:39A  2D    (2nd of 0:199)
+IF:
+0:39B  10  LDA 0
+0:39C  E9  JNZ IFYES
+0:39E  11  LDA 1
+0:39F  E1  JMP on108
+0:3A0  3A    (2nd of 0:29F)
+0:3A1  E3  JMP on18
+0:3A2  51    (2nd of 0:3A1)
+on138:
+0:3A3  E6  JZ INASK
+0:3A4  2D    (2nd of 0:2A3)
+0:3A5  64  CLC
+0:3A6  AE  ADC #14
+0:3A7  E7  JZ RDITEM
+0:3A8  25    (2nd of 0:3A7)
+0:3A9  04  LDA [4]
+0:3AA  54  STA 4
+0:3AB  05  LDA [5]
+0:3AC  55  STA 5
+0:3AD  20  LDA #0
+0:3AE  56  STA 6
+0:3AF  E2  JMP on139
+0:3B0  13    (2nd of 0:2AF)
+0:3B1  E3  JMP on19
+0:3B2  31    (2nd of 0:3B1)
+by371:
+0:3B3  E2  JMP on63
+on3:
+0:3BA  7A  LDM 10                  ; has somebody pressed Ctrl-C?
+0:3BB  7A  LDM 10                  ; has somebody pressed Ctrl-C?
+0:3BC  06  LDA [6]
+0:3BD  EB  JNZ STKEY
+0:3BE  8E    (2nd of 0:3BD)
+0:3BF  E0  JMP on86
+0:3C1  E3  JMP on20
+0:3C2  C4    (2nd of 0:3C1)
+GOBACK:
+0:3C3  58  STA 8                   ; back to I, in the line of Y and X. (Between two statements S is empty, so SL is 0, and free for a moment)
+0:3C4  7A  LDM 10
+0:3C5  7A  LDM 10
+0:3C6  7A  LDM 10
+0:3C7  61  INM
+0:3C8  13  LDA 3
+0:3C9  40  STA [0]
+0:3CA  17  LDA 7
+0:3CB  41  STA [1]
+0:3CC  18  LDA 8
+0:3CD  53  STA 3
+0:3CE  20  LDA #0
+0:3CF  E3  JMP on126
+0:3D0  4E    (2nd of 0:3CF)
+0:3D1  6A  SEG 1      -> OPER
+by170:
+0:3D2  E0  JMP ENDLINE
+0:3D3  13    (2nd of 0:0D2)
+NAMENEXT:
+0:3D4  53  STA 3
+0:3D5  7A  LDM 10
+0:3D6  7F  LDM 15
+0:3D7  7B  LDM 11
+0:3D8  13  LDA 3
+0:3D9  47  STA [7]
+0:3DA  29  LDA #9
+0:3DB  5E  STA 14
+0:3DC  2F  LDA #15
+0:3DD  E0  JMP ADV
+0:3DE  E3  JMP RESTORE
+0:3DF  36    (2nd of 0:3DE)
+0:3E0  E0  JMP ADV
+0:3E1  6A  SEG 1      -> slot118
+0:3E3  4D    (2nd of 0:2E2)
+on126:
+0:3E4  58  STA 8
+0:3E5  13  LDA 3
+0:3E6  E0  JMP FETCH
+0:3E7  36    (2nd of 0:1E6)
+STKEY:
+0:3E8  03  LDA [3]
+0:3E9  EB  JNZ ST1
+0:3EA  60    (2nd of 0:3E9)
+0:3EB  02  LDA [2]
+0:3EC  64  CLC
+0:3ED  AD  ADC #13
+0:3EE  E3  JMP on284
+0:3EF  E0    (2nd of 0:3EE)
+0:3F0  3C    (2nd of 0:1EF)
+0:3F1  E3  JMP on1
+0:3F2  24    (2nd of 0:3F1)
+STA:
+0:3F9  1C  LDA 12                  ; A0 DATA, A1 READ, A2 RESTORE
+0:3FA  E7  JZ ENDLINE
+0:3FB  2D    (2nd of 0:3FA)
+0:3FC  64  CLC
+0:3FD  AF  ADC #15
+0:3FE  E1  JMP on254
+OP3:
+1:000  1C  LDA 12                  ; 3C < 3D = 3E >
+1:001  64  CLC
+1:002  A4  ADC #4
+1:003  F4  JNC REDUCE
+1:004  D0    (2nd of 1:003)
+1:005  64  CLC
+1:006  AD  ADC #13
+1:007  F0  JC REDUCE               ; ?
+1:008  D0    (2nd of 1:007)
+1:009  25  LDA #5
+1:00A  57  STA 7
+1:00B  22  LDA #2
+OPX:
+1:00C  53  STA 3
+REDUCE:
+1:00D  1B  LDA 11
+1:00E  64  CLC
+1:00F  AF  ADC #15
+1:010  5B  STA 11
+1:011  F0  JC done.73
+1:012  61    (2nd of 1:011)
+1:013  1F  LDA 15
+1:014  AF  ADC #15
+1:015  5F  STA 15
+done.73:
+1:016  7A  LDM 10
+1:017  7F  LDM 15
+1:018  7B  LDM 11
+1:019  04  LDA [4]
+1:01A  64  CLC
+1:01B  D7  SBC 7
+1:01C  F1  JC WAITS                ; what waits is weaker, so the new one waits too
+1:01D  E1  JMP EVALNEXT
+1:01E  04  LDA [4]
+1:01F  E4  JZ BOTTOM
+1:020  EB    (2nd of 1:01F)
+1:021  EE  JMX 2,[5]
+1:022  3E    (2nd of 1:121)
+1:023  3E    (2nd of 1:322)
+1:024  E1  JMP EVALNEXT
+1:026  E1  JMP PUSHR
+1:027  3E    (2nd of 1:126)
+on191:
+1:028  AE  ADC #14                 ; )
+1:029  E9  JNZ COMMA               ; )
+1:02A  C0    (2nd of 1:229)
+1:02B  E2  JMP on192               ; )
+CALLER:
+1:02C  EF  JMX 3,[6]
+DIM4:
+1:02D  7A  LDM 10                  ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:02E  7A  LDM 10                  ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:02F  7A  LDM 10                  ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:030  61  INM                     ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:031  61  INM                     ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:032  61  INM                     ; the next free row. (Here S is empty, and C is a bracket, so SL and C are free)
+1:033  04  LDA [4]
+1:034  53  STA 3
+1:035  05  LDA [5]
+1:036  57  STA 7
+1:037  06  LDA [6]
+1:038  58  STA 8
+1:039  1B  LDA 11
+1:03A  64  CLC
+1:03B  AF  ADC #15
+1:03C  5B  STA 11
+1:03D  F0  JC done.163
+1:03E  24    (2nd of 1:03D)
+1:03F  1F  LDA 15
+1:040  AF  ADC #15
+1:041  5F  STA 15
+done.163:
+1:042  7A  LDM 10
+1:043  7F  LDM 15
+1:044  7B  LDM 11
+1:045  04  LDA [4]
+1:046  5C  STA 12
+1:047  05  LDA [5]
+1:048  5D  STA 13
+1:049  06  LDA [6]
+1:04A  5A  STA 10
+1:04B  7A  LDM 10
+1:04C  7D  LDM 13
+1:04D  7C  LDM 12
+1:04E  13  LDA 3
+1:04F  44  STA [4]
+1:050  17  LDA 7
+1:051  45  STA [5]
+1:052  18  LDA 8
+1:053  46  STA [6]
+1:054  5A  STA 10
+1:055  7A  LDM 10
+1:056  77  LDM 7
+1:057  73  LDM 3
+1:058  10  LDA 0
+1:059  40  STA [0]
+1:05A  11  LDA 1
+1:05B  41  STA [1]
+1:05C  12  LDA 2
+1:05D  42  STA [2]
+1:05E  1E  LDA 14
+1:05F  43  STA [3]
+1:060  2F  LDA #15                 ; the carry on
+1:061  64  CLC
+1:062  A1  ADC #1
+1:063  10  LDA 0
+1:064  93  ADC 3
+1:065  50  STA 0
+1:066  11  LDA 1
+1:067  97  ADC 7
+1:068  51  STA 1
+1:069  12  LDA 2
+1:06A  9A  ADC 10
+1:06B  52  STA 2
+1:06C  20  LDA #0
+1:06D  5A  STA 10
+1:06E  58  STA 8
+1:06F  1E  LDA 14
+1:070  A0  ADC #0
+1:071  EA  JNZ ERROM.from1
+1:072  3E    (2nd of 1:371)
+1:073  11  LDA 1                   ; not at 7F0 or behind it
+1:074  64  CLC
+1:075  A1  ADC #1
+1:076  12  LDA 2
+1:077  A8  ADC #8
+1:078  F2  JC ERROM.from1
+1:079  3E    (2nd of 1:278)
+1:07A  7A  LDM 10
+1:07B  7A  LDM 10
+1:07C  7A  LDM 10
+1:07D  61  INM
+1:07E  61  INM
+1:07F  61  INM
+1:080  10  LDA 0
+1:081  44  STA [4]
+1:082  11  LDA 1
+1:083  45  STA [5]
+1:084  12  LDA 2
+1:085  46  STA [6]
+1:086  28  LDA #8
+1:087  5E  STA 14
+1:088  2F  LDA #15
+1:089  68  SEG 0      -> ADV
+NEXT:
+1:08A  12  LDA 2
+1:08B  64  CLC
+1:08C  A4  ADC #4
+1:08D  52  STA 2
+1:08E  72  LDM 2
+1:08F  71  LDM 1
+1:090  70  LDM 0
+1:091  08  LDA [8]
+1:092  5C  STA 12
+1:093  09  LDA [9]
+1:094  5D  STA 13
+1:095  12  LDA 2
+1:096  64  CLC
+1:097  AC  ADC #12
+1:098  52  STA 2
+1:099  72  LDM 2
+1:09A  71  LDM 1
+1:09B  70  LDM 0
+1:09C  07  LDA [7]
+1:09D  53  STA 3
+1:09E  00  LDA [0]
+1:09F  50  STA 0
+1:0A0  01  LDA [1]
+1:0A1  51  STA 1
+1:0A2  02  LDA [2]
+1:0A3  52  STA 2
+1:0A4  03  LDA [3]
+1:0A5  5E  STA 14
+1:0A6  7A  LDM 10                  ; where the loop begins waits in row 010
+1:0A7  79  LDM 9                   ; where the loop begins waits in row 010
+1:0A8  78  LDM 8                   ; where the loop begins waits in row 010
+1:0A9  1C  LDA 12
+1:0AA  40  STA [0]
+1:0AB  1D  LDA 13
+1:0AC  41  STA [1]
+1:0AD  13  LDA 3
+1:0AE  42  STA [2]
+1:0AF  2C  LDA #12
+1:0B0  6E  SEG 3      -> VROW
+by360:
+1:0B1  E0  JMP NEXT
+1:0B2  A8    (2nd of 1:0B1)
+by359:
+1:0B3  E0  JMP NEXT
+1:0B4  A8    (2nd of 1:0B3)
+1:0B5  C0    (2nd of 1:2B4)
+OPAND:
+1:0B6  23  LDA #3
+1:0B7  57  STA 7
+1:0B8  21  LDA #1
+1:0B9  E0  JMP OPX
+1:0BA  C0    (2nd of 1:0B9)
+1:0BB  E2  JMP EVALNEXT
+1:0BC  D2    (2nd of 1:3BB)
+1:0BD  E1  JMP EVAL
+BOTTOM:
+1:0BE  05  LDA [5]
+1:0BF  E8  JNZ CALLER
+1:0C0  C2    (2nd of 1:0BF)
+1:0C1  1D  LDA 13                  ; )
+1:0C2  64  CLC                     ; )
+1:0C3  E0  JMP on191               ; )
+1:0C4  82    (2nd of 1:0C3)
+1:0C5  D0    (2nd of 1:3C4)
+by305:
+1:0C6  E0  JMP OPER
+1:0C7  3E    (2nd of 1:0C6)
+COMPARE:
+1:0C8  18  LDA 8
+1:0C9  64  CLC
+1:0CA  AF  ADC #15
+1:0CB  58  STA 8
+1:0CC  F0  JC done.102
+1:0CD  7D    (2nd of 1:0CC)
+1:0CE  19  LDA 9
+1:0CF  AF  ADC #15
+1:0D0  59  STA 9
+1:0D1  E0  JMP on123
+1:0D2  5D    (2nd of 1:0D1)
+1:0D3  3E    (2nd of 1:3D2)
+1:0D4  E1  JMP EVAL
+on123:
+1:0D5  E6  JZ EMPTYS.from1
+1:0D6  3E    (2nd of 1:3D5)
+done.102:
+1:0D7  7A  LDM 10
+1:0D8  79  LDM 9
+1:0D9  78  LDM 8
+1:0DA  00  LDA [0]
+1:0DB  B0  XOR 0
+1:0DC  E3  JMP on124
+by319:
+1:0DD  E0  JMP OPER
+1:0DE  3E    (2nd of 1:0DD)
+1:0E0  3E    (2nd of 1:3DF)
+on347:
+1:0E1  E0  JMP COMPARE
+1:0E2  8C    (2nd of 1:0E1)
+OPER:
+1:0E3  20  LDA #0
+1:0E4  57  STA 7
+1:0E5  1D  LDA 13
+1:0E6  64  CLC
+1:0E7  AE  ADC #14
+1:0E8  E7  JZ OP2
+1:0E9  C0    (2nd of 1:3E8)
+1:0EA  64  CLC
+1:0EB  AF  ADC #15
+1:0EC  E4  JZ OP3
+1:0ED  00    (2nd of 1:0EC)
+1:0EE  64  CLC
+1:0EF  AA  ADC #10
+1:0F0  E8  JNZ REDUCE
+1:0F1  D0    (2nd of 1:0F0)
+1:0F2  1C  LDA 12                  ; 94 AND, 95 OR
+1:0F3  64  CLC
+1:0F4  AC  ADC #12
+1:0F5  E4  JZ OPAND
+1:0F6  6B    (2nd of 1:0F5)
+1:0F7  64  CLC
+1:0F8  AF  ADC #15
+1:0F9  E8  JNZ REDUCE
+1:0FA  D0    (2nd of 1:2F9)
+1:0FB  22  LDA #2                  ; (X = 0, and A is 2 then)
+1:0FC  57  STA 7
+1:0FD  20  LDA #0
+1:0FE  E0  JMP OPX
+1:0FF  C0    (2nd of 1:2FE)
+by271:
+1:100  E2  JMP EVALNEXT
+1:101  D2    (2nd of 1:200)
+WA1:
+1:102  29  LDA #9
+1:103  57  STA 7
+1:104  E1  JMP PUSHR
+1:105  BC    (2nd of 1:104)
+1:106  2C    (2nd of 1:205)
+on88:
+1:107  64  CLC
+1:108  AD  ADC #13
+1:109  F5  JNC REL2                ; 1 and 2 stay
+1:10A  C0    (2nd of 1:109)
+1:10B  A0  ADC #0                  ; 3 becomes 4. (A is 0, and the carry is on)
+REL2:
+1:10C  A3  ADC #3
+1:10D  64  CLC
+1:10E  97  ADC 7
+1:10F  57  STA 7
+1:110  2E  LDA #14
+1:111  68  SEG 0      -> ADV
+1:114  AE    (2nd of 1:313)
+1:115  E1  JMP EVAL
+1:116  FB    (2nd of 1:115)
+1:118  AE    (2nd of 1:317)
+1:11C  AE    (2nd of 1:31B)
+1:11D  58    (2nd of 1:01C)
+1:11E  00    (2nd of 1:01D)
+1:11F  0E    (2nd of 1:31E)
+1:121  E0  JMP OPER
+on106:
+1:122  E0  JMP OPER
+1:124  E2  JMP NEGATE
+1:125  00    (2nd of 1:024)
+1:126  E0  JMP OPER
+1:127  BC    (2nd of 1:026)
+1:12A  26    (2nd of 1:029)
+1:12B  BC    (2nd of 1:32A)
+1:12C  DD    (2nd of 1:22B)
+on21:
+1:12D  18  LDA 8
+1:12E  64  CLC
+1:12F  AF  ADC #15
+1:130  58  STA 8
+1:131  F1  JC done.89
+1:132  83    (2nd of 1:131)
+1:133  19  LDA 9
+1:134  AF  ADC #15
+1:135  59  STA 9
+1:136  E6  JZ EMPTYS.from1
+1:137  E2  JMP EVALNEXT
+done.89:
+1:138  7A  LDM 10
+1:139  79  LDM 9
+1:13A  78  LDM 8
+1:13B  00  LDA [0]
+1:13C  30  AND 0
+1:13D  53  STA 3
+1:13E  00  LDA [0]
+1:13F  B0  XOR 0                   ; (that clears the carry)
+1:140  93  ADC 3
+1:141  50  STA 0
+1:142  01  LDA [1]
+1:143  31  AND 1
+1:144  53  STA 3
+1:145  01  LDA [1]
+1:146  B1  XOR 1                   ; (that clears the carry)
+1:147  93  ADC 3
+1:148  51  STA 1
+1:149  02  LDA [2]
+1:14A  32  AND 2
+1:14B  53  STA 3
+1:14C  02  LDA [2]
+1:14D  B2  XOR 2                   ; (that clears the carry)
+1:14E  93  ADC 3
+1:14F  52  STA 2
+1:150  03  LDA [3]
+1:151  3E  AND 14
+1:152  53  STA 3
+1:153  03  LDA [3]
+1:154  BE  XOR 14                  ; (that clears the carry)
+1:155  93  ADC 3
+1:156  5E  STA 14
+1:157  E1  JMP on106
+1:158  22    (2nd of 1:157)
+on188:
+1:159  E9  JNZ DONE.from1
+1:15A  DD    (2nd of 1:159)
+1:15B  1C  LDA 12
+1:15C  64  CLC
+1:15D  A4  ADC #4
+1:15E  E2  JMP on189
+1:160  E3  JMP EQUAL
+COMMA:
+1:162  1D  LDA 13                  ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:163  64  CLC                     ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:164  AE  ADC #14                 ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:165  EA  JNZ ERRSN.from1         ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:166  FB    (2nd of 1:265)
+1:167  1C  LDA 12                  ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:168  64  CLC                     ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:169  A4  ADC #4                  ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:16A  EA  JNZ ERRSN.from1         ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+1:16B  AE    (2nd of 1:36A)
+1:16C  7A  LDM 10
+1:16D  79  LDM 9
+1:16E  78  LDM 8
+1:16F  10  LDA 0
+1:170  40  STA [0]
+1:171  11  LDA 1
+1:172  41  STA [1]
+1:173  12  LDA 2
+1:174  42  STA [2]
+1:175  1E  LDA 14
+1:176  43  STA [3]
+1:177  18  LDA 8
+1:178  64  CLC
+1:179  A1  ADC #1
+1:17A  58  STA 8
+1:17B  F5  JNC done.79
+1:17C  8E    (2nd of 1:17B)
+1:17D  19  LDA 9
+1:17E  A0  ADC #0
+1:17F  59  STA 9
+1:180  E1  JMP on114
+1:181  6E    (2nd of 1:180)
+1:182  E3  JMP DIM5
+1:183  26    (2nd of 1:282)
+1:184  9B    (2nd of 1:283)
+WAITS:
+1:185  1B  LDA 11
+1:186  64  CLC
+1:187  A1  ADC #1
+1:188  5B  STA 11
+1:189  F5  JNC done.80
+1:18A  09    (2nd of 1:189)
+1:18B  1F  LDA 15
+1:18C  A0  ADC #0
+1:18D  5F  STA 15
+1:18E  F2  JC ERROM.from1
+1:18F  95    (2nd of 1:38E)
+done.80:
+1:190  7A  LDM 10
+1:191  79  LDM 9
+1:192  78  LDM 8
+1:193  10  LDA 0
+1:194  40  STA [0]
+1:195  11  LDA 1
+1:196  41  STA [1]
+1:197  12  LDA 2
+1:198  42  STA [2]
+1:199  1E  LDA 14
+1:19A  43  STA [3]
+1:19B  18  LDA 8
+1:19C  64  CLC
+1:19D  A1  ADC #1
+1:19E  58  STA 8
+1:19F  F5  JNC done.83
+1:1A0  6A    (2nd of 1:19F)
+1:1A1  19  LDA 9
+1:1A2  A0  ADC #0
+1:1A3  59  STA 9
+1:1A4  F2  JC FULLS.from1
+1:1A5  E2  JMP EVALNEXT
+done.83:
+1:1A6  7A  LDM 10
+1:1A7  7A  LDM 10
+1:1A8  7A  LDM 10
+1:1A9  08  LDA [8]
+1:1AA  50  STA 0
+1:1AB  7A  LDM 10
+1:1AC  7F  LDM 15
+1:1AD  7B  LDM 11
+1:1AE  10  LDA 0
+1:1AF  46  STA [6]
+1:1B0  13  LDA 3
+1:1B1  45  STA [5]
+1:1B2  17  LDA 7
+1:1B3  44  STA [4]
+1:1B4  64  CLC
+1:1B5  AB  ADC #11
+1:1B6  E9  JNZ WA1
+1:1B7  20    (2nd of 1:1B6)
+1:1B8  57  STA 7                   ; < = >: there may be two
+REL1:
+1:1B9  1C  LDA 12
+1:1BA  64  CLC
+1:1BB  A5  ADC #5                  ; 1, 2 or 3
+1:1BC  E1  JMP on88
+1:1BD  70    (2nd of 1:1BC)
+1:1BE  FB    (2nd of 1:0BD)
+EVAL:
+1:1BF  53  STA 3
+1:1C0  2A  LDA #10
+1:1C1  57  STA 7
+EV1:
+1:1C2  7A  LDM 10
+1:1C3  7F  LDM 15
+1:1C4  7B  LDM 11
+1:1C5  13  LDA 3
+1:1C6  46  STA [6]
+1:1C7  20  LDA #0
+1:1C8  44  STA [4]
+1:1C9  21  LDA #1
+1:1CA  45  STA [5]
+PUSHR:
+1:1CB  1B  LDA 11                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1CC  64  CLC                     ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1CD  A1  ADC #1                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1CE  5B  STA 11                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1CF  F5  JNC done.55             ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1D0  6D    (2nd of 1:1CF)
+1:1D1  1F  LDA 15                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1D2  A0  ADC #0                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1D3  5F  STA 15                  ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1D4  F2  JC ERROM.from1          ; Y says what then: 9 is the next character, and a value. 10 is a value
+1:1D5  FB    (2nd of 1:0D4)
+done.55:
+1:1D6  17  LDA 7
+1:1D7  64  CLC
+1:1D8  A6  ADC #6
+1:1D9  E5  JZ VALUE.from1
+1:1DA  ED    (2nd of 1:1D9)
+1:1DB  17  LDA 7
+1:1DC  68  SEG 0      -> ADV
+DONE.from1:
+1:1DD  68  SEG 0      -> DONE
+VALUE.from1:
+1:1DE  6B  SEG 5      -> VALUE
+LESS1:
+1:1DF  21  LDA #1
+TRUTH:
+1:1E0  53  STA 3                   ; 1 less, 2 equal, 4 greater. Is that one of those that were asked for?
+1:1E1  7A  LDM 10                  ; (the operator's row is still there)
+1:1E2  7F  LDM 15                  ; (the operator's row is still there)
+1:1E3  7B  LDM 11                  ; (the operator's row is still there)
+1:1E4  E2  JMP on147
+1:1E5  BF    (2nd of 1:3E4)
+on114:
+1:1E6  F2  JC FULLS.from1
+done.79:
+1:1E8  E1  JMP WA1
+1:1E9  20    (2nd of 1:1E8)
+UNEQUAL:
+1:1EA  1E  LDA 14                  ; with the top bits turned over, a borrow tells which is less
+1:1EB  64  CLC
+1:1EC  A8  ADC #8
+1:1ED  5E  STA 14
+1:1EE  03  LDA [3]
+1:1EF  64  CLC
+1:1F0  A8  ADC #8
+1:1F1  43  STA [3]
+1:1F2  64  CLC
+1:1F3  00  LDA [0]
+1:1F4  D0  SBC 0
+1:1F5  01  LDA [1]
+1:1F6  D1  SBC 1
+1:1F7  02  LDA [2]
+1:1F8  D2  SBC 2
+1:1F9  03  LDA [3]
+1:1FA  DE  SBC 14
+LESSER:
+1:1FB  F1  JC LESS1
+1:1FC  FD    (2nd of 1:1FB)
+1:1FD  24  LDA #4
+1:1FE  E1  JMP TRUTH
+1:1FF  0E    (2nd of 1:1FE)
+1:200  E1  JMP on21
+1:201  20    (2nd of 1:100)
+EVALNEXT:
+1:202  53  STA 3
+1:203  29  LDA #9
+1:204  57  STA 7
+1:205  E1  JMP EV1
+ERRSN.from1:
+1:209  69  SEG 4      -> ERRSN     ; LEFT$ and MID$ have more than one thing in their bracket. So the bracket stays, and the first one waits
+by361:
+1:20C  E0  JMP NEXT
+1:210  18  LDA 8
+1:211  64  CLC
+1:212  AF  ADC #15
+1:213  58  STA 8
+1:214  F2  JC done.92
+1:215  B1    (2nd of 1:214)
+1:216  19  LDA 9
+1:217  AF  ADC #15
+1:218  59  STA 9
+1:219  E6  JZ EMPTYS.from1
+1:21A  32    (2nd of 1:219)
+done.92:
+1:21B  7A  LDM 10
+1:21C  79  LDM 9
+1:21D  78  LDM 8
+1:21E  E3  JMP on22
+1:220  E2  JMP on26
+1:221  A5    (2nd of 1:220)
+1:222  05    (2nd of 1:021)
+EMPTYS.from1:
+1:223  69  SEG 4      -> EMPTYS
+ERROM.from1:
+1:224  69  SEG 4      -> ERROM     ; Y says what then: 9 is the next character, and a value. 10 is a value
+FULLS.from1:
+1:225  69  SEG 4      -> FULLS
+OPMUL:
+1:226  27  LDA #7
+1:227  57  STA 7
+1:228  25  LDA #5
+1:229  E0  JMP OPX
+on8:
+1:22A  69  SEG 4      -> GOSUB
+on189:
+1:22B  E9  JNZ DONE.from1
+1:22C  AC    (2nd of 1:02B)
+1:22D  23  LDA #3
+1:22E  68  SEG 0      -> NAMENEXT
+1:230  18  LDA 8
+1:231  E3  JMP on23
+1:233  E2  JMP EVALNEXT
+1:234  20    (2nd of 1:233)
+1:235  E2  JMP NEXT
+1:236  C0    (2nd of 1:235)
+1:237  32    (2nd of 1:136)
+1:238  20    (2nd of 1:137)
+on39:
+1:239  6E  SEG 3      -> MID
+1:240  18  LDA 8
+1:241  E3  JMP on24
+1:243  E2  JMP EVALNEXT
+1:244  20    (2nd of 1:243)
+on147:
+1:245  07  LDA [7]
+1:246  33  AND 3
+1:247  E6  JZ TR1
+1:248  A4    (2nd of 1:247)
+1:249  2F  LDA #15
+TR1:
+1:24A  50  STA 0
+1:24B  51  STA 1
+1:24C  52  STA 2
+1:24D  5E  STA 14
+1:24E  6B  SEG 5      -> ISNUM
+1:24F  38    (2nd of 1:34E)
+1:250  06  LDA [6]
+1:251  E2  JMP on33
+1:252  68    (2nd of 1:251)
+1:253  E2  JMP EVALNEXT
+1:254  20    (2nd of 1:253)
+on26:
+1:25A  06  LDA [6]
+1:25B  EA  JNZ STRCOMP.from1
+1:25C  ED    (2nd of 1:25B)
+1:25D  E0  JMP on347
+1:25F  B2    (2nd of 1:15E)
+1:260  6D  SEG 6      -> DIVIDE
+1:265  E1  JMP EVAL
+1:266  90    (2nd of 1:165)
+1:26B  90    (2nd of 1:16A)
+on334:
+1:26C  E6  JZ MU1
+1:26D  F6    (2nd of 1:26C)
+1:26E  24  LDA #4
+MU1:
+1:26F  69  SEG 4      -> MULDIV
+1:270  E2  JMP on25
+1:271  69    (2nd of 1:270)
+1:272  42    (2nd of 1:071)
+on137:
+1:273  D2  SBC 2
+1:274  52  STA 2
+1:275  03  LDA [3]
+1:276  DE  SBC 14
+1:277  5E  STA 14
+1:278  E0  JMP OPER
+1:279  42    (2nd of 1:078)
+1:280  E2  JMP on35
+1:281  AA    (2nd of 1:280)
+on193:
+1:282  E9  JNZ COMMA               ; )
+on255:
+1:283  E1  JMP REL1
+1:284  2D  LDA #13
+1:285  68  SEG 0      -> ADV
+on33:
+1:286  53  STA 3
+1:287  7A  LDM 10
+1:288  7A  LDM 10
+1:289  7A  LDM 10
+1:28A  08  LDA [8]
+1:28B  64  CLC
+1:28C  93  ADC 3                   ; 0, or 2 or 4
+1:28D  E2  JMP on334
+1:28E  C6    (2nd of 1:28D)
+1:28F  42    (2nd of 1:18E)
+1:290  E2  JMP slot187
+1:291  1C    (2nd of 1:290)
+on25:
+NEGATE:
+1:296  64  CLC
+1:297  20  LDA #0
+1:298  D0  SBC 0
+1:299  50  STA 0
+1:29A  20  LDA #0
+1:29B  D1  SBC 1
+1:29C  51  STA 1
+1:29D  20  LDA #0
+1:29E  E2  JMP on207
+1:29F  8D    (2nd of 1:29E)
+1:2A0  E2  JMP on39
+1:2A1  93    (2nd of 1:2A0)
+1:2A2  32    (2nd of 1:3A1)
+1:2A3  A2    (2nd of 1:3A2)
+1:2A5  52    (2nd of 1:1A4)
+1:2A6  20    (2nd of 1:1A5)
+on35:
+1:2AA  6E  SEG 3      -> RND
+on38:
+1:2AB  6E  SEG 3      -> LEFT
+1:2AF  37    (2nd of 1:3AE)
+1:2B0  6D  SEG 6      -> CHR
+OPMINUS:
+1:2B1  26  LDA #6
+1:2B2  57  STA 7
+1:2B3  24  LDA #4
+1:2B4  E0  JMP OPX
+on37:
+1:2B5  6B  SEG 5      -> ASC
+1:2BB  32    (2nd of 1:3BA)
+1:2BC  20    (2nd of 1:0BB)
+1:2C0  6C  SEG 2      -> INKEY
+slot187:
+1:2C1  1E  LDA 14
+1:2C2  64  CLC
+1:2C3  A8  ADC #8
+1:2C4  F2  JC NEGATE
+1:2C5  69    (2nd of 1:2C4)
+1:2C6  E0  JMP OPER
+1:2C7  62    (2nd of 1:3C6)
+1:2C8  6E    (2nd of 1:3C7)
+on192:
+1:2CA  1C  LDA 12                  ; )
+1:2CB  64  CLC                     ; )
+1:2CC  A7  ADC #7                  ; )
+1:2CD  E2  JMP on193               ; )
+1:2CE  28    (2nd of 1:2CD)
+1:2CF  5F    (2nd of 1:3CE)
+1:2D0  6C  SEG 2      -> LEN
+1:2D1  E2  JMP EVALNEXT
+1:2D2  20    (2nd of 1:2D1)
+1:2D5  42    (2nd of 1:1D4)
+1:2D6  32    (2nd of 1:0D5)
+1:2D7  20    (2nd of 1:3D6)
+on207:
+1:2D8  D2  SBC 2
+1:2D9  52  STA 2
+1:2DA  20  LDA #0
+1:2DB  DE  SBC 14
+1:2DC  5E  STA 14
+1:2DD  E0  JMP OPER
+STRCOMP.from1:
+1:2DE  6E  SEG 3      -> STRCOMP
+1:2E0  E2  JMP on37
+1:2E1  5B    (2nd of 1:2E0)
+1:2E2  20    (2nd of 1:3E1)
+1:2E5  54    (2nd of 1:1E4)
+on29:
+1:2E6  69  SEG 4      -> INDEX3
+1:2E7  52    (2nd of 1:1E6)
+1:2F0  E2  JMP on38
+1:2F1  BA    (2nd of 1:2F0)
+1:2F3  E2  JMP EVALNEXT
+1:2F4  20    (2nd of 1:2F3)
+on149:
+1:2F5  E6  JZ OPMINUS
+1:2F6  1B    (2nd of 1:2F5)
+1:2F7  64  CLC
+1:2F8  AE  ADC #14
+1:2F9  E8  JNZ REDUCE
+1:2FB  27  LDA #7
+1:2FC  57  STA 7
+1:2FD  26  LDA #6
+1:2FE  E0  JMP OPX
+1:300  E3  JMP on9
+1:301  34    (2nd of 1:300)
+on151:
+1:302  51  STA 1
+1:303  41  STA [1]
+1:304  12  LDA 2
+1:305  A6  ADC #6
+1:306  52  STA 2
+1:307  42  STA [2]
+1:308  1E  LDA 14
+1:309  A3  ADC #3
+1:30A  5E  STA 14
+1:30B  43  STA [3]
+1:30C  22  LDA #2
+1:30D  6B  SEG 5      -> SETTYPE
+1:30E  E3  JMP DIM4
+1:30F  BB    (2nd of 1:30E)
+1:310  E3  JMP on7
+1:311  48    (2nd of 1:310)
+on125:
+1:313  E9  JNZ UNEQUAL
+1:315  02  LDA [2]
+1:316  B2  XOR 2
+1:317  E9  JNZ UNEQUAL
+on28:
+1:318  69  SEG 4      -> INDEX1
+1:319  03  LDA [3]
+1:31A  BE  XOR 14
+1:31B  E9  JNZ UNEQUAL
+on13:
+1:31C  69  SEG 4      -> slot59
+EQUAL:
+1:31D  22  LDA #2
+1:31E  E1  JMP TRUTH
+1:31F  33    (2nd of 1:21E)
+1:320  E3  JMP on8
+1:321  2A    (2nd of 1:320)
+1:322  E0  JMP OPER
+REL3:
+1:323  7A  LDM 10
+1:324  7F  LDM 15
+1:325  7B  LDM 11
+1:326  17  LDA 7
+1:327  47  STA [7]
+1:328  2A  LDA #10
+1:329  57  STA 7
+1:32A  E1  JMP PUSHR
+1:32D  06    (2nd of 1:02C)
+1:330  E3  JMP on10                ; ON: GOTO is 84 and GOSUB 85. T counts down
+1:331  78    (2nd of 1:330)
+1:332  2B    (2nd of 1:231)
+on22:
+1:333  00  LDA [0]
+1:334  30  AND 0
+1:335  50  STA 0
+1:336  01  LDA [1]
+1:337  31  AND 1
+1:338  51  STA 1
+1:339  02  LDA [2]
+1:33A  32  AND 2
+1:33B  52  STA 2
+1:33C  03  LDA [3]
+1:33D  3E  AND 14
+1:33E  E3  JMP on279
+1:33F  ED    (2nd of 1:33E)
+1:340  E3  JMP on13
+1:341  C1    (2nd of 1:340)
+1:342  6F    (2nd of 1:241)
+on9:
+1:343  68  SEG 0      -> IF
+slot118:
+1:344  1D  LDA 13
+1:345  64  CLC
+1:346  AD  ADC #13
+1:347  EB  JNZ REL3
+1:348  32    (2nd of 1:347)
+1:349  1C  LDA 12
+1:34A  64  CLC
+1:34B  A4  ADC #4
+1:34C  F7  JNC REL3
+1:34D  32    (2nd of 1:34C)
+1:34E  E2  JMP on255
+1:350  69  SEG 4      -> slot61
+RND2:
+1:351  7A  LDM 10
+1:352  7A  LDM 10
+1:353  7A  LDM 10
+1:354  61  INM
+1:355  61  INM
+1:356  61  INM
+1:357  10  LDA 0                   ; + 3619 in hex
+1:358  64  CLC
+1:359  A9  ADC #9
+1:35A  50  STA 0
+1:35B  40  STA [0]
+1:35C  11  LDA 1
+1:35D  A1  ADC #1
+1:35E  E3  JMP on151
+1:35F  20    (2nd of 1:35E)
+1:360  6D  SEG 6      -> FOR2
+1:361  D1    (2nd of 1:160)
+on30:
+1:362  6C  SEG 2      -> DIM3
+on124:
+1:36A  E9  JNZ UNEQUAL
+1:36C  01  LDA [1]
+1:36D  B1  XOR 1
+1:36E  E3  JMP on125
+1:36F  31    (2nd of 1:36E)
+1:370  6D  SEG 6      -> FOR3
+1:371  E0  JMP OPER
+1:378  E0  JMP OPER
+1:380  E3  JMP on28
+1:381  81    (2nd of 1:380)
+1:383  B8    (2nd of 1:182)
+on7:
+1:384  69  SEG 4      -> GO
+1:385  E3  JMP RND2
+1:386  15    (2nd of 1:385)
+on10:
+1:387  68  SEG 0      -> slot48    ; ON: GOTO is 84 and GOSUB 85. T counts down
+DIM5:
+1:38B  1D  LDA 13
+1:38C  64  CLC
+1:38D  AE  ADC #14
+1:38E  E1  JMP on188
+1:390  E3  JMP on29
+1:391  7C    (2nd of 1:390)
+on152:
+1:392  78  LDM 8
+1:393  64  CLC
+1:394  00  LDA [0]
+1:395  90  ADC 0
+1:396  50  STA 0
+1:397  01  LDA [1]
+1:398  91  ADC 1
+1:399  51  STA 1
+1:39A  02  LDA [2]
+1:39B  92  ADC 2
+1:39C  52  STA 2
+1:39D  03  LDA [3]
+1:39E  E3  JMP on153
+1:39F  3D    (2nd of 1:39E)
+1:3A0  6E  SEG 3      -> DIM1
+on136:
+1:3A1  E6  JZ EMPTYS.from1
+by356:
+1:3A2  E2  JMP on8
+done.98:
+1:3A3  7A  LDM 10
+1:3A4  79  LDM 9
+1:3A5  78  LDM 8
+1:3A6  64  CLC
+1:3A7  00  LDA [0]
+1:3A8  D0  SBC 0
+1:3A9  50  STA 0
+1:3AA  01  LDA [1]
+1:3AB  D1  SBC 1
+1:3AC  51  STA 1
+1:3AD  02  LDA [2]
+1:3AE  E2  JMP on137
+1:3B0  E3  JMP on30
+1:3B1  26    (2nd of 1:3B0)
+on23:
+1:3B2  64  CLC
+1:3B3  AF  ADC #15
+1:3B4  58  STA 8
+1:3B5  F3  JC done.95
+1:3B6  CB    (2nd of 1:3B5)
+1:3B7  19  LDA 9
+1:3B8  AF  ADC #15
+1:3B9  59  STA 9
+1:3BA  E6  JZ EMPTYS.from1
+by352:
+1:3BB  E0  JMP DIM4
+done.95:
+1:3BC  7A  LDM 10
+1:3BD  79  LDM 9
+1:3BE  E3  JMP on152
+1:3BF  29    (2nd of 1:3BE)
+1:3C0  6F  SEG 7      -> TAB1
+OP2:
+1:3C1  1C  LDA 12                  ; 2A * 2B + 2D - 2F /
+1:3C2  64  CLC
+1:3C3  A6  ADC #6
+1:3C4  F4  JNC REDUCE
+1:3C6  E6  JZ OPMUL
+by365:
+1:3C7  E2  JMP on29
+1:3C8  64  CLC
+1:3C9  AF  ADC #15
+1:3CA  E7  JZ OPPLUS
+1:3CB  5E    (2nd of 1:3CA)
+1:3CC  64  CLC
+1:3CD  AE  ADC #14
+1:3CE  E2  JMP on149
+1:3D0  6F  SEG 7      -> PRVALUE
+1:3D2  E0  JMP OPER
+on153:
+1:3D3  9E  ADC 14
+1:3D4  5E  STA 14
+1:3D5  E0  JMP OPER
+1:3D6  E2  JMP EVALNEXT
+1:3DD  A6    (2nd of 1:0DC)
+on279:
+1:3DE  5E  STA 14
+1:3DF  E0  JMP OPER
+1:3E0  6D  SEG 6      -> LINE
+1:3E1  E2  JMP EVALNEXT
+1:3E2  E3  JMP slot118
+1:3E3  44    (2nd of 1:3E2)
+1:3E4  E1  JMP LESSER
+OPPLUS:
+1:3E5  26  LDA #6
+1:3E6  57  STA 7
+1:3E7  23  LDA #3
+1:3E8  E0  JMP OPX
+1:3E9  1C    (2nd of 1:0E8)
+1:3F0  6B  SEG 5      -> IN5
+on24:
+1:3F6  64  CLC
+1:3F7  AF  ADC #15
+1:3F8  58  STA 8
+1:3F9  F3  JC done.98
+1:3FA  3A    (2nd of 1:3F9)
+1:3FB  19  LDA 9
+1:3FC  AF  ADC #15
+1:3FD  59  STA 9
+1:3FE  E3  JMP on136
+1:3FF  1A    (2nd of 1:3FE)
+2:002  E3  JMP LIT
+on52:
+2:006  6B  SEG 5      -> EDKEY
+on131:
+2:007  6B  SEG 5      -> ISNUM
+2:008  70    (2nd of 2:107)
+2:00C  E1  JMP NAME
+LSEND:
+2:00D  25  LDA #5
+2:00E  6B  SEG 5      -> NEWLINE
+EM4:
+2:010  00  LDA [0]                 ; the last turn is over. Is there a 0 among the eight bits? Then somebody is still sending
+2:011  53  STA 3
+2:012  01  LDA [1]
+2:013  33  AND 3
+2:014  64  CLC
+2:015  A1  ADC #1
+2:016  F3  JC EMDONE
+2:017  E1  JMP OUTCHAR
+2:018  2F  LDA #15                 ; one turn more, then, and a 1 for it in the carry
+2:019  45  STA [5]
+2:01A  64  CLC
+2:01B  A1  ADC #1
+2:01C  60  NOP
+2:01D  60  NOP
+2:01E  E0  JMP EM1
+2:01F  AF    (2nd of 2:01E)
+2:020  0F    (2nd of 2:31F)
+2:021  A9    (2nd of 2:220)
+EMGOT:
+2:022  00  LDA [0]                 ; a key has come in. It waits until somebody asks for it
+2:023  42  STA [2]
+2:024  01  LDA [1]
+2:025  43  STA [3]
+2:026  21  LDA #1
+2:027  46  STA [6]
+2:028  2F  LDA #15
+2:029  E0  JMP on260
+2:02A  A3    (2nd of 2:029)
+on90:
+2:02B  06  LDA [6]
+2:02C  5A  STA 10
+2:02D  7A  LDM 10
+2:02E  77  LDM 7
+2:02F  73  LDM 3
+2:030  10  LDA 0
+2:031  48  STA [8]
+2:032  11  LDA 1
+2:033  49  STA [9]
+2:034  20  LDA #0
+2:035  5A  STA 10
+2:036  22  LDA #2
+2:037  69  SEG 4      -> MULDIV
+2:038  37    (2nd of 2:237)
+2:039  D0    (2nd of 2:238)
+on260:
+2:03A  40  STA [0]
+2:03B  41  STA [1]
+2:03C  E0  JMP EM3
+2:03D  AD    (2nd of 2:03C)
+2:03E  0F    (2nd of 2:33D)
+2:040  E0  JMP PREND
+2:041  B6    (2nd of 2:040)
+2:042  0F    (2nd of 2:141)
+2:043  E3  JMP NU3
+2:044  D4    (2nd of 2:243)
+POLLED:
+2:045  21  LDA #1
+2:046  7A  LDM 10
+2:047  7A  LDM 10
+2:048  7A  LDM 10
+2:049  44  STA [4]
+2:04A  E3  JMP LATE
+2:04B  0F    (2nd of 2:34A)
+2:04C  0F    (2nd of 2:24B)
+LW5:
+2:04D  72  LDM 2
+2:04E  71  LDM 1
+2:04F  70  LDM 0
+2:050  0C  LDA [12]
+2:051  53  STA 3
+2:052  0D  LDA [13]
+2:053  57  STA 7
+2:054  64  CLC
+2:055  A8  ADC #8
+2:056  F4  JNC LW6
+2:057  A5    (2nd of 2:056)
+2:058  57  STA 7
+2:059  5C  STA 12                  ; (not 0: it was the last letter)
+LW6:
+2:05A  10  LDA 0
+2:05B  64  CLC
+2:05C  A1  ADC #1
+2:05D  50  STA 0
+2:05E  F4  JNC LW7
+2:05F  46    (2nd of 2:05E)
+2:060  11  LDA 1
+2:061  64  CLC
+2:062  A1  ADC #1
+2:063  51  STA 1
+LW7:
+2:064  23  LDA #3
+2:065  E1  JMP OUTCHAR2
+2:066  60    (2nd of 2:165)
+PREND:
+2:06B  25  LDA #5
+2:06C  53  STA 3
+2:06D  7A  LDM 10
+2:06E  7A  LDM 10
+2:06F  73  LDM 3
+2:070  05  LDA [5]
+2:071  E3  JMP on231
+2:072  0F    (2nd of 2:371)
+LSWORD:
+2:073  58  STA 8                   ; (S is empty.) A statement, 80 to 8F, has a space behind it: SL is 0 then. Functions, 98 and on, have none
+2:074  E4  JZ LW1
+2:075  A9    (2nd of 2:074)
+2:076  64  CLC
+2:077  AE  ADC #14
+2:078  E4  JZ LSA
+2:079  39    (2nd of 2:078)
+2:07A  1C  LDA 12
+2:07B  64  CLC
+2:07C  A8  ADC #8
+2:07D  F0  JC LW1
+2:07E  A9    (2nd of 2:07D)
+2:07F  20  LDA #0                  ; 90 to 97 have one on both sides
+2:080  58  STA 8
+2:081  20  LDA #0
+2:082  53  STA 3
+2:083  22  LDA #2
+2:084  57  STA 7
+2:085  22  LDA #2
+2:086  E1  JMP OUTCHAR2
+2:08F  4F    (2nd of 2:28E)
+2:090  E1  JMP OUTCHAR
+2:091  B2    (2nd of 2:190)
+LSA:
+2:093  1C  LDA 12                  ; A3, MID$, is a function, and A0 to A2 are statements
+2:094  64  CLC
+2:095  AD  ADC #13
+2:096  E4  JZ LW1
+2:097  A9    (2nd of 2:096)
+2:098  20  LDA #0
+2:099  58  STA 8
+LW1:
+2:09A  27  LDA #7                  ; T is the place in the list of words, and C is counted down to 80
+2:09B  52  STA 2
+2:09C  20  LDA #0
+2:09D  51  STA 1
+2:09E  50  STA 0
+LW2:
+2:09F  1C  LDA 12
+2:0A0  E8  JNZ LW3
+2:0A1  7A    (2nd of 2:0A0)
+2:0A2  1D  LDA 13
+2:0A3  64  CLC
+2:0A4  A8  ADC #8
+2:0A5  E4  JZ LW5
+2:0A6  D4    (2nd of 2:0A5)
+LW3:
+2:0A7  72  LDM 2
+2:0A8  71  LDM 1
+2:0A9  70  LDM 0
+2:0AA  0D  LDA [13]
+2:0AB  53  STA 3
+2:0AC  10  LDA 0
+2:0AD  64  CLC
+2:0AE  A1  ADC #1
+2:0AF  50  STA 0
+2:0B0  F4  JNC LW4
+2:0B1  6B    (2nd of 2:0B0)
+2:0B2  11  LDA 1
+2:0B3  64  CLC
+2:0B4  A1  ADC #1
+2:0B5  51  STA 1
+LW4:
+2:0B6  13  LDA 3
+2:0B7  64  CLC
+2:0B8  A8  ADC #8
+2:0B9  F4  JNC LW3
+2:0BA  7A    (2nd of 2:0B9)
+2:0BB  1C  LDA 12
+2:0BC  64  CLC
+2:0BD  AF  ADC #15
+2:0BE  5C  STA 12
+2:0BF  1D  LDA 13
+2:0C0  AF  ADC #15
+2:0C1  5D  STA 13
+2:0C2  E0  JMP LW2
+2:0C3  F9    (2nd of 2:0C2)
+2:0C4  4F    (2nd of 2:1C3)
+2:0C5  E0  JMP POLLED
+2:0C6  54    (2nd of 2:0C5)
+EMH:
+2:0C7  2F  LDA #15
+2:0C8  60  NOP
+2:0C9  60  NOP
+EM2:
+2:0CA  62  ROR
+2:0CB  01  LDA [1]
+2:0CC  62  ROR
+2:0CD  41  STA [1]
+2:0CE  00  LDA [0]
+2:0CF  62  ROR
+2:0D0  40  STA [0]
+2:0D1  F4  JNC EMGOT
+2:0D2  22    (2nd of 2:0D1)
+2:0D3  22  LDA #2                  ; (as long as EMGOT takes)
+more.281:
+2:0D4  64  CLC                     ; (as long as EMGOT takes)
+2:0D5  AF  ADC #15                 ; (as long as EMGOT takes)
+2:0D6  E8  JNZ more.281            ; (as long as EMGOT takes)
+2:0D7  4D    (2nd of 2:0D6)
+2:0D8  60  NOP
+2:0D9  60  NOP
+EM3:
+2:0DA  05  LDA [5]
+2:0DB  64  CLC
+2:0DC  A1  ADC #1
+2:0DD  45  STA [5]
+2:0DE  F0  JC EM4
+2:0DF  01    (2nd of 2:0DE)
+2:0E0  60  NOP
+2:0E1  60  NOP
+2:0E2  60  NOP
+2:0E3  60  NOP
+2:0E4  60  NOP
+2:0E5  2F  LDA #15                 ; the carry on: a 1 follows the eight bits in, and is the tenth to go out
+2:0E6  64  CLC
+2:0E7  A1  ADC #1
+2:0E8  17  LDA 7                   ; the character one place to the right. Its lowest bit falls into the carry
+2:0E9  62  ROR
+2:0EA  57  STA 7
+2:0EB  13  LDA 3
+2:0EC  62  ROR
+2:0ED  53  STA 3
+2:0EE  E0  JMP EM1
+2:0EF  AF    (2nd of 2:0EE)
+EMITTO:
+2:0F0  7A  LDM 10
+2:0F1  7A  LDM 10
+2:0F2  7A  LDM 10
+2:0F3  44  STA [4]
+EMIT:
+2:0F4  2F  LDA #15
+2:0F5  40  STA [0]
+2:0F6  41  STA [1]
+2:0F7  26  LDA #6                  ; ten turns: 6 to 15
+2:0F8  45  STA [5]
+2:0F9  64  CLC                     ; the 0 that a character starts with
+EM1:
+2:0FA  66  OUT                     ; ---- 48 cycles from here to here
+2:0FB  F8  JRH EMH
+2:0FC  7C    (2nd of 2:0FB)
+2:0FD  20  LDA #0
+2:0FE  E0  JMP EM2
+2:0FF  AC    (2nd of 2:0FE)
+2:100  E1  JMP KEYGOT
+2:101  79    (2nd of 2:100)
+on130:
+KG1:
+2:102  17  LDA 7
+2:103  51  STA 1
+2:104  20  LDA #0
+2:105  52  STA 2
+2:106  5E  STA 14
+2:107  E0  JMP on131
+2:108  BF    (2nd of 2:307)
+ERRSN.from2:
+2:109  69  SEG 4      -> ERRSN
+2:10A  04    (2nd of 2:209)
+2:10B  2F    (2nd of 2:30A)
+2:10C  24    (2nd of 2:30B)
+2:10D  24    (2nd of 2:00C)
+2:10E  FA    (2nd of 2:30D)
+2:10F  76    (2nd of 2:30E)
+2:110  E1  JMP on51
+2:111  D5    (2nd of 2:110)
+2:112  E2  JMP LS1
+2:116  22    (2nd of 2:215)
+2:117  FA    (2nd of 2:216)
+2:118  4B    (2nd of 2:017)
+2:11A  CA    (2nd of 2:319)
+2:11E  79    (2nd of 2:21D)
+2:11F  E0  JMP EMITTO
+2:120  E1  JMP on52
+2:121  56    (2nd of 2:120)
+MS0:
+2:122  21  LDA #1                  ; 15 times round this is a thousandth of a second
+2:123  53  STA 3
+MS1:
+2:124  20  LDA #0
+MS2:
+2:125  FD  JRL MSKEY
+2:126  BD    (2nd of 2:125)
+2:127  60  NOP
+2:128  64  CLC
+2:129  AF  ADC #15
+2:12A  E9  JNZ MS2
+2:12B  52    (2nd of 2:12A)
+2:12C  13  LDA 3
+2:12D  64  CLC
+2:12E  A1  ADC #1
+2:12F  53  STA 3
+2:130  F5  JNC MS1
+2:131  42    (2nd of 2:130)
+2:132  FD  JRL MSKEY
+2:133  BD    (2nd of 2:132)
+2:134  10  LDA 0
+2:135  E9  JNZ MS3
+2:136  CC    (2nd of 2:135)
+2:137  11  LDA 1
+2:138  E9  JNZ MS3
+2:139  CC    (2nd of 2:138)
+2:13A  12  LDA 2
+2:13B  E9  JNZ MS3
+2:13C  CC    (2nd of 2:13B)
+2:13D  1E  LDA 14
+2:13E  E9  JNZ MS3
+2:13F  CC    (2nd of 2:13E)
+2:140  6B  SEG 5      -> ISNUM     ; the time is over, and T is 0
+2:141  E0  JMP EMITTO
+NAME:
+2:142  53  STA 3
+2:143  7A  LDM 10
+2:144  7F  LDM 15
+2:145  7B  LDM 11
+2:146  13  LDA 3
+2:147  47  STA [7]
+NAME2:
+2:148  1D  LDA 13                  ; 4 or 5
+2:149  64  CLC
+2:14A  AC  ADC #12
+2:14B  F5  JNC ERRSN.from2
+2:14C  90    (2nd of 2:14B)
+2:14D  64  CLC
+2:14E  AE  ADC #14
+2:14F  F1  JC ERRSN.from2
+2:150  90    (2nd of 2:14F)
+2:151  A4  ADC #4                  ; (it is the nibble less 6 now) 2 or 3
+2:152  52  STA 2
+2:153  1C  LDA 12
+2:154  51  STA 1
+2:155  2F  LDA #15
+2:156  50  STA 0
+2:157  20  LDA #0
+2:158  57  STA 7                   ; its TYPE
+2:159  24  LDA #4
+2:15A  5E  STA 14
+2:15B  2F  LDA #15
+2:15C  68  SEG 0      -> ADV
+by350:
+2:15D  E2  JMP on51
+2:15E  4B    (2nd of 2:25D)
+2:160  E1  JMP NAME
+2:161  24    (2nd of 2:160)
+2:162  4B    (2nd of 2:361)
+2:163  FA    (2nd of 2:362)
+2:164  76    (2nd of 2:363)
+by366:
+2:165  E0  JMP on52
+2:166  FA    (2nd of 2:065)
+DIM3:
+2:167  1D  LDA 13
+2:168  64  CLC
+2:169  AE  ADC #14
+2:16A  E9  JNZ ERRSN.from2
+2:16B  90    (2nd of 2:16A)
+2:16C  1C  LDA 12
+2:16D  64  CLC
+2:16E  A7  ADC #7
+2:16F  E9  JNZ ERRSN.from2
+2:170  90    (2nd of 2:16F)
+2:171  10  LDA 0
+2:172  64  CLC
+2:173  A1  ADC #1
+2:174  50  STA 0
+2:175  F5  JNC done.154
+2:176  08    (2nd of 2:175)
+2:177  11  LDA 1
+2:178  A0  ADC #0
+2:179  51  STA 1
+2:17A  12  LDA 2
+2:17B  A0  ADC #0
+2:17C  52  STA 2
+2:17D  1E  LDA 14
+2:17E  A0  ADC #0
+2:17F  5E  STA 14
+done.154:
+2:180  1B  LDA 11
+2:181  64  CLC
+2:182  AF  ADC #15
+2:183  53  STA 3
+2:184  1F  LDA 15
+2:185  AF  ADC #15
+2:186  E6  JZ ERROM.from2
+2:187  FA    (2nd of 2:286)
+2:188  57  STA 7
+2:189  7A  LDM 10
+2:18A  77  LDM 7
+2:18B  73  LDM 3
+2:18C  04  LDA [4]
+2:18D  53  STA 3
+2:18E  05  LDA [5]
+2:18F  57  STA 7
+2:190  E0  JMP on90
+2:191  4B    (2nd of 2:090)
+2:192  E1  JMP NAME2
+2:193  84    (2nd of 2:192)
+2:196  4B    (2nd of 2:395)
+KEYGOT:
+2:197  13  LDA 3
+2:198  50  STA 0
+2:199  64  CLC
+2:19A  AD  ADC #13
+2:19B  E9  JNZ KG1
+2:19C  20    (2nd of 2:19B)
+2:19D  17  LDA 7
+2:19E  E6  JZ BREAK.from2          ; Ctrl-C
+2:19F  4B    (2nd of 2:29E)
+2:1A0  E1  JMP on130
+2:1A1  20    (2nd of 2:1A0)
+2:1A2  E3  JMP LT2
+2:1A6  FA    (2nd of 2:2A5)
+2:1AA  4B    (2nd of 2:3A9)
+2:1AB  FA    (2nd of 2:2AA)
+by358:
+2:1AC  E2  JMP slot272
+2:1AD  7E    (2nd of 2:2AC)
+2:1AE  FA    (2nd of 2:3AD)
+OUTCHAR2:
+2:1AF  7A  LDM 10
+2:1B0  7A  LDM 10
+2:1B1  7A  LDM 10
+2:1B2  47  STA [7]
+2:1B3  2F  LDA #15
+OUTCHAR:
+2:1B4  7A  LDM 10
+2:1B5  7A  LDM 10
+2:1B6  7A  LDM 10
+2:1B7  44  STA [4]
+2:1B8  61  INM
+2:1B9  08  LDA [8]
+2:1BA  64  CLC
+2:1BB  A1  ADC #1
+2:1BC  48  STA [8]
+2:1BD  09  LDA [9]
+2:1BE  A0  ADC #0
+2:1BF  49  STA [9]
+2:1C0  7A  LDM 10
+2:1C1  7A  LDM 10
+2:1C2  7A  LDM 10
+2:1C3  E0  JMP EMIT
+2:1C5  22    (2nd of 2:2C4)
+MS3:
+2:1CC  64  CLC                     ; T = T - 1. Adding F to each nibble takes 1 from it, or nothing if the one before carried
+2:1CD  10  LDA 0
+2:1CE  AF  ADC #15
+2:1CF  50  STA 0
+2:1D0  11  LDA 1
+2:1D1  AF  ADC #15
+2:1D2  51  STA 1
+2:1D3  12  LDA 2
+2:1D4  AF  ADC #15
+2:1D5  52  STA 2
+2:1D6  1E  LDA 14
+2:1D7  AF  ADC #15
+2:1D8  5E  STA 14
+2:1D9  E1  JMP MS0
+2:1DA  22    (2nd of 2:1D9)
+MSKEY:
+2:1DB  E1  JMP GETKEY
+GKH:
+2:1DC  2F  LDA #15
+2:1DD  60  NOP
+2:1DE  60  NOP
+GK2:
+2:1DF  62  ROR                     ; the bit is in the carry
+2:1E0  17  LDA 7
+2:1E1  62  ROR
+2:1E2  57  STA 7
+2:1E3  13  LDA 3
+2:1E4  62  ROR
+2:1E5  53  STA 3
+2:1E6  F2  JC GK3
+ST1.from2:
+2:1E7  68  SEG 0      -> ST1       ; a program that looked
+2:1E8  27  LDA #7
+more.284:
+2:1E9  64  CLC
+2:1EA  AF  ADC #15
+2:1EB  E9  JNZ more.284
+2:1EC  9E    (2nd of 2:1EB)
+2:1ED  60  NOP
+2:1EE  60  NOP
+2:1EF  60  NOP
+2:1F0  E1  JMP GK1
+2:1F1  BF    (2nd of 2:1F0)
+GETKEY:
+2:1F2  28  LDA #8
+2:1F3  57  STA 7
+2:1F4  20  LDA #0
+2:1F5  53  STA 3
+2:1F6  2F  LDA #15                 ; to the middle of the first bit
+more.283:
+2:1F7  64  CLC                     ; to the middle of the first bit
+2:1F8  AF  ADC #15                 ; to the middle of the first bit
+2:1F9  E9  JNZ more.283            ; to the middle of the first bit
+2:1FA  7F    (2nd of 2:1F9)
+GK1:
+2:1FB  F9  JRH GKH                 ; ---- 48 cycles from here to here, whatever the bit is
+2:1FC  CD    (2nd of 2:1FB)
+2:1FD  20  LDA #0
+2:1FE  E1  JMP GK2
+2:1FF  FD    (2nd of 2:1FE)
+2:200  E2  JMP LS1
+2:201  23    (2nd of 2:200)
+GK3:
+2:202  29  LDA #9
+more.285:
+2:203  64  CLC
+2:204  AF  ADC #15
+2:205  EA  JNZ more.285
+2:206  30    (2nd of 2:205)
+2:207  FE  JRL QUIET               ; no 1 at the end: it was no character
+2:208  FE    (2nd of 2:207)
+2:209  ED  JMX 1,[4]
+DONE.from2:
+2:20A  68  SEG 0      -> DONE
+on103:
+2:20B  64  CLC
+2:20C  A1  ADC #1
+2:20D  51  STA 1
+2:20E  E2  JMP LN1
+2:20F  6D    (2nd of 2:20E)
+2:210  E2  JMP LSADV
+2:211  95    (2nd of 2:210)
+on51:
+2:212  6D  SEG 6      -> LOOKED
+2:213  23    (2nd of 2:112)
+2:214  A0    (2nd of 2:313)
+on209:
+2:215  E5  JZ MS0
+on66:
+2:216  E1  JMP OUTCHAR2
+2:217  20  LDA #0
+2:218  46  STA [6]
+2:219  02  LDA [2]
+2:21A  53  STA 3
+2:21B  03  LDA [3]
+2:21C  57  STA 7
+2:21D  E1  JMP KEYGOT
+2:220  E0  JMP LW1
+2:221  72    (2nd of 2:320)
+ERROM.from2:
+2:222  69  SEG 4      -> ERROM
+EMPTYS.from2:
+2:223  69  SEG 4      -> EMPTYS
+on43:
+2:227  69  SEG 4      -> NU1
+LN3:
+2:229  13  LDA 3
+2:22A  50  STA 0
+2:22B  17  LDA 7
+2:22C  51  STA 1
+2:22D  20  LDA #0
+2:22E  E2  JMP on335
+2:22F  6B    (2nd of 2:22E)
+2:230  E2  JMP LW8
+2:231  24    (2nd of 2:230)
+LS1:
+2:232  1D  LDA 13                  ; C goes out, or the word that it stands for
+2:233  E6  JZ LSEND
+2:234  83    (2nd of 2:233)
+2:235  64  CLC
+2:236  A8  ADC #8
+2:237  F0  JC LSWORD
+by336:
+2:238  E0  JMP LSEND
+2:239  1C  LDA 12
+2:23A  53  STA 3
+2:23B  1D  LDA 13
+2:23C  57  STA 7
+2:23D  21  LDA #1
+2:23E  E2  JMP on190
+2:23F  68    (2nd of 2:23E)
+2:240  E2  JMP LSADV
+2:241  95    (2nd of 2:240)
+LW8:
+2:242  1C  LDA 12
+2:243  E4  JZ LW5
+2:245  18  LDA 8
+2:246  EA  JNZ LW9
+2:247  C4    (2nd of 2:246)
+2:248  20  LDA #0
+2:249  E2  JMP on206
+2:24A  6A    (2nd of 2:249)
+2:24B  E0  JMP EMITTO
+LW9:
+2:24C  20  LDA #0
+2:24D  58  STA 8
+2:24E  E2  JMP LSADV
+2:24F  95    (2nd of 2:24E)
+2:250  20  LDA #0
+2:251  6B  SEG 5      -> EDIT
+2:258  32    (2nd of 2:357)
+LSADV:
+2:259  21  LDA #1
+2:25A  5E  STA 14
+2:25B  2F  LDA #15
+2:25C  68  SEG 0      -> ADV
+2:25D  E1  JMP OUTCHAR
+2:25E  21    (2nd of 2:15D)
+2:25F  79    (2nd of 2:35E)
+2:260  12  LDA 2
+2:261  53  STA 3
+2:262  1E  LDA 14
+2:263  57  STA 7
+2:264  27  LDA #7
+2:265  E1  JMP OUTCHAR2
+slot272:
+2:268  2E  LDA #14
+2:269  5E  STA 14
+2:26A  2F  LDA #15
+2:26B  68  SEG 0      -> FETCH     ; (I is at the beginning of the line)
+2:270  6B  SEG 5      -> ERR1
+on102:
+2:271  F6  JNC LN4
+2:272  77    (2nd of 2:271)
+2:273  17  LDA 7
+2:274  64  CLC
+2:275  A1  ADC #1
+2:276  57  STA 7
+LN4:
+2:277  10  LDA 0
+2:278  64  CLC
+2:279  A1  ADC #1
+2:27A  50  STA 0
+2:27B  F6  JNC LN1
+2:27C  6D    (2nd of 2:27B)
+2:27D  11  LDA 1
+2:27E  E2  JMP on103
+2:27F  B0    (2nd of 2:27E)
+2:280  29  LDA #9
+2:281  53  STA 3
+2:282  E3  JMP on65
+2:284  E3  JMP EDGET
+2:285  07    (2nd of 2:384)
+on190:
+2:286  E1  JMP OUTCHAR2
+2:287  22    (2nd of 2:186)
+EMITTO2:
+2:288  7A  LDM 10
+2:289  7A  LDM 10
+2:28A  7A  LDM 10
+2:28B  47  STA [7]
+2:28C  2F  LDA #15
+2:28D  44  STA [4]
+2:28E  E0  JMP EMIT
+2:290  2E  LDA #14
+2:291  53  STA 3
+2:292  24  LDA #4
+2:293  57  STA 7
+2:294  2A  LDA #10
+2:295  E2  JMP on66
+2:296  61    (2nd of 2:295)
+on143:
+2:297  64  CLC
+2:298  A1  ADC #1
+2:299  F2  JC NU4.from2            ; the F
+2:29A  EE    (2nd of 2:299)
+2:29B  23  LDA #3
+2:29C  57  STA 7
+2:29D  23  LDA #3
+2:29E  E1  JMP OUTCHAR
+2:29F  8E    (2nd of 2:19E)
+2:2A0  20  LDA #0
+2:2A1  53  STA 3
+2:2A2  22  LDA #2
+2:2A3  57  STA 7
+2:2A4  2B  LDA #11
+2:2A5  E1  JMP OUTCHAR2
+on206:
+2:2A6  53  STA 3
+2:2A7  22  LDA #2
+2:2A8  57  STA 7
+2:2A9  24  LDA #4
+2:2AA  E1  JMP OUTCHAR2
+on285:
+2:2AB  AF  ADC #15
+2:2AC  E5  JZ ST1.from2            ; a program that looked
+2:2AD  86    (2nd of 2:1AC)
+2:2AE  E3  JMP KEYWAIT
+2:2B0  20  LDA #0                  ; R and S may be anything now, and NUM wants an empty S
+2:2B1  58  STA 8
+2:2B2  21  LDA #1
+2:2B3  59  STA 9
+2:2B4  22  LDA #2
+2:2B5  6F  SEG 7      -> LINENUM
+on335:
+2:2B6  52  STA 2
+2:2B7  6B  SEG 5      -> ISNUM
+2:2C1  E2  JMP INKEY
+2:2C2  9C    (2nd of 2:2C1)
+RESUME:
+2:2C3  04  LDA [4]                 ; it was no character
+2:2C4  E5  JZ MS0
+2:2C6  64  CLC
+2:2C7  E2  JMP on285
+2:2C8  BA    (2nd of 2:2C7)
+INKEY:
+2:2C9  20  LDA #0
+2:2CA  7A  LDM 10
+2:2CB  7A  LDM 10
+2:2CC  7A  LDM 10
+2:2CD  44  STA [4]
+2:2CE  06  LDA [6]
+2:2CF  E2  JMP on209
+2:2D0  51    (2nd of 2:2CF)
+2:2D1  E2  JMP LEN
+2:2D2  3D    (2nd of 2:2D1)
+LEN:
+2:2D3  20  LDA #0
+2:2D4  53  STA 3
+2:2D5  57  STA 7
+LN1:
+2:2D6  72  LDM 2
+2:2D7  71  LDM 1
+2:2D8  70  LDM 0
+2:2D9  0E  LDA [14]
+2:2DA  EA  JNZ LN2
+2:2DB  FD    (2nd of 2:2DA)
+2:2DC  0F  LDA [15]
+2:2DD  E6  JZ LN3
+2:2DE  92    (2nd of 2:2DD)
+LN2:
+2:2DF  13  LDA 3
+2:2E0  64  CLC
+2:2E1  A1  ADC #1
+2:2E2  53  STA 3
+2:2E3  E2  JMP on102
+2:2E4  17    (2nd of 2:2E3)
+2:2E5  E2  JMP EMITTO2
+2:2E6  88    (2nd of 2:2E5)
+2:2E7  20    (2nd of 2:1E6)
+BREAK.from2:
+2:2E8  69  SEG 4      -> BREAK     ; Ctrl-C
+NU4.from2:
+2:2EE  69  SEG 4      -> NU4       ; the F
+QUIET:
+2:2EF  20  LDA #0
+2:2F0  53  STA 3
+QU1:
+2:2F1  26  LDA #6
+more.286:
+2:2F2  64  CLC
+2:2F3  AF  ADC #15
+2:2F4  EA  JNZ more.286
+2:2F5  2F    (2nd of 2:2F4)
+2:2F6  FE  JRL QUIET
+2:2F7  FE    (2nd of 2:2F6)
+2:2F8  13  LDA 3
+2:2F9  64  CLC
+2:2FA  A1  ADC #1
+2:2FB  53  STA 3
+2:2FC  F6  JNC QU1
+2:2FD  1F    (2nd of 2:2FC)
+2:2FE  E2  JMP RESUME
+2:2FF  3C    (2nd of 2:2FE)
+2:300  E3  JMP on41
+2:301  54    (2nd of 2:300)
+LT4.from2:
+2:302  69  SEG 4      -> LT4
+2:303  67    (2nd of 2:002)
+on208:
+2:304  03  LDA [3]
+2:305  57  STA 7
+2:306  6B  SEG 5      -> EDKEY
+by248:
+2:307  E1  JMP GK1
+KEYWAIT:
+2:308  FB  JRH KEYWAIT
+2:309  80    (2nd of 2:308)
+2:30A  E1  JMP GETKEY
+2:30B  E1  JMP NAME
+2:30D  E1  JMP OUTCHAR2
+2:30E  E1  JMP DIM3
+2:310  E3  JMP on42
+2:311  85    (2nd of 2:310)
+on231:
+2:313  E6  JZ DONE.from2
+2:315  20  LDA #0
+2:316  6B  SEG 5      -> NEWLINE
+2:317  7E    (2nd of 2:016)
+2:319  E1  JMP slot272
+on56:
+2:31F  E0  JMP EMITTO
+2:320  E2  JMP on43
+LT5:
+2:327  2B  LDA #11
+2:328  5E  STA 14
+2:329  2F  LDA #15
+2:32A  68  SEG 0      -> ADV
+2:330  E3  JMP NU3
+2:331  68    (2nd of 2:330)
+LATE:
+2:332  28  LDA #8                  ; see below. From the JRL to here it has to be 12 cycles, and then it looks again 48 after that
+2:333  57  STA 7
+2:334  20  LDA #0
+2:335  53  STA 3
+2:336  27  LDA #7
+more.282:
+2:337  64  CLC
+2:338  AF  ADC #15
+2:339  EB  JNZ more.282
+2:33A  73    (2nd of 2:339)
+2:33B  E3  JMP GK1
+2:33C  70    (2nd of 2:33B)
+2:33D  E0  JMP EMITTO
+2:340  E3  JMP LT1
+2:341  CD    (2nd of 2:340)
+2:344  68    (2nd of 2:043)
+on41:
+2:345  2A  LDA #10
+2:346  53  STA 3
+2:347  20  LDA #0
+2:348  57  STA 7
+2:349  21  LDA #1
+2:34A  E0  JMP EMITTO
+2:34B  23    (2nd of 2:04A)
+2:350  6F  SEG 7      -> PC1
+on142:
+2:356  59  STA 9
+2:357  E6  JZ EMPTYS.from2
+on42:
+2:358  6B  SEG 5      -> NL1
+done.325:
+2:359  7A  LDM 10
+2:35A  79  LDM 9
+2:35B  78  LDM 8
+2:35C  00  LDA [0]
+2:35D  53  STA 3
+2:35E  E2  JMP on143
+2:360  6F  SEG 7      -> TAB1
+2:361  E1  JMP OUTCHAR
+2:362  E1  JMP OUTCHAR2
+2:363  E1  JMP DIM3
+2:370  6F  SEG 7      -> PRINT
+on57:
+2:371  E0  JMP EMITTO
+2:372  31    (2nd of 2:071)
+LIT:
+2:376  57  STA 7
+2:377  24  LDA #4
+2:378  53  STA 3
+2:379  7A  LDM 10
+2:37A  7A  LDM 10
+2:37B  73  LDM 3
+2:37C  17  LDA 7
+2:37D  48  STA [8]
+2:37E  E3  JMP on150
+2:37F  CD    (2nd of 2:37E)
+2:380  6F  SEG 7      -> PS2
+2:381  E3  JMP LIT
+2:382  67    (2nd of 2:381)
+2:383  AA    (2nd of 2:282)
+on40:
+2:384  EE  JMX 2,[7]
+2:385  2C    (2nd of 2:284)
+NU3:
+2:386  18  LDA 8
+2:387  64  CLC
+2:388  AF  ADC #15
+2:389  58  STA 8
+2:38A  F3  JC done.325
+2:38B  95    (2nd of 2:38A)
+2:38C  19  LDA 9
+2:38D  AF  ADC #15
+2:38E  E3  JMP on142
+2:38F  65    (2nd of 2:38E)
+2:390  20  LDA #0
+2:391  53  STA 3
+2:392  22  LDA #2
+2:393  57  STA 7
+2:394  2A  LDA #10
+2:395  E1  JMP OUTCHAR
+on48:
+2:396  6B  SEG 5      -> EDIT
+on55:
+2:397  6B  SEG 5      -> EDAGAIN
+on53:
+2:39A  6B  SEG 5      -> ED1
+2:3A0  21  LDA #1
+2:3A1  E3  JMP on48
+2:3A2  69    (2nd of 2:3A1)
+2:3A3  2F    (2nd of 2:1A2)
+on203:
+LT3:
+2:3A4  1C  LDA 12
+2:3A5  53  STA 3
+2:3A6  1D  LDA 13
+2:3A7  57  STA 7
+2:3A8  24  LDA #4
+2:3A9  E1  JMP OUTCHAR
+on65:
+2:3AA  24  LDA #4
+2:3AB  57  STA 7
+2:3AC  29  LDA #9
+2:3AD  E1  JMP OUTCHAR2
+2:3AF  80    (2nd of 2:2AE)
+2:3B0  E3  JMP on53
+2:3B1  A9    (2nd of 2:3B0)
+2:3C0  E3  JMP on55
+2:3C1  79    (2nd of 2:3C0)
+EDGET:
+2:3C2  22  LDA #2
+2:3C3  7A  LDM 10
+2:3C4  7A  LDM 10
+2:3C5  7A  LDM 10
+2:3C6  44  STA [4]
+2:3C7  06  LDA [6]
+2:3C8  E7  JZ KEYWAIT
+2:3C9  80    (2nd of 2:3C8)
+2:3CA  20  LDA #0
+2:3CB  46  STA [6]
+2:3CC  02  LDA [2]
+2:3CD  53  STA 3
+2:3CE  E3  JMP on208
+2:3CF  40    (2nd of 2:3CE)
+2:3D0  20  LDA #0
+2:3D1  53  STA 3
+2:3D2  22  LDA #2
+2:3D3  57  STA 7
+2:3D4  2E  LDA #14
+2:3D5  E3  JMP on56
+2:3D6  F1    (2nd of 2:3D5)
+on150:
+LT1:
+2:3DC  2A  LDA #10
+2:3DD  5E  STA 14
+2:3DE  2F  LDA #15
+2:3DF  68  SEG 0      -> ADV
+2:3E0  28  LDA #8
+2:3E1  53  STA 3
+2:3E2  20  LDA #0
+2:3E3  57  STA 7
+2:3E4  2B  LDA #11
+2:3E5  E3  JMP on57
+2:3E6  17    (2nd of 2:3E5)
+EMDONE:
+2:3E7  03  LDA [3]                 ; Every key is below 80. If this one is not, we came in when its first 0 was over, and it is not what was sent
+2:3E8  64  CLC
+2:3E9  A8  ADC #8
+2:3EA  F7  JNC EMD2
+2:3EB  EE    (2nd of 2:3EA)
+2:3EC  20  LDA #0
+2:3ED  46  STA [6]
+EMD2:
+2:3EE  EF  JMX 3,[4]
+2:3EF  04    (2nd of 2:3EE)
+2:3F0  E3  JMP on40
+2:3F1  48    (2nd of 2:3F0)
+LT2:
+2:3F2  1D  LDA 13
+2:3F3  E7  JZ LT4.from2
+2:3F4  20    (2nd of 2:3F3)
+2:3F5  64  CLC
+2:3F6  AE  ADC #14
+2:3F7  EB  JNZ LT3
+2:3F8  4A    (2nd of 2:3F7)
+2:3F9  1C  LDA 12
+2:3FA  64  CLC
+2:3FB  AE  ADC #14
+2:3FC  E7  JZ LT5
+2:3FD  72    (2nd of 2:3FC)
+2:3FE  E3  JMP on203
+2:3FF  4A    (2nd of 2:3FE)
+3:001  E0  JMP PKEND
+3:002  C9    (2nd of 3:001)
+on115:
+3:003  68  SEG 0      -> GOBACK
+3:004  E1  JMP PKWORD
+PWF8:
+3:005  18  LDA 8
+3:006  64  CLC
+3:007  A6  ADC #6
+3:008  E9  JNZ PKCOPY.from3
+3:00A  E1  JMP on205
+on127:
+3:00C  23  LDA #3
+3:00D  5E  STA 14
+3:00E  2F  LDA #15
+3:00F  68  SEG 0      -> FETCH
+LEFT:
+3:010  7A  LDM 10
+3:011  7A  LDM 10
+3:012  7A  LDM 10
+3:013  61  INM
+3:014  61  INM
+3:015  10  LDA 0
+3:016  40  STA [0]
+3:017  11  LDA 1
+3:018  41  STA [1]
+3:019  20  LDA #0
+3:01A  50  STA 0
+3:01B  51  STA 1
+MID1:
+3:01C  18  LDA 8
+3:01D  64  CLC
+3:01E  AF  ADC #15
+3:01F  58  STA 8
+3:020  F0  JC done.263
+3:021  72    (2nd of 3:020)
+3:022  19  LDA 9
+3:023  AF  ADC #15
+3:024  59  STA 9
+3:025  E5  JZ EMPTYS.from3
+done.263:
+3:027  7A  LDM 10
+3:028  79  LDM 9
+3:029  78  LDM 8
+3:02A  01  LDA [1]                 ; (a string begins at a row that ends with 0)
+3:02B  64  CLC
+3:02C  91  ADC 1
+3:02D  51  STA 1
+3:02E  02  LDA [2]
+3:02F  A0  ADC #0
+3:030  52  STA 2
+3:031  21  LDA #1
+3:032  5A  STA 10
+3:033  22  LDA #2
+3:034  57  STA 7
+3:035  20  LDA #0
+3:036  53  STA 3
+MID2:
+3:037  72  LDM 2
+3:038  71  LDM 1
+3:039  70  LDM 0
+3:03A  0E  LDA [14]
+3:03B  5E  STA 14
+3:03C  0F  LDA [15]
+3:03D  7A  LDM 10                  ; (A stays as it is)
+3:03E  77  LDM 7                   ; (A stays as it is)
+3:03F  73  LDM 3                   ; (A stays as it is)
+3:040  4F  STA [15]
+3:041  1E  LDA 14
+3:042  4E  STA [14]
+3:043  E8  JNZ MID3
+3:044  84    (2nd of 3:043)
+3:045  0F  LDA [15]
+3:046  E7  JZ MID5
+MID3:
+3:048  10  LDA 0
+3:049  64  CLC
+3:04A  A1  ADC #1
+3:04B  50  STA 0
+3:04C  F4  JNC MID4
+3:04D  25    (2nd of 3:04C)
+3:04E  11  LDA 1
+3:04F  64  CLC
+3:050  A1  ADC #1
+3:051  51  STA 1
+MID4:
+3:052  13  LDA 3
+3:053  64  CLC
+3:054  A1  ADC #1
+3:055  53  STA 3
+3:056  F4  JNC MID2
+3:057  73    (2nd of 3:056)
+3:058  17  LDA 7
+3:059  64  CLC
+3:05A  A1  ADC #1
+3:05B  57  STA 7
+3:05C  E0  JMP MID2
+3:05D  73    (2nd of 3:05C)
+PWFOUND:
+3:05E  13  LDA 3
+3:05F  50  STA 0
+3:060  17  LDA 7
+3:061  51  STA 1
+3:062  18  LDA 8
+3:063  5C  STA 12
+3:064  19  LDA 9
+3:065  5D  STA 13
+3:066  64  CLC                     ; REM is 8A, and DATA A0
+3:067  A8  ADC #8
+3:068  E4  JZ PWF8
+3:069  50    (2nd of 3:068)
+3:06A  64  CLC
+3:06B  AE  ADC #14
+3:06C  E9  JNZ PKCOPY.from3
+3:06E  18  LDA 8
+3:06F  E9  JNZ PKCOPY.from3
+3:071  22  LDA #2
+3:072  E1  JMP PWF9
+on17:
+3:074  F0  JC NXDOWN
+3:075  7B    (2nd of 3:074)
+3:076  04  LDA [4]
+3:077  D0  SBC 0
+3:078  05  LDA [5]
+3:079  D1  SBC 1
+3:07A  06  LDA [6]
+3:07B  D2  SBC 2
+3:07C  07  LDA [7]
+3:07D  DE  SBC 14
+3:07E  F0  JC NXOVER
+3:07F  2C    (2nd of 3:07E)
+NXLOOP:
+3:080  08  LDA [8]
+3:081  53  STA 3
+3:082  09  LDA [9]
+3:083  57  STA 7
+3:084  7A  LDM 10
+3:085  79  LDM 9
+3:086  78  LDM 8
+3:087  00  LDA [0]
+3:088  54  STA 4
+3:089  01  LDA [1]
+3:08A  55  STA 5
+3:08B  02  LDA [2]
+3:08C  56  STA 6
+3:08D  1B  LDA 11
+3:08E  64  CLC
+3:08F  AF  ADC #15
+3:090  5B  STA 11
+3:091  F0  JC done.49
+3:092  69    (2nd of 3:091)
+3:093  1F  LDA 15
+3:094  AF  ADC #15
+3:095  5F  STA 15
+done.49:
+3:096  7A  LDM 10
+3:097  7F  LDM 15
+3:098  7B  LDM 11
+3:099  21  LDA #1
+3:09A  E0  JMP on115
+3:09B  30    (2nd of 3:09A)
+PKEND:
+3:09C  76  LDM 6                   ; (C1 is 0: that is the end, whatever C0 is)
+3:09D  75  LDM 5                   ; (C1 is 0: that is the end, whatever C0 is)
+3:09E  74  LDM 4                   ; (C1 is 0: that is the end, whatever C0 is)
+3:09F  20  LDA #0
+3:0A0  4A  STA [10]
+3:0A1  4B  STA [11]
+3:0A2  54  STA 4
+3:0A3  55  STA 5
+3:0A4  58  STA 8
+3:0A5  5B  STA 11
+3:0A6  21  LDA #1
+3:0A7  E3  JMP on197
+3:0A8  E2  JMP ASSIGN
+3:0A9  47    (2nd of 3:2A8)
+3:0AB  E5    (2nd of 3:1AA)
+3:0AC  0D    (2nd of 3:2AB)
+3:0AD  01    (2nd of 3:2AC)
+3:0AF  E5    (2nd of 3:1AE)
+3:0B0  3F    (2nd of 3:1AF)
+3:0B1  E2  JMP VROW
+3:0B2  C1    (2nd of 3:2B1)
+NXDOWN:
+3:0B7  64  CLC
+3:0B8  10  LDA 0
+3:0B9  C4  SBC [4]
+3:0BA  11  LDA 1
+3:0BB  C5  SBC [5]
+3:0BC  12  LDA 2
+3:0BD  C6  SBC [6]
+3:0BE  1E  LDA 14
+3:0BF  C7  SBC [7]
+3:0C0  F4  JNC NXLOOP
+3:0C1  08    (2nd of 3:0C0)
+NXOVER:
+3:0C2  1B  LDA 11
+3:0C3  64  CLC
+3:0C4  AF  ADC #15
+3:0C5  5B  STA 11
+3:0C6  F0  JC done.51
+3:0C7  BC    (2nd of 3:0C6)
+3:0C8  1F  LDA 15
+3:0C9  AF  ADC #15
+3:0CA  5F  STA 15
+done.51:
+3:0CB  7A  LDM 10
+3:0CC  7F  LDM 15
+3:0CD  7B  LDM 11
+3:0CE  E0  JMP on127
+3:0CF  C0    (2nd of 3:0CE)
+RND:
+3:0D0  7A  LDM 10
+3:0D1  7A  LDM 10
+3:0D2  7A  LDM 10
+3:0D3  61  INM
+3:0D4  61  INM
+3:0D5  61  INM
+3:0D6  00  LDA [0]
+3:0D7  50  STA 0
+3:0D8  01  LDA [1]
+3:0D9  51  STA 1
+3:0DA  02  LDA [2]
+3:0DB  52  STA 2
+3:0DC  03  LDA [3]
+3:0DD  5E  STA 14
+3:0DE  7A  LDM 10
+3:0DF  79  LDM 9
+3:0E0  78  LDM 8
+3:0E1  10  LDA 0
+3:0E2  40  STA [0]
+3:0E3  11  LDA 1
+3:0E4  41  STA [1]
+3:0E5  12  LDA 2
+3:0E6  42  STA [2]
+3:0E7  1E  LDA 14
+3:0E8  43  STA [3]
+3:0E9  18  LDA 8
+3:0EA  64  CLC
+3:0EB  A1  ADC #1
+3:0EC  58  STA 8
+3:0ED  F4  JNC done.236
+3:0EE  4F    (2nd of 3:0ED)
+3:0EF  19  LDA 9
+3:0F0  A0  ADC #0
+3:0F1  59  STA 9
+3:0F2  F1  JC FULLS.from3
+on14:
+3:0F3  69  SEG 4      -> FOR1
+done.236:
+3:0F4  25  LDA #5
+3:0F5  50  STA 0
+3:0F6  25  LDA #5
+3:0F7  51  STA 1
+3:0F8  22  LDA #2
+3:0F9  52  STA 2
+3:0FA  26  LDA #6
+3:0FB  5E  STA 14
+3:0FC  23  LDA #3
+3:0FD  69  SEG 4      -> MULDIV
+3:100  E1  JMP DROPR
+3:101  06    (2nd of 3:100)
+3:105  D7    (2nd of 3:004)
+3:109  32    (2nd of 3:008)
+FULLS.from3:
+3:10A  69  SEG 4      -> FULLS
+3:10B  C0    (2nd of 3:00A)
+on205:
+3:10C  25  LDA #5
+PWF9:
+3:10D  5E  STA 14
+3:10E  6D  SEG 6      -> PKCOPY
+3:110  E1  JMP on14
+3:111  FA    (2nd of 3:110)
+on16:
+3:113  2A  LDA #10
+3:114  E2  JMP VROW
+3:117  22    (2nd of 3:216)
+ASCOPY.from3:
+3:118  6B  SEG 5      -> ASCOPY
+SC2:
+3:119  64  CLC
+3:11A  0E  LDA [14]
+3:11B  D7  SBC 7
+3:11C  0F  LDA [15]
+3:11D  DE  SBC 14
+3:11E  E3  JMP on256
+3:120  E1  JMP on16
+3:121  31    (2nd of 3:120)
+EMPTYS.from3:
+3:122  69  SEG 4      -> EMPTYS
+PKCOPY.from3:
+3:123  6D  SEG 6      -> PKCOPY
+DONE.from3:
+3:124  68  SEG 0      -> DONE      ; NEXT J,I
+OPER.from3:
+3:125  6A  SEG 1      -> OPER
+3:126  22    (2nd of 3:025)
+3:127  42    (2nd of 3:326)
+3:12C  42    (2nd of 3:32B)
+3:12E  E1  JMP NAMEBACK
+3:12F  E6    (2nd of 3:12E)
+3:130  E1  JMP on50
+3:131  B7    (2nd of 3:130)
+3:132  E3  JMP NXMORE
+STRCOMP:
+3:134  18  LDA 8
+3:135  64  CLC
+3:136  AF  ADC #15
+3:137  58  STA 8
+3:138  F1  JC done.106
+3:139  F3    (2nd of 3:138)
+3:13A  19  LDA 9
+3:13B  AF  ADC #15
+3:13C  59  STA 9
+3:13D  E5  JZ EMPTYS.from3
+3:13E  22    (2nd of 3:13D)
+done.106:
+3:13F  7A  LDM 10
+3:140  79  LDM 9
+3:141  78  LDM 8
+3:142  01  LDA [1]
+3:143  53  STA 3
+3:144  02  LDA [2]
+3:145  5A  STA 10
+SC1:
+3:146  72  LDM 2
+3:147  71  LDM 1
+3:148  70  LDM 0
+3:149  0E  LDA [14]
+3:14A  57  STA 7
+3:14B  0F  LDA [15]
+3:14C  5E  STA 14
+3:14D  7A  LDM 10
+3:14E  73  LDM 3
+3:14F  70  LDM 0
+3:150  0E  LDA [14]
+3:151  B7  XOR 7
+3:152  E9  JNZ SC2
+3:153  91    (2nd of 3:152)
+3:154  0F  LDA [15]
+3:155  BE  XOR 14
+3:156  E9  JNZ SC2
+3:157  91    (2nd of 3:156)
+3:158  17  LDA 7
+3:159  E9  JNZ SC3
+3:15A  3E    (2nd of 3:159)
+3:15B  1E  LDA 14
+3:15C  E9  JNZ SC3
+3:15D  3E    (2nd of 3:15C)
+3:15E  5A  STA 10                  ; both end here
+3:15F  6A  SEG 1      -> EQUAL
+DROPR:
+3:160  1B  LDA 11
+3:161  64  CLC
+3:162  AF  ADC #15
+3:163  5B  STA 11
+3:164  F1  JC done.31
+3:165  96    (2nd of 3:164)
+3:166  1F  LDA 15
+3:167  AF  ADC #15
+3:168  5F  STA 15
+done.31:
+3:169  7A  LDM 10
+3:16A  7F  LDM 15
+3:16B  E1  JMP on182
+3:16C  CD    (2nd of 3:16B)
+3:16D  32    (2nd of 3:06C)
+NAMEBACK:
+3:16E  EF  JMX 3,[7]
+3:16F  52    (2nd of 3:36E)
+3:170  32    (2nd of 3:06F)
+3:173  D0    (2nd of 3:072)
+3:17A  09    (2nd of 3:279)
+by364:
+3:17B  E2  JMP on50
+3:17C  81    (2nd of 3:27B)
+PKWORD:
+3:17D  1D  LDA 13                  ; small letters become capitals
+3:17E  64  CLC
+3:17F  AA  ADC #10
+3:180  F5  JNC PW0
+3:181  68    (2nd of 3:180)
+3:182  A3  ADC #3                  ; (and the carry: 4 and 5)
+3:183  5D  STA 13
+3:184  1D  LDA 13
+3:185  4B  STA [11]
+PW0:
+3:186  20  LDA #0
+3:187  58  STA 8
+3:188  5B  STA 11
+3:189  5F  STA 15
+3:18A  28  LDA #8
+3:18B  59  STA 9
+PW1:
+3:18C  10  LDA 0
+3:18D  53  STA 3
+3:18E  11  LDA 1
+3:18F  57  STA 7
+PW2:
+3:190  76  LDM 6
+3:191  7F  LDM 15
+3:192  7B  LDM 11
+3:193  0C  LDA [12]
+3:194  5C  STA 12
+3:195  0D  LDA [13]
+3:196  5D  STA 13
+3:197  7A  LDM 10
+3:198  77  LDM 7
+3:199  73  LDM 3
+3:19A  0A  LDA [10]
+3:19B  BC  XOR 12
+3:19C  E9  JNZ PWNO
+3:19D  0B    (2nd of 3:19C)
+3:19E  0B  LDA [11]
+3:19F  BD  XOR 13
+3:1A0  64  CLC
+3:1A1  AE  ADC #14                 ; 2 is a small letter
+3:1A2  E7  JZ PWSAME
+3:1A4  64  CLC
+3:1A5  A2  ADC #2
+3:1A6  E7  JZ PWSAME
+3:1A8  64  CLC
+3:1A9  A8  ADC #8
+3:1AA  E4  JZ PWFOUND              ; 8: it was the word's last letter
+3:1AC  64  CLC
+3:1AD  AE  ADC #14
+3:1AE  E4  JZ PWFOUND              ; 10: and a small one
+by353:
+3:1AF  E0  JMP on14
+PWNO:
+3:1B0  76  LDM 6                   ; to the next word
+3:1B1  7F  LDM 15                  ; to the next word
+3:1B2  7B  LDM 11                  ; to the next word
+3:1B3  0D  LDA [13]
+3:1B4  5D  STA 13
+3:1B5  1B  LDA 11
+3:1B6  64  CLC
+3:1B7  A1  ADC #1
+3:1B8  5B  STA 11
+3:1B9  F5  JNC PWN1
+3:1BA  FB    (2nd of 3:1B9)
+3:1BB  1F  LDA 15
+3:1BC  64  CLC
+3:1BD  A1  ADC #1
+3:1BE  5F  STA 15
+PWN1:
+3:1BF  1D  LDA 13
+3:1C0  64  CLC
+3:1C1  A8  ADC #8
+3:1C2  F5  JNC PWNO
+3:1C3  0B    (2nd of 3:1C2)
+3:1C4  18  LDA 8
+3:1C5  64  CLC
+3:1C6  A1  ADC #1
+3:1C7  58  STA 8
+3:1C8  F5  JNC PWN2
+3:1C9  EC    (2nd of 3:1C8)
+3:1CA  19  LDA 9
+3:1CB  64  CLC
+3:1CC  A1  ADC #1
+3:1CD  59  STA 9
+PWN2:
+3:1CE  76  LDM 6
+3:1CF  7F  LDM 15
+3:1D0  7B  LDM 11
+3:1D1  0D  LDA [13]
+3:1D2  E9  JNZ PW1
+3:1D3  C8    (2nd of 3:1D2)
+3:1D4  7A  LDM 10                  ; it is no word
+3:1D5  71  LDM 1                   ; it is no word
+3:1D6  70  LDM 0                   ; it is no word
+3:1D7  0A  LDA [10]
+3:1D8  5C  STA 12
+3:1D9  0B  LDA [11]
+3:1DA  5D  STA 13
+3:1DB  6D  SEG 6      -> PKCOPY
+on182:
+3:1DC  7B  LDM 11
+3:1DD  68  SEG 0      -> DONE
+3:1DE  A0    (2nd of 3:3DD)
+3:1DF  E2  JMP AS1
+3:1E0  43    (2nd of 3:2DF)
+SC3:
+3:1E3  10  LDA 0
+3:1E4  64  CLC
+3:1E5  A1  ADC #1
+3:1E6  50  STA 0
+3:1E7  F5  JNC SC1
+3:1E8  64    (2nd of 3:1E7)
+3:1E9  11  LDA 1
+3:1EA  64  CLC
+3:1EB  A1  ADC #1
+3:1EC  51  STA 1
+3:1ED  13  LDA 3
+3:1EE  64  CLC
+3:1EF  A1  ADC #1
+3:1F0  53  STA 3
+3:1F1  E1  JMP SC1
+3:1F2  64    (2nd of 3:1F1)
+3:1F3  A0    (2nd of 3:0F2)
+3:1F9  09    (2nd of 3:3F8)
+3:1FF  09    (2nd of 3:3FE)
+3:201  E2  JMP on32
+3:202  36    (2nd of 3:201)
+ASSIGN:
+3:203  53  STA 3
+3:204  7A  LDM 10
+3:205  7A  LDM 10
+3:206  7A  LDM 10
+3:207  13  LDA 3
+3:208  49  STA [9]
+3:209  08  LDA [8]
+3:20A  64  CLC
+3:20B  AF  ADC #15
+3:20C  EA  JNZ AS1
+3:20D  01    (2nd of 3:20C)
+AS0:
+3:20E  59  STA 9                   ; a string: SH is 0 for a moment
+3:20F  50  STA 0
+AS1:
+3:210  20  LDA #0
+3:211  E2  JMP VROW
+3:212  1E    (2nd of 3:211)
+3:213  E2  JMP STRLIT
+3:214  03    (2nd of 3:213)
+3:215  1E    (2nd of 3:114)
+on140:
+3:216  E5  JZ EMPTYS.from3
+done.256:
+3:218  7A  LDM 10
+3:219  79  LDM 9
+3:21A  78  LDM 8
+3:21B  00  LDA [0]                 ; i - 1
+3:21C  64  CLC
+3:21D  AF  ADC #15
+3:21E  50  STA 0
+3:21F  E2  JMP on141
+3:220  EA    (2nd of 3:21F)
+3:221  10  LDA 0
+3:222  44  STA [4]
+3:223  11  LDA 1
+3:224  45  STA [5]
+3:225  12  LDA 2
+3:226  46  STA [6]
+3:227  1E  LDA 14
+3:228  47  STA [7]
+3:229  1C  LDA 12
+3:22A  48  STA [8]
+3:22B  1D  LDA 13
+3:22C  49  STA [9]
+3:22D  28  LDA #8
+3:22E  E2  JMP VROW
+3:22F  1E    (2nd of 3:22E)
+STRLIT:
+3:230  22  LDA #2
+3:231  57  STA 7
+3:232  2B  LDA #11
+3:233  68  SEG 0      -> ADV
+on15:
+3:234  6A  SEG 1      -> NEXT
+3:23A  E2  JMP MID
+3:23B  D8    (2nd of 3:23A)
+3:23F  67    (2nd of 3:33E)
+3:240  43    (2nd of 3:33F)
+3:241  10  LDA 0
+3:242  44  STA [4]
+3:243  11  LDA 1
+3:244  45  STA [5]
+3:245  12  LDA 2
+3:246  46  STA [6]
+3:247  1E  LDA 14
+3:248  47  STA [7]
+3:249  14  LDA 4
+3:24A  48  STA [8]
+3:24B  15  LDA 5
+3:24C  49  STA [9]
+3:24D  7A  LDM 10                  ; (VROW has made SL 0, so this is row 010)
+3:24E  79  LDM 9                   ; (VROW has made SL 0, so this is row 010)
+3:24F  78  LDM 8                   ; (VROW has made SL 0, so this is row 010)
+3:250  00  LDA [0]
+3:251  50  STA 0
+3:252  01  LDA [1]
+3:253  51  STA 1
+3:254  02  LDA [2]
+3:255  52  STA 2
+3:256  03  LDA [3]
+3:257  5E  STA 14
+3:258  7A  LDM 10
+3:259  7A  LDM 10
+3:25A  7A  LDM 10
+3:25B  61  INM
+3:25C  00  LDA [0]
+3:25D  5C  STA 12
+3:25E  01  LDA [1]
+3:25F  5D  STA 13
+3:260  22  LDA #2
+3:261  E2  JMP VROW
+3:262  1E    (2nd of 3:261)
+on32:
+3:263  19  LDA 9
+3:264  E6  JZ ASSTR
+3:265  CB    (2nd of 3:264)
+3:266  10  LDA 0
+3:267  40  STA [0]
+3:268  11  LDA 1
+3:269  41  STA [1]
+3:26A  12  LDA 2
+3:26B  42  STA [2]
+3:26C  1E  LDA 14
+3:26D  43  STA [3]
+3:26E  7A  LDM 10
+3:26F  7A  LDM 10
+3:270  7A  LDM 10
+3:271  08  LDA [8]
+3:272  64  CLC
+3:273  AF  ADC #15
+3:274  E6  JZ AS0                  ; that was only the string's place. Now the string itself
+3:275  E0    (2nd of 3:274)
+ASEND:
+3:276  7A  LDM 10
+3:277  7A  LDM 10
+3:278  7A  LDM 10
+3:279  ED  JMX 1,[9]
+on287:
+3:27B  E9  JNZ ASCOPY.from3
+3:27C  4B    (2nd of 3:17B)
+3:27D  6D  SEG 6      -> ASNEW
+3:281  16  LDA 6
+3:282  47  STA [7]
+3:283  6F  SEG 7      -> FOR4
+MID:
+3:28D  7A  LDM 10                  ; n waits
+3:28E  7A  LDM 10                  ; n waits
+3:28F  7A  LDM 10                  ; n waits
+3:290  61  INM                     ; n waits
+3:291  61  INM                     ; n waits
+3:292  10  LDA 0
+3:293  40  STA [0]
+3:294  11  LDA 1
+3:295  41  STA [1]
+3:296  18  LDA 8
+3:297  64  CLC
+3:298  AF  ADC #15
+3:299  58  STA 8
+3:29A  F2  JC done.256
+3:29B  81    (2nd of 3:29A)
+3:29C  19  LDA 9
+3:29D  AF  ADC #15
+3:29E  59  STA 9
+3:29F  E2  JMP on140
+3:2A0  61    (2nd of 3:29F)
+3:2A1  1E  LDA 14
+3:2A2  64  CLC
+3:2A3  A8  ADC #8
+3:2A4  5E  STA 14
+3:2A5  1C  LDA 12
+3:2A6  64  CLC
+3:2A7  A8  ADC #8
+3:2A8  E0  JMP on17
+3:2A9  30    (2nd of 3:0A8)
+3:2AB  E0  JMP RND
+3:2AC  E0  JMP LEFT
+3:2AD  30    (2nd of 3:3AC)
+on141:
+3:2AE  01  LDA [1]
+3:2AF  AF  ADC #15
+3:2B0  51  STA 1
+3:2B1  E0  JMP MID1
+3:2B2  1E    (2nd of 3:0B1)
+on50:
+3:2B4  68  SEG 0      -> IN6
+ASSTR:
+3:2BC  00  LDA [0]
+3:2BD  53  STA 3
+3:2BE  03  LDA [3]
+3:2BF  E2  JMP on287
+3:2C0  B7    (2nd of 3:2BF)
+3:2C1  64  CLC
+3:2C2  10  LDA 0
+3:2C3  84  ADC [4]
+3:2C4  50  STA 0
+3:2C5  11  LDA 1
+3:2C6  85  ADC [5]
+3:2C7  51  STA 1
+3:2C8  12  LDA 2
+3:2C9  86  ADC [6]
+3:2CA  52  STA 2
+3:2CB  1E  LDA 14
+3:2CC  87  ADC [7]
+3:2CD  5E  STA 14
+3:2CE  07  LDA [7]
+3:2CF  5C  STA 12                  ; the step's sign
+3:2D0  22  LDA #2
+3:2D1  E2  JMP ASSIGN
+3:2D2  30    (2nd of 3:2D1)
+3:2DF  E1  JMP STRCOMP
+3:2E0  01    (2nd of 3:1DF)
+VROW:
+3:2E1  58  STA 8
+3:2E2  1B  LDA 11
+3:2E3  64  CLC
+3:2E4  AF  ADC #15
+3:2E5  53  STA 3
+3:2E6  1F  LDA 15
+3:2E7  AF  ADC #15
+3:2E8  E7  JZ ERROM.from3
+3:2E9  30    (2nd of 3:3E8)
+3:2EA  57  STA 7
+3:2EB  7A  LDM 10
+3:2EC  77  LDM 7
+3:2ED  73  LDM 3
+3:2EE  06  LDA [6]
+3:2EF  64  CLC
+3:2F0  98  ADC 8
+3:2F1  5A  STA 10
+3:2F2  04  LDA [4]
+3:2F3  53  STA 3
+3:2F4  05  LDA [5]
+3:2F5  57  STA 7
+3:2F6  7A  LDM 10
+3:2F7  77  LDM 7
+3:2F8  73  LDM 3
+3:2F9  18  LDA 8
+3:2FA  53  STA 3
+3:2FB  20  LDA #0
+3:2FC  5A  STA 10
+3:2FD  58  STA 8
+3:2FE  EE  JMX 2,3
+3:2FF  13    (2nd of 3:2FE)
+3:300  E3  JMP on11
+3:301  E4    (2nd of 3:300)
+ERROM.from3:
+3:30A  69  SEG 4      -> ERROM
+DIMONE:
+3:30B  21  LDA #1
+3:30C  53  STA 3
+3:30D  2B  LDA #11
+3:30E  6D  SEG 6      -> PUSHX
+3:310  E3  JMP on12
+3:311  54    (2nd of 3:310)
+on197:
+3:312  59  STA 9
+3:313  5F  STA 15
+3:314  20  LDA #0
+3:315  5E  STA 14
+3:316  2F  LDA #15
+3:317  68  SEG 0      -> FETCH
+3:31F  1E    (2nd of 3:11E)
+3:320  E3  JMP on15
+3:321  F3    (2nd of 3:320)
+NXMORE:
+3:323  1D  LDA 13                  ; NEXT J,I
+3:324  64  CLC                     ; NEXT J,I
+3:325  AE  ADC #14                 ; NEXT J,I
+3:326  E9  JNZ DONE.from3          ; NEXT J,I
+3:328  1C  LDA 12                  ; NEXT J,I
+3:329  64  CLC                     ; NEXT J,I
+3:32A  A4  ADC #4                  ; NEXT J,I
+3:32B  E9  JNZ DONE.from3          ; NEXT J,I
+3:32D  22  LDA #2
+3:32E  68  SEG 0      -> NAMENEXT
+3:330  E3  JMP on27                ; DIM without a bracket
+3:331  94    (2nd of 3:330)
+3:333  32    (2nd of 3:132)
+3:33E  E2  JMP ASEND
+by362:
+3:33F  E2  JMP on15
+3:340  E3  JMP VAR1
+3:341  35    (2nd of 3:340)
+on47:
+3:342  68  SEG 0      -> IN3
+on12:
+3:345  68  SEG 0      -> slot56
+3:347  87    (2nd of 3:046)
+on27:
+3:349  69  SEG 4      -> ERRSN     ; DIM without a bracket
+on11:
+3:34E  68  SEG 0      -> slot54
+3:350  E3  JMP on47
+3:351  24    (2nd of 3:350)
+VAR1:
+3:353  1B  LDA 11
+3:354  64  CLC
+3:355  AF  ADC #15
+3:356  5B  STA 11
+3:357  F3  JC done.61
+3:358  C5    (2nd of 3:357)
+3:359  1F  LDA 15
+3:35A  AF  ADC #15
+3:35B  5F  STA 15
+done.61:
+3:35C  7A  LDM 10
+3:35D  7F  LDM 15
+3:35E  7B  LDM 11
+3:35F  72  LDM 2                   ; what the variable has
+3:360  71  LDM 1                   ; what the variable has
+3:361  70  LDM 0                   ; what the variable has
+3:362  00  LDA [0]
+3:363  50  STA 0
+3:364  01  LDA [1]
+3:365  51  STA 1
+3:366  02  LDA [2]
+3:367  52  STA 2
+3:368  03  LDA [3]
+3:369  5E  STA 14
+3:36A  7A  LDM 10
+3:36B  7A  LDM 10
+3:36C  7A  LDM 10
+3:36D  08  LDA [8]
+3:36E  E5  JZ OPER.from3
+3:36F  07    (2nd of 3:16E)
+3:370  10  LDA 0                   ; a string: 0 and 3 are T1 and T2
+3:371  51  STA 1
+3:372  1E  LDA 14
+3:373  52  STA 2
+3:374  20  LDA #0
+3:375  50  STA 0
+3:376  5E  STA 14
+3:377  6A  SEG 1      -> OPER
+MID5:
+3:378  5A  STA 10                  ; (0)
+3:379  7A  LDM 10
+3:37A  7A  LDM 10
+3:37B  7A  LDM 10
+3:37C  61  INM
+3:37D  61  INM
+3:37E  00  LDA [0]
+3:37F  50  STA 0
+3:380  01  LDA [1]
+3:381  64  CLC
+3:382  AE  ADC #14
+3:383  F3  JC MID6                 ; 32 and more: it stays as long as it is
+3:384  F8    (2nd of 3:383)
+3:385  A4  ADC #4
+3:386  51  STA 1
+3:387  21  LDA #1
+3:388  52  STA 2
+3:389  72  LDM 2
+3:38A  71  LDM 1
+3:38B  70  LDM 0
+3:38C  20  LDA #0
+3:38D  4E  STA [14]
+3:38E  4F  STA [15]
+MID6:
+3:38F  20  LDA #0
+3:390  50  STA 0
+3:391  22  LDA #2
+3:392  51  STA 1
+3:393  21  LDA #1
+3:394  52  STA 2
+3:395  20  LDA #0
+3:396  5E  STA 14
+3:397  21  LDA #1
+3:398  6B  SEG 5      -> SETTYPE
+3:3A1  E3  JMP DIM1
+3:3A2  0B    (2nd of 3:3A1)
+3:3A3  AE    (2nd of 3:1A2)
+3:3A7  AE    (2nd of 3:1A6)
+3:3A8  21    (2nd of 3:0A7)
+3:3AC  E2  JMP ASSIGN
+DIM1:
+3:3B0  1D  LDA 13
+3:3B1  64  CLC
+3:3B2  AE  ADC #14
+3:3B3  EB  JNZ DIMONE
+3:3B4  B0    (2nd of 3:3B3)
+3:3B5  1C  LDA 12
+3:3B6  64  CLC
+3:3B7  A4  ADC #4
+3:3B8  EB  JNZ DIMONE
+3:3B9  B0    (2nd of 3:3B8)
+3:3BA  10  LDA 0
+3:3BB  64  CLC
+3:3BC  A1  ADC #1
+3:3BD  50  STA 0
+3:3BE  F7  JNC done.149
+3:3BF  9C    (2nd of 3:3BE)
+3:3C0  11  LDA 1
+3:3C1  A0  ADC #0
+3:3C2  51  STA 1
+3:3C3  12  LDA 2
+3:3C4  A0  ADC #0
+3:3C5  52  STA 2
+3:3C6  1E  LDA 14
+3:3C7  A0  ADC #0
+3:3C8  5E  STA 14
+done.149:
+3:3C9  7A  LDM 10
+3:3CA  79  LDM 9
+3:3CB  78  LDM 8
+3:3CC  10  LDA 0
+3:3CD  40  STA [0]
+3:3CE  11  LDA 1
+3:3CF  41  STA [1]
+3:3D0  12  LDA 2
+3:3D1  42  STA [2]
+3:3D2  1E  LDA 14
+3:3D3  43  STA [3]
+3:3D4  18  LDA 8
+3:3D5  64  CLC
+3:3D6  A1  ADC #1
+3:3D7  58  STA 8
+3:3D8  F7  JNC done.152
+3:3D9  FD    (2nd of 3:3D8)
+3:3DA  19  LDA 9
+3:3DB  A0  ADC #0
+3:3DC  59  STA 9
+3:3DD  F1  JC FULLS.from3
+done.152:
+3:3DF  2B  LDA #11
+3:3E0  6A  SEG 1      -> EVALNEXT
+on256:
+3:3E1  20  LDA #0
+3:3E2  5A  STA 10
+3:3E3  6A  SEG 1      -> LESSER
+3:3E8  E2  JMP ASSIGN
+3:3E9  A0    (2nd of 3:2E8)
+PWSAME:
+3:3EA  13  LDA 3
+3:3EB  64  CLC
+3:3EC  A1  ADC #1
+3:3ED  53  STA 3
+3:3EE  F7  JNC PWS1
+3:3EF  4F    (2nd of 3:3EE)
+3:3F0  17  LDA 7
+3:3F1  64  CLC
+3:3F2  A1  ADC #1
+3:3F3  57  STA 7
+PWS1:
+3:3F4  1B  LDA 11
+3:3F5  64  CLC
+3:3F6  A1  ADC #1
+3:3F7  5B  STA 11
+3:3F8  F5  JNC PW2
+3:3FA  1F  LDA 15
+3:3FB  64  CLC
+3:3FC  A1  ADC #1
+3:3FD  5F  STA 15
+3:3FE  E1  JMP PW2
+LINE2:
+4:000  F2  JC LINENEW
+4:002  21  LDA #1                  ; there is one with this number: it gets the new text
+4:003  5A  STA 10                  ; there is one with this number: it gets the new text
+4:004  7A  LDM 10                  ; there is one with this number: it gets the new text
+4:005  77  LDM 7                   ; there is one with this number: it gets the new text
+4:006  73  LDM 3                   ; there is one with this number: it gets the new text
+4:007  20  LDA #0                  ; there is one with this number: it gets the new text
+4:008  E0  JMP on204               ; there is one with this number: it gets the new text
+4:009  8E    (2nd of 4:008)
+4:00A  E2  JMP ERRSN
+4:00B  E2  JMP INDEX3
+4:00D  E0  JMP ERRRG
+4:00E  A1    (2nd of 4:00D)
+4:012  4D    (2nd of 4:311)
+4:013  00    (2nd of 4:112)
+on129:
+4:014  6B  SEG 5      -> FIND
+on128:
+4:015  F1  JC ERROM
+on320:
+4:016  E3  JMP ERR                 ; no more DATA
+done.18:
+GO:
+4:017  23  LDA #3                  ; T is a line's number
+4:018  E0  JMP on129
+4:019  41    (2nd of 4:018)
+ERRRG:
+4:01A  22  LDA #2                  ; RETURN without GOSUB
+4:01B  50  STA 0                   ; RETURN without GOSUB
+4:01C  25  LDA #5                  ; RETURN without GOSUB
+4:01D  51  STA 1                   ; RETURN without GOSUB
+4:01E  27  LDA #7                  ; RETURN without GOSUB
+4:01F  52  STA 2                   ; RETURN without GOSUB
+4:020  24  LDA #4                  ; RETURN without GOSUB
+4:021  E3  JMP ERR                 ; RETURN without GOSUB
+NAMEDIM:
+4:022  2A  LDA #10
+4:023  6A  SEG 1      -> EVALNEXT
+4:024  E1  JMP ERROM
+4:025  E0  JMP BREAK
+4:026  4D    (2nd of 4:025)
+4:027  E1  JMP FULLS
+4:028  E0  JMP LINEOUT
+4:029  7E    (2nd of 4:028)
+4:02A  0C    (2nd of 4:129)
+4:02B  78    (2nd of 4:22A)
+4:02C  79    (2nd of 4:22B)
+on89:
+4:02F  F1  JC ERROM
+done.319:
+4:031  13  LDA 3
+4:032  64  CLC
+4:033  A1  ADC #1
+4:034  F1  JC NU2
+4:036  10  LDA 0
+4:037  E9  JNZ NU2
+4:038  E1  JMP MULDIV
+4:039  11  LDA 1
+4:03A  E9  JNZ NU2
+4:03B  4D    (2nd of 4:23A)
+4:03C  12  LDA 2
+4:03D  E9  JNZ NU2
+4:03E  4D    (2nd of 4:13D)
+4:03F  1E  LDA 14
+4:040  E9  JNZ NU2
+4:042  6C  SEG 2      -> NU3
+4:043  9C    (2nd of 4:142)
+DV1:
+4:044  64  CLC
+4:045  10  LDA 0
+4:046  90  ADC 0
+4:047  50  STA 0
+4:048  11  LDA 1
+4:049  91  ADC 1
+4:04A  51  STA 1
+4:04B  12  LDA 2
+4:04C  92  ADC 2
+4:04D  52  STA 2
+4:04E  1E  LDA 14
+4:04F  9E  ADC 14
+4:050  5E  STA 14
+4:051  04  LDA [4]
+4:052  84  ADC [4]
+4:053  44  STA [4]
+4:054  05  LDA [5]
+4:055  85  ADC [5]
+4:056  45  STA [5]
+4:057  06  LDA [6]
+4:058  86  ADC [6]
+4:059  46  STA [6]
+4:05A  07  LDA [7]
+4:05B  87  ADC [7]
+4:05C  47  STA [7]
+4:05D  64  CLC
+4:05E  04  LDA [4]
+4:05F  C0  SBC [0]
+4:060  05  LDA [5]
+4:061  C1  SBC [1]
+4:062  06  LDA [6]
+4:063  C2  SBC [2]
+4:064  07  LDA [7]
+4:065  C3  SBC [3]
+4:066  F0  JC DV2
+4:067  87    (2nd of 4:066)
+4:068  04  LDA [4]
+4:069  C0  SBC [0]
+4:06A  44  STA [4]
+4:06B  05  LDA [5]
+4:06C  C1  SBC [1]
+4:06D  45  STA [5]
+4:06E  06  LDA [6]
+4:06F  C2  SBC [2]
+4:070  46  STA [6]
+4:071  07  LDA [7]
+4:072  C3  SBC [3]
+4:073  47  STA [7]
+4:074  10  LDA 0
+4:075  64  CLC
+4:076  A1  ADC #1
+4:077  50  STA 0
+DV2:
+4:078  17  LDA 7
+4:079  64  CLC
+4:07A  A1  ADC #1
+4:07B  57  STA 7
+4:07C  F4  JNC DV1
+4:07D  44    (2nd of 4:07C)
+MDEND:
+4:07E  EF  JMX 3,[9]
+on185:
+4:080  EB  JNZ NAME4
+4:082  1C  LDA 12
+4:083  64  CLC
+4:084  A6  ADC #6
+4:085  E3  JMP on186
+4:086  71    (2nd of 4:385)
+EQUALS:
+4:087  57  STA 7
+4:088  1D  LDA 13
+4:089  64  CLC
+4:08A  AD  ADC #13
+4:08B  EA  JNZ ERRSN
+4:08D  1C  LDA 12
+4:08E  64  CLC
+4:08F  A3  ADC #3
+4:090  E0  JMP on146
+4:091  7B    (2nd of 4:090)
+4:095  78    (2nd of 4:394)
+4:096  E1  JMP MULDIV
+GOSUB:
+4:097  7A  LDM 10                  ; I and the line wait on R
+4:098  7A  LDM 10                  ; I and the line wait on R
+4:099  7A  LDM 10                  ; I and the line wait on R
+4:09A  61  INM                     ; I and the line wait on R
+4:09B  00  LDA [0]
+4:09C  53  STA 3
+4:09D  01  LDA [1]
+4:09E  57  STA 7
+4:09F  7A  LDM 10
+4:0A0  7F  LDM 15
+4:0A1  7B  LDM 11
+4:0A2  14  LDA 4
+4:0A3  44  STA [4]
+4:0A4  15  LDA 5
+4:0A5  45  STA [5]
+4:0A6  16  LDA 6
+4:0A7  46  STA [6]
+4:0A8  13  LDA 3
+4:0A9  4E  STA [14]
+4:0AA  17  LDA 7
+4:0AB  4F  STA [15]
+4:0AC  1B  LDA 11
+4:0AD  64  CLC
+4:0AE  A1  ADC #1
+4:0AF  5B  STA 11
+4:0B0  F4  JNC done.18
+4:0B1  71    (2nd of 4:0B0)
+4:0B2  1F  LDA 15
+4:0B3  A0  ADC #0
+4:0B4  5F  STA 15
+4:0B5  E0  JMP on128
+4:0B6  51    (2nd of 4:0B5)
+on146:
+4:0B7  EA  JNZ ERRSN
+4:0B9  17  LDA 7
+4:0BA  6A  SEG 1      -> EVALNEXT
+4:0BE  E0  JMP ERRZ
+4:0BF  BE    (2nd of 4:0BE)
+ERROD:
+4:0C0  2F  LDA #15                 ; no more DATA
+4:0C1  50  STA 0                   ; no more DATA
+4:0C2  24  LDA #4                  ; no more DATA
+4:0C3  51  STA 1                   ; no more DATA
+4:0C4  24  LDA #4                  ; no more DATA
+4:0C5  52  STA 2                   ; no more DATA
+4:0C6  24  LDA #4                  ; no more DATA
+4:0C7  E0  JMP on320               ; no more DATA
+4:0C8  61    (2nd of 4:0C7)
+NAME3:
+4:0C9  1D  LDA 13                  ; a digit?
+4:0CA  64  CLC
+4:0CB  AD  ADC #13
+4:0CC  E0  JMP on185
+4:0CD  08    (2nd of 4:0CC)
+4:0CE  44    (2nd of 4:1CD)
+4:0D3  22    (2nd of 4:3D2)
+BREAK:
+4:0D4  20  LDA #0
+4:0D5  7A  LDM 10
+4:0D6  7A  LDM 10
+4:0D7  7A  LDM 10
+4:0D8  46  STA [6]
+4:0D9  2E  LDA #14                 ; ^C
+4:0DA  50  STA 0                   ; ^C
+4:0DB  25  LDA #5                  ; ^C
+4:0DC  51  STA 1                   ; ^C
+4:0DD  23  LDA #3                  ; ^C
+4:0DE  52  STA 2                   ; ^C
+4:0DF  24  LDA #4                  ; ^C
+4:0E0  E3  JMP ERR                 ; ^C
+4:0E1  13    (2nd of 4:3E0)
+4:0E6  F2    (2nd of 4:3E5)
+by348:
+4:0E7  E3  JMP LINEOUT
+on204:
+4:0E8  5A  STA 10                  ; there is one with this number: it gets the new text
+4:0E9  E2  JMP LI7
+4:0EA  4D    (2nd of 4:2E9)
+ERRZ:
+4:0EB  2F  LDA #15                 ; a division by zero
+4:0EC  50  STA 0                   ; a division by zero
+4:0ED  22  LDA #2                  ; a division by zero
+4:0EE  51  STA 1                   ; a division by zero
+4:0EF  20  LDA #0                  ; a division by zero
+4:0F0  52  STA 2                   ; a division by zero
+4:0F1  23  LDA #3                  ; a division by zero
+4:0F2  E3  JMP ERR                 ; a division by zero
+4:0F4  E0  JMP FOR1
+4:0F5  9F    (2nd of 4:0F4)
+FOR1:
+4:0F9  1D  LDA 13                  ; TO is 91
+4:0FA  64  CLC                     ; TO is 91
+4:0FB  A7  ADC #7                  ; TO is 91
+4:0FC  E2  JMP on276               ; TO is 91
+4:0FE  E1  JMP MULDIV
+4:0FF  E7    (2nd of 4:1FE)
+4:100  6F  SEG 7      -> PRINT
+4:101  44    (2nd of 4:300)
+FULLS:
+EMPTYS:
+ERROM:
+4:102  2F  LDA #15                 ; out of memory
+4:103  50  STA 0                   ; out of memory
+4:104  24  LDA #4                  ; out of memory
+4:105  51  STA 1                   ; out of memory
+4:106  2D  LDA #13                 ; out of memory
+4:107  52  STA 2                   ; out of memory
+4:108  24  LDA #4                  ; out of memory
+4:109  E3  JMP ERR                 ; out of memory
+4:10A  E2  JMP ERRSN
+4:10B  E1  JMP FULLS
+4:10C  20    (2nd of 4:30B)
+4:110  E1  JMP on46                ; (the ; behind it)
+4:111  35    (2nd of 4:110)
+4:112  E0  JMP LINE2
+on94:
+4:114  AF  ADC #15
+4:115  E5  JZ ERROM
+4:116  20    (2nd of 4:015)
+4:117  57  STA 7
+4:118  7A  LDM 10
+4:119  77  LDM 7
+4:11A  73  LDM 3
+4:11B  04  LDA [4]
+4:11C  50  STA 0
+4:11D  05  LDA [5]
+4:11E  51  STA 1
+4:11F  06  LDA [6]
+4:120  52  STA 2
+4:121  E2  JMP on95
+4:123  E1  JMP EMPTYS
+4:124  20    (2nd of 4:223)
+4:125  20    (2nd of 4:024)
+4:126  20    (2nd of 4:225)
+4:127  20    (2nd of 4:226)
+4:128  20    (2nd of 4:327)
+4:129  E0  JMP ERROD
+on99:
+4:12B  F1  JC ERROM
+4:12C  20    (2nd of 4:12B)
+done.126:
+4:12D  6E  SEG 3      -> NAMEBACK
+by340:
+4:12E  E3  JMP ERRUL
+4:12F  41    (2nd of 4:32E)
+4:130  20    (2nd of 4:02F)
+by342:
+4:131  E3  JMP slot33
+4:132  E1  JMP slot33
+4:133  13    (2nd of 4:132)
+4:134  45    (2nd of 4:333)
+4:135  77    (2nd of 4:034)
+on278:
+4:136  6A  SEG 1      -> EVALNEXT
+4:138  77    (2nd of 4:037)
+4:139  89    (2nd of 4:038)
+4:13A  20    (2nd of 4:239)
+4:13B  77    (2nd of 4:03A)
+4:13D  E0  JMP BREAK
+4:13E  77    (2nd of 4:03D)
+by270:
+4:13F  E2  JMP ERRSN               ; TO is 91
+4:140  08    (2nd of 4:33F)
+4:141  77    (2nd of 4:040)
+4:142  E0  JMP NAME3
+on34:
+4:144  6B  SEG 5      -> ISNUM
+on98:
+4:145  12  LDA 2
+4:146  46  STA [6]
+4:147  1B  LDA 11
+4:148  64  CLC
+4:149  A1  ADC #1
+4:14A  5B  STA 11
+4:14B  F5  JNC done.126
+4:14C  D2    (2nd of 4:14B)
+4:14D  1F  LDA 15
+4:14E  A0  ADC #0
+4:14F  5F  STA 15
+4:150  E1  JMP on99
+4:151  B2    (2nd of 4:150)
+4:152  E3  JMP NAME4
+on46:
+4:153  68  SEG 0      -> slot263   ; (the ; behind it)
+NAMEEND:
+4:154  7A  LDM 10
+4:155  7A  LDM 10
+4:156  7A  LDM 10
+4:157  17  LDA 7
+4:158  48  STA [8]
+4:159  7A  LDM 10
+4:15A  7F  LDM 15
+4:15B  7B  LDM 11
+4:15C  10  LDA 0
+4:15D  44  STA [4]
+4:15E  11  LDA 1
+4:15F  45  STA [5]
+4:160  E1  JMP on98
+4:161  54    (2nd of 4:160)
+4:162  E3  JMP NAME6
+4:164  A6    (2nd of 4:263)
+4:165  E1  JMP ERROM
+4:166  20    (2nd of 4:165)
+4:168  E1  JMP ERROM
+4:169  20    (2nd of 4:168)
+on277:
+4:16A  64  CLC                     ; TO is 91
+4:16B  AF  ADC #15                 ; TO is 91
+4:16C  E9  JNZ ERRSN               ; TO is 91
+4:16D  F3    (2nd of 4:16C)
+4:16E  26  LDA #6
+4:16F  E1  JMP on278
+4:170  63    (2nd of 4:16F)
+4:171  89    (2nd of 4:270)
+4:172  E1  JMP NAMEEND
+4:173  45    (2nd of 4:172)
+NU2:
+4:177  7A  LDM 10
+4:178  79  LDM 9
+4:179  78  LDM 8
+4:17A  10  LDA 0
+4:17B  40  STA [0]
+4:17C  11  LDA 1
+4:17D  41  STA [1]
+4:17E  12  LDA 2
+4:17F  42  STA [2]
+4:180  1E  LDA 14
+4:181  43  STA [3]
+4:182  18  LDA 8
+4:183  64  CLC
+4:184  A1  ADC #1
+4:185  58  STA 8
+4:186  F5  JNC done.322
+4:187  D8    (2nd of 4:186)
+4:188  19  LDA 9
+4:189  A0  ADC #0
+4:18A  59  STA 9
+4:18B  F1  JC FULLS
+4:18C  20    (2nd of 4:28B)
+done.322:
+4:18D  2A  LDA #10
+4:18E  50  STA 0
+4:18F  20  LDA #0
+4:190  51  STA 1
+4:191  20  LDA #0
+4:192  52  STA 2
+4:193  20  LDA #0
+4:194  5E  STA 14
+4:195  29  LDA #9
+4:196  E1  JMP MULDIV
+4:197  89    (2nd of 4:096)
+MULDIV:
+4:198  53  STA 3
+4:199  7A  LDM 10
+4:19A  7A  LDM 10
+4:19B  7A  LDM 10
+4:19C  61  INM
+4:19D  61  INM
+4:19E  13  LDA 3
+4:19F  49  STA [9]
+4:1A0  10  LDA 0
+4:1A1  40  STA [0]
+4:1A2  11  LDA 1
+4:1A3  41  STA [1]
+4:1A4  12  LDA 2
+4:1A5  42  STA [2]
+4:1A6  1E  LDA 14
+4:1A7  43  STA [3]
+4:1A8  20  LDA #0
+4:1A9  44  STA [4]
+4:1AA  45  STA [5]
+4:1AB  46  STA [6]
+4:1AC  47  STA [7]
+4:1AD  18  LDA 8
+4:1AE  64  CLC
+4:1AF  AF  ADC #15
+4:1B0  58  STA 8
+4:1B1  F1  JC done.198
+4:1B2  8B    (2nd of 4:1B1)
+4:1B3  19  LDA 9
+4:1B4  AF  ADC #15
+4:1B5  59  STA 9
+4:1B6  E5  JZ EMPTYS
+4:1B7  20    (2nd of 4:1B6)
+done.198:
+4:1B8  7A  LDM 10
+4:1B9  79  LDM 9
+4:1BA  78  LDM 8
+4:1BB  00  LDA [0]
+4:1BC  50  STA 0
+4:1BD  01  LDA [1]
+4:1BE  51  STA 1
+4:1BF  02  LDA [2]
+4:1C0  52  STA 2
+4:1C1  03  LDA [3]
+4:1C2  5E  STA 14
+4:1C3  7A  LDM 10
+4:1C4  7A  LDM 10
+4:1C5  7A  LDM 10
+4:1C6  61  INM
+4:1C7  61  INM
+4:1C8  20  LDA #0
+4:1C9  57  STA 7                   ; 16 turns
+4:1CA  13  LDA 3                   ; (UNDER has left X alone)
+4:1CB  64  CLC
+4:1CC  A8  ADC #8
+4:1CD  F0  JC DV1
+4:1CE  20    (2nd of 4:3CD)
+ML1:
+4:1CF  10  LDA 0
+4:1D0  62  ROR
+4:1D1  F5  JNC ML2
+4:1D2  0E    (2nd of 4:1D1)
+4:1D3  64  CLC
+4:1D4  04  LDA [4]
+4:1D5  80  ADC [0]
+4:1D6  44  STA [4]
+4:1D7  05  LDA [5]
+4:1D8  81  ADC [1]
+4:1D9  45  STA [5]
+4:1DA  06  LDA [6]
+4:1DB  82  ADC [2]
+4:1DC  46  STA [6]
+4:1DD  07  LDA [7]
+4:1DE  83  ADC [3]
+4:1DF  47  STA [7]
+ML2:
+4:1E0  07  LDA [7]
+4:1E1  62  ROR
+4:1E2  47  STA [7]
+4:1E3  06  LDA [6]
+4:1E4  62  ROR
+4:1E5  46  STA [6]
+4:1E6  05  LDA [5]
+4:1E7  62  ROR
+4:1E8  45  STA [5]
+4:1E9  04  LDA [4]
+4:1EA  62  ROR
+4:1EB  44  STA [4]
+4:1EC  1E  LDA 14
+4:1ED  62  ROR
+4:1EE  5E  STA 14
+4:1EF  12  LDA 2
+4:1F0  62  ROR
+4:1F1  52  STA 2
+4:1F2  11  LDA 1
+4:1F3  62  ROR
+4:1F4  51  STA 1
+4:1F5  10  LDA 0
+4:1F6  62  ROR
+4:1F7  50  STA 0
+4:1F8  17  LDA 7
+4:1F9  64  CLC
+4:1FA  A1  ADC #1
+4:1FB  57  STA 7
+4:1FC  F5  JNC ML1
+4:1FD  FC    (2nd of 4:1FC)
+4:1FE  E0  JMP MDEND
+4:1FF  89    (2nd of 4:0FE)
+4:200  6F  SEG 7      -> slot255
+4:201  C2    (2nd of 4:000)
+ERRSN:
+4:202  23  LDA #3                  ; something here is no BASIC
+4:203  50  STA 0                   ; something here is no BASIC
+4:204  25  LDA #5                  ; something here is no BASIC
+4:205  51  STA 1                   ; something here is no BASIC
+4:206  2E  LDA #14                 ; something here is no BASIC
+4:207  52  STA 2                   ; something here is no BASIC
+4:208  24  LDA #4                  ; something here is no BASIC
+4:209  E3  JMP ERR                 ; something here is no BASIC
+4:20A  E2  JMP ERRSN
+4:20B  20    (2nd of 4:00A)
+4:20C  87    (2nd of 4:00B)
+by339:
+4:20E  E3  JMP slot403
+4:210  6F  SEG 7      -> LSPACE
+4:211  E2  JMP NUMU
+4:212  1F    (2nd of 4:211)
+ERRBS:
+4:213  22  LDA #2                  ; no such element
+4:214  50  STA 0                   ; no such element
+4:215  24  LDA #4                  ; no such element
+4:216  51  STA 1                   ; no such element
+4:217  23  LDA #3                  ; no such element
+4:218  52  STA 2                   ; no such element
+4:219  25  LDA #5                  ; no such element
+4:21A  E3  JMP ERR                 ; no such element
+on257:
+4:21B  61  INM
+4:21C  61  INM
+4:21D  61  INM
+4:21E  EE  JMX 2,[7]
+4:21F  07    (2nd of 4:21E)
+4:220  E2  JMP on67
+4:221  46    (2nd of 4:220)
+4:222  56    (2nd of 4:121)
+4:223  E1  JMP ERROM
+4:224  E1  JMP EMPTYS
+4:225  E1  JMP ERROM
+4:226  E1  JMP FULLS
+4:227  E3  JMP LT4
+4:228  E2  JMP NU1
+4:229  AF    (2nd of 4:228)
+4:22A  E0  JMP EQUALS
+4:22B  E0  JMP GOSUB
+LINENEW:
+4:22C  7A  LDM 10
+4:22D  7A  LDM 10
+4:22E  7A  LDM 10
+4:22F  61  INM
+4:230  05  LDA [5]
+4:231  64  CLC
+4:232  A1  ADC #1
+4:233  45  STA [5]
+4:234  5B  STA 11
+4:235  06  LDA [6]
+4:236  A0  ADC #0
+4:237  46  STA [6]
+4:238  5F  STA 15
+4:239  F1  JC ERROM                ; 255 lines
+by281:
+4:23A  E0  JMP BREAK
+4:23B  21  LDA #1                  ; the line before it, or row 100
+4:23C  5A  STA 10                  ; the line before it, or row 100
+4:23D  7A  LDM 10                  ; the line before it, or row 100
+4:23E  7D  LDM 13                  ; the line before it, or row 100
+4:23F  7C  LDM 12                  ; the line before it, or row 100
+4:240  20  LDA #0                  ; the line before it, or row 100
+4:241  5A  STA 10                  ; the line before it, or row 100
+4:242  1B  LDA 11
+4:243  44  STA [4]
+4:244  1F  LDA 15
+4:245  45  STA [5]
+4:246  21  LDA #1
+4:247  5A  STA 10
+4:248  7A  LDM 10
+4:249  7F  LDM 15
+4:24A  7B  LDM 11
+4:24B  20  LDA #0
+4:24C  5A  STA 10
+4:24D  10  LDA 0
+4:24E  40  STA [0]
+4:24F  11  LDA 1
+4:250  41  STA [1]
+4:251  12  LDA 2
+4:252  42  STA [2]
+4:253  1E  LDA 14
+4:254  43  STA [3]
+4:255  13  LDA 3
+4:256  44  STA [4]
+4:257  17  LDA 7
+4:258  45  STA [5]
+LI7:
+4:259  14  LDA 4
+4:25A  46  STA [6]
+4:25B  15  LDA 5
+4:25C  47  STA [7]
+4:25D  18  LDA 8
+4:25E  48  STA [8]
+4:25F  6B  SEG 5      -> PROMPT
+on276:
+4:260  EA  JNZ ERRSN               ; TO is 91
+4:261  20    (2nd of 4:260)
+4:262  1C  LDA 12                  ; TO is 91
+4:263  E1  JMP on277               ; TO is 91
+on67:
+4:264  6B  SEG 5      -> ERREND
+on95:
+4:265  72  LDM 2
+4:266  71  LDM 1
+4:267  70  LDM 0
+4:268  20  LDA #0
+4:269  52  STA 2
+4:26A  5E  STA 14
+4:26B  08  LDA [8]
+4:26C  50  STA 0
+4:26D  09  LDA [9]
+4:26E  51  STA 1
+4:26F  21  LDA #1
+4:270  E1  JMP MULDIV
+4:271  E2  JMP slot403
+4:272  E0    (2nd of 4:271)
+NU4:
+4:273  7A  LDM 10
+4:274  7A  LDM 10
+4:275  7A  LDM 10
+4:276  E2  JMP on257
+4:277  B1    (2nd of 4:276)
+INDEX3:
+4:278  1D  LDA 13                  ; )
+4:279  64  CLC                     ; )
+4:27A  AE  ADC #14                 ; )
+4:27B  EA  JNZ ERRSN               ; )
+4:27C  20    (2nd of 4:27B)
+4:27D  1C  LDA 12                  ; )
+4:27E  64  CLC                     ; )
+4:27F  A7  ADC #7                  ; )
+4:280  EA  JNZ ERRSN               ; )
+4:281  20    (2nd of 4:280)
+4:282  18  LDA 8
+4:283  64  CLC
+4:284  AF  ADC #15
+4:285  58  STA 8
+4:286  F2  JC done.141
+4:287  D8    (2nd of 4:286)
+4:288  19  LDA 9
+4:289  AF  ADC #15
+4:28A  59  STA 9
+4:28B  E5  JZ EMPTYS
+4:28C  20    (2nd of 4:08B)
+done.141:
+4:28D  7A  LDM 10
+4:28E  79  LDM 9
+4:28F  78  LDM 8
+4:290  64  CLC
+4:291  10  LDA 0
+4:292  80  ADC [0]
+4:293  50  STA 0
+4:294  11  LDA 1
+4:295  81  ADC [1]
+4:296  51  STA 1
+4:297  12  LDA 2
+4:298  82  ADC [2]
+4:299  52  STA 2
+4:29A  1E  LDA 14
+4:29B  83  ADC [3]
+4:29C  5E  STA 14
+4:29D  1B  LDA 11
+4:29E  64  CLC
+4:29F  AF  ADC #15
+4:2A0  5B  STA 11
+4:2A1  F2  JC done.143
+4:2A2  6A    (2nd of 4:2A1)
+4:2A3  1F  LDA 15
+4:2A4  AF  ADC #15
+4:2A5  5F  STA 15
+done.143:
+4:2A6  7A  LDM 10
+4:2A7  7F  LDM 15
+4:2A8  7B  LDM 11
+4:2A9  04  LDA [4]
+4:2AA  53  STA 3
+4:2AB  05  LDA [5]
+4:2AC  57  STA 7
+4:2AD  06  LDA [6]
+4:2AE  5A  STA 10
+4:2AF  7A  LDM 10
+4:2B0  77  LDM 7
+4:2B1  73  LDM 3
+4:2B2  04  LDA [4]
+4:2B3  5C  STA 12
+4:2B4  05  LDA [5]
+4:2B5  5D  STA 13
+4:2B6  06  LDA [6]
+4:2B7  5A  STA 10
+4:2B8  20  LDA #0
+4:2B9  57  STA 7
+4:2BA  13  LDA 3                   ; digits 10 to 14 are strings
+4:2BB  64  CLC
+4:2BC  A6  ADC #6
+4:2BD  F6  JNC INDEX4
+4:2BE  5C    (2nd of 4:2BD)
+4:2BF  64  CLC
+4:2C0  AB  ADC #11
+4:2C1  E6  JZ INDEX4
+4:2C2  5C    (2nd of 4:2C1)
+4:2C3  21  LDA #1
+4:2C4  57  STA 7
+INDEX4:
+4:2C5  1A  LDA 10
+4:2C6  E6  JZ ERRBS                ; there is no such array
+4:2C7  31    (2nd of 4:2C6)
+4:2C8  7A  LDM 10
+4:2C9  7D  LDM 13
+4:2CA  7C  LDM 12
+4:2CB  64  CLC
+4:2CC  10  LDA 0
+4:2CD  C0  SBC [0]
+4:2CE  11  LDA 1
+4:2CF  C1  SBC [1]
+4:2D0  12  LDA 2
+4:2D1  C2  SBC [2]
+4:2D2  1E  LDA 14
+4:2D3  C3  SBC [3]
+4:2D4  F6  JNC ERRBS
+4:2D5  31    (2nd of 4:2D4)
+4:2D6  10  LDA 0                   ; (the carry is on, and steps over the first row)
+4:2D7  9C  ADC 12
+4:2D8  50  STA 0
+4:2D9  11  LDA 1
+4:2DA  9D  ADC 13
+4:2DB  51  STA 1
+4:2DC  12  LDA 2
+4:2DD  9A  ADC 10
+4:2DE  52  STA 2
+4:2DF  20  LDA #0
+4:2E0  5A  STA 10
+4:2E1  27  LDA #7
+4:2E2  5E  STA 14
+4:2E3  2F  LDA #15
+4:2E4  68  SEG 0      -> ADV
+4:2E7  E2  JMP INDEX3
+4:2E8  87    (2nd of 4:2E7)
+4:2E9  E0  JMP BREAK
+4:2EA  95    (2nd of 4:0E9)
+4:2EF  E2  JMP NU4
+4:2F0  37    (2nd of 4:2EF)
+NUMU:
+4:2F1  53  STA 3
+4:2F2  7A  LDM 10
+4:2F3  7A  LDM 10
+4:2F4  7A  LDM 10
+4:2F5  61  INM
+4:2F6  61  INM
+4:2F7  61  INM
+4:2F8  13  LDA 3
+4:2F9  47  STA [7]
+NU1:
+4:2FA  2F  LDA #15
+4:2FB  E3  JMP NUPUSH
+4:2FC  20    (2nd of 4:3FB)
+4:2FD  06    (2nd of 4:0FC)
+4:300  E1  JMP on34
+INDEXONE.from4:
+4:302  6D  SEG 6      -> INDEXONE
+4:303  E3  JMP LT4
+4:304  A3    (2nd of 4:303)
+4:30A  21    (2nd of 4:209)
+4:30B  E1  JMP ERROM
+on338:
+4:30C  6C  SEG 2      -> OUTCHAR2
+on31:
+4:30D  6A  SEG 1      -> DIM4
+4:30F  99    (2nd of 4:20E)
+4:310  6D  SEG 6      -> INDEX2
+4:311  E0  JMP BREAK
+ERR:
+4:312  5E  STA 14
+4:313  20  LDA #0
+4:314  5A  STA 10                  ; (it may have been in use)
+4:315  27  LDA #7
+4:316  6B  SEG 5      -> NEWLINE
+4:317  21    (2nd of 4:016)
+4:319  E3  JMP INDEX1
+4:31A  46    (2nd of 4:319)
+4:31B  21    (2nd of 4:21A)
+4:31D  E3  JMP slot59
+4:31E  6E    (2nd of 4:31D)
+4:320  E3  JMP on31
+4:321  D0    (2nd of 4:320)
+4:322  21    (2nd of 4:021)
+slot33:
+4:323  F3  JC ERRUL
+4:324  0A    (2nd of 4:323)
+4:325  68  SEG 0      -> GOLINE
+on93:
+4:327  F1  JC FULLS                ; i, and a comma
+4:328  A3    (2nd of 4:227)
+done.130:
+4:329  1B  LDA 11
+4:32A  64  CLC
+4:32B  AF  ADC #15
+4:32C  53  STA 3
+4:32D  1F  LDA 15
+4:32E  E1  JMP on94
+4:32F  0A    (2nd of 4:12E)
+4:330  E3  JMP on36
+4:331  48    (2nd of 4:330)
+4:332  32    (2nd of 4:131)
+by101:
+4:333  E1  JMP NAMEEND             ; (
+NAME5:
+4:334  2E  LDA #14
+NAME5A:
+4:335  50  STA 0
+4:336  26  LDA #6
+4:337  5E  STA 14
+4:338  E3  JMP on246
+4:339  28    (2nd of 4:338)
+LT4:
+4:33A  24  LDA #4
+4:33B  53  STA 3
+4:33C  7A  LDM 10
+4:33D  7A  LDM 10
+4:33E  73  LDM 3
+4:33F  ED  JMX 1,[8]
+4:340  04  LDA [4]
+4:341  50  STA 0
+4:342  05  LDA [5]
+4:343  51  STA 1
+4:344  06  LDA [6]
+4:345  52  STA 2
+4:346  07  LDA [7]
+4:347  5E  STA 14
+4:348  6B  SEG 5      -> ISNUM
+4:34A  E2  JMP ERRSN
+4:351  E3  JMP slot61
+4:352  AA    (2nd of 4:351)
+4:353  9E    (2nd of 4:152)
+LINEOUT:
+4:354  22  LDA #2                  ; a number and nothing else: that line goes
+4:355  6B  SEG 5      -> FIND
+on92:
+4:35C  F7  JNC done.130            ; i, and a comma
+4:35D  92    (2nd of 4:35C)
+4:35E  19  LDA 9                   ; i, and a comma
+4:35F  A0  ADC #0                  ; i, and a comma
+4:360  59  STA 9                   ; i, and a comma
+4:361  E3  JMP on93                ; i, and a comma
+4:362  72    (2nd of 4:361)
+4:363  FA    (2nd of 4:162)
+INDEX1:
+4:364  1D  LDA 13
+4:365  64  CLC
+4:366  AE  ADC #14
+4:367  EB  JNZ INDEXONE.from4
+4:368  20    (2nd of 4:367)
+4:369  1C  LDA 12
+4:36A  64  CLC
+4:36B  A4  ADC #4
+4:36C  EB  JNZ INDEXONE.from4
+4:36D  20    (2nd of 4:36C)
+4:36E  7A  LDM 10                  ; i, and a comma
+4:36F  79  LDM 9                   ; i, and a comma
+4:370  78  LDM 8                   ; i, and a comma
+4:371  10  LDA 0                   ; i, and a comma
+4:372  40  STA [0]                 ; i, and a comma
+4:373  11  LDA 1                   ; i, and a comma
+4:374  41  STA [1]                 ; i, and a comma
+4:375  12  LDA 2                   ; i, and a comma
+4:376  42  STA [2]                 ; i, and a comma
+4:377  1E  LDA 14                  ; i, and a comma
+4:378  43  STA [3]                 ; i, and a comma
+4:379  18  LDA 8                   ; i, and a comma
+4:37A  64  CLC                     ; i, and a comma
+4:37B  A1  ADC #1                  ; i, and a comma
+4:37C  58  STA 8                   ; i, and a comma
+4:37D  E3  JMP on92                ; i, and a comma
+4:37E  C5    (2nd of 4:37D)
+4:37F  09    (2nd of 4:07E)
+4:380  6D  SEG 6      -> slot181
+4:381  9E    (2nd of 4:080)
+on246:
+4:382  2F  LDA #15
+4:383  68  SEG 0      -> ADV
+on36:
+4:384  6A  SEG 1      -> RND2
+4:385  E0  JMP GO
+4:386  78    (2nd of 4:085)
+on186:
+4:387  F3  JC NAME4
+4:388  9E    (2nd of 4:387)
+4:389  1C  LDA 12
+4:38A  50  STA 0
+4:38B  25  LDA #5
+4:38C  5E  STA 14
+4:38D  2F  LDA #15
+4:38E  68  SEG 0      -> ADV
+4:390  04  LDA [4]                 ; what is left over is the digit
+4:391  E3  JMP NUPUSH
+4:392  6D    (2nd of 4:391)
+4:394  E0  JMP EQUALS
+slot403:
+4:399  10  LDA 0
+4:39A  53  STA 3
+4:39B  11  LDA 1
+4:39C  57  STA 7
+4:39D  26  LDA #6
+4:39E  E3  JMP on338
+4:39F  C0    (2nd of 4:39E)
+ERRUL:
+4:3A0  25  LDA #5                  ; there is no such line
+4:3A1  50  STA 0                   ; there is no such line
+4:3A2  25  LDA #5                  ; there is no such line
+4:3A3  51  STA 1                   ; there is no such line
+4:3A4  2C  LDA #12                 ; there is no such line
+4:3A5  52  STA 2                   ; there is no such line
+4:3A6  24  LDA #4                  ; there is no such line
+4:3A7  E3  JMP ERR                 ; there is no such line
+4:3A8  21    (2nd of 4:3A7)
+by100:
+4:3A9  E1  JMP NAMEEND             ; (
+slot61:
+4:3AA  21  LDA #1
+4:3AB  6E  SEG 3      -> ASSIGN
+NAME6:
+4:3AF  1D  LDA 13                  ; (
+4:3B0  64  CLC                     ; (
+4:3B1  AE  ADC #14                 ; (
+4:3B2  EB  JNZ NAMEEND             ; (
+4:3B3  9A    (2nd of 4:3B2)
+4:3B4  1C  LDA 12                  ; (
+4:3B5  64  CLC                     ; (
+4:3B6  A8  ADC #8                  ; (
+4:3B7  EB  JNZ NAMEEND             ; (
+4:3B8  33    (2nd of 4:3B7)
+4:3B9  7A  LDM 10                  ; an array. Its name waits on R
+4:3BA  7F  LDM 15                  ; an array. Its name waits on R
+4:3BB  7B  LDM 11                  ; an array. Its name waits on R
+4:3BC  10  LDA 0
+4:3BD  44  STA [4]
+4:3BE  11  LDA 1
+4:3BF  45  STA [5]
+4:3C0  12  LDA 2
+4:3C1  46  STA [6]
+4:3C2  07  LDA [7]
+4:3C3  53  STA 3
+4:3C4  1B  LDA 11
+4:3C5  64  CLC
+4:3C6  A1  ADC #1
+4:3C7  5B  STA 11
+4:3C8  F7  JNC done.122
+4:3C9  FC    (2nd of 4:3C8)
+4:3CA  1F  LDA 15
+4:3CB  A0  ADC #0
+4:3CC  5F  STA 15
+4:3CD  F1  JC ERROM
+done.122:
+4:3CF  13  LDA 3
+4:3D0  64  CLC
+4:3D1  AD  ADC #13
+4:3D2  E4  JZ NAMEDIM
+4:3D4  28  LDA #8
+4:3D5  6A  SEG 1      -> EVALNEXT
+NUPUSH:
+4:3D6  53  STA 3
+4:3D7  7A  LDM 10
+4:3D8  79  LDM 9
+4:3D9  78  LDM 8
+4:3DA  13  LDA 3
+4:3DB  40  STA [0]
+4:3DC  18  LDA 8
+4:3DD  64  CLC
+4:3DE  A1  ADC #1
+4:3DF  58  STA 8
+4:3E0  F4  JNC done.319
+4:3E1  21    (2nd of 4:0E0)
+4:3E2  19  LDA 9
+4:3E3  A0  ADC #0
+4:3E4  59  STA 9
+4:3E5  E0  JMP on89
+slot59:
+4:3E6  20  LDA #0
+4:3E7  6E  SEG 3      -> ASSIGN
+4:3E8  45    (2nd of 4:0E7)
+NAME4:
+4:3E9  1D  LDA 13                  ; $
+4:3EA  64  CLC                     ; $
+4:3EB  AE  ADC #14                 ; $
+4:3EC  EB  JNZ NAME6               ; $
+4:3ED  FA    (2nd of 4:3EC)
+4:3EE  1C  LDA 12                  ; $
+4:3EF  64  CLC                     ; $
+4:3F0  AC  ADC #12                 ; $
+4:3F1  EB  JNZ NAME6               ; $
+4:3F2  FA    (2nd of 4:3F1)
+4:3F3  21  LDA #1
+4:3F4  57  STA 7
+4:3F5  10  LDA 0                   ; 15, no digit, becomes 14. 0 to 3 become 10 to 13
+4:3F6  64  CLC
+4:3F7  A1  ADC #1
+4:3F8  E7  JZ NAME5
+4:3F9  43    (2nd of 4:3F8)
+4:3FA  AD  ADC #13
+4:3FB  F2  JC ERRSN                ; (4 and more)
+4:3FC  6D    (2nd of 4:2FB)
+4:3FD  AC  ADC #12                 ; (14 to 17 and 12 are 10 to 13, and 16)
+4:3FE  E3  JMP NAME5A
+4:3FF  53    (2nd of 4:3FE)
+5:001  26    (2nd of 5:200)
+on222:
+5:002  EB  JNZ INSTR
+on261:
+5:003  E1  JMP ISNUM
+5:004  1D  LDA 13                  ; nothing at all is 0
+5:005  E3  JMP on229
+5:007  E2  JMP EDKEY
+5:008  E1  JMP ISNUM
+5:009  E2  JMP PROMPT
+VAR:
+5:00A  24  LDA #4
+5:00B  6C  SEG 2      -> NAME
+5:00C  E3  JMP SETTYPE
+5:00F  E1  JMP NEWLINE
+FUNC:
+5:010  1C  LDA 12                  ; 98 to 9F. (What is below that can't begin a value)
+5:011  53  STA 3
+5:012  64  CLC
+5:013  A8  ADC #8
+5:014  F6  JNC ERRSN.from5
+5:015  E1  JMP FIND
+5:016  64  CLC
+5:017  AE  ADC #14
+5:018  E4  JZ VPLUS                ; 9A, INT: there is nothing behind the point anyway
+5:019  1E    (2nd of 5:018)
+FUNC9:
+5:01A  29  LDA #9
+UNARY:
+5:01B  57  STA 7                   ; operator X, of strength A, with nothing on its left
+5:01C  7A  LDM 10
+5:01D  7F  LDM 15
+5:01E  7B  LDM 11
+5:01F  17  LDA 7
+5:020  44  STA [4]
+5:021  13  LDA 3
+5:022  45  STA [5]
+5:023  29  LDA #9
+5:024  57  STA 7
+5:025  6A  SEG 1      -> PUSHR
+on159:
+5:026  51  STA 1
+5:027  E1  JMP TT1
+NEWPROG:
+5:02E  5D  STA 13
+5:02F  20  LDA #0
+5:030  53  STA 3
+5:031  57  STA 7
+5:032  21  LDA #1
+5:033  5A  STA 10
+5:034  7A  LDM 10
+5:035  77  LDM 7
+5:036  73  LDM 3
+5:037  20  LDA #0
+5:038  5A  STA 10
+5:039  44  STA [4]
+5:03A  45  STA [5]
+5:03B  7A  LDM 10
+5:03C  7A  LDM 10
+5:03D  7A  LDM 10
+5:03E  61  INM
+5:03F  20  LDA #0
+5:040  45  STA [5]
+5:041  46  STA [6]
+5:042  42  STA [2]
+5:043  43  STA [3]
+5:044  21  LDA #1
+5:045  44  STA [4]
+5:046  1D  LDA 13
+5:047  EA  JNZ PROMPT              ; (Ctrl-R)
+5:048  6A    (2nd of 5:347)
+5:049  E3  JMP CLEAR
+VALUE:
+5:04A  1D  LDA 13
+5:04B  64  CLC
+5:04C  AD  ADC #13
+5:04D  E4  JZ DIGIT
+5:04E  7D    (2nd of 5:04D)
+5:04F  64  CLC
+5:050  AF  ADC #15
+5:051  E4  JZ VAR                  ; 4
+5:052  A0    (2nd of 5:051)
+5:053  64  CLC
+5:054  AF  ADC #15
+5:055  E4  JZ VAR                  ; 5
+5:056  A0    (2nd of 5:055)
+5:057  64  CLC
+5:058  AC  ADC #12
+5:059  E4  JZ FUNC                 ; 9
+5:05A  01    (2nd of 5:059)
+5:05B  64  CLC
+5:05C  AF  ADC #15
+5:05D  E4  JZ FUNCMID              ; A
+5:05E  4C    (2nd of 5:05D)
+5:05F  64  CLC
+5:060  A8  ADC #8
+5:061  EA  JNZ ERRSN.from5
+on45:
+5:062  68  SEG 0      -> DONE
+5:063  1C  LDA 12                  ; 2
+5:064  64  CLC
+5:065  AE  ADC #14
+5:066  E6  JZ STRLIT.from5         ; "
+5:068  64  CLC
+5:069  AA  ADC #10
+5:06A  E4  JZ BRACKET              ; (
+5:06B  F7    (2nd of 5:06A)
+5:06C  64  CLC
+5:06D  AD  ADC #13
+5:06E  E4  JZ VPLUS                ; +
+5:06F  1E    (2nd of 5:06E)
+5:070  64  CLC
+5:071  AE  ADC #14
+5:072  EA  JNZ ERRSN.from5
+by355:
+5:073  E2  JMP EDIT
+5:074  27  LDA #7                  ; -
+5:075  53  STA 3
+5:076  28  LDA #8
+5:077  E0  JMP UNARY
+5:078  B1    (2nd of 5:077)
+BRACKET:
+5:07F  20  LDA #0
+5:080  53  STA 3
+5:081  E0  JMP UNARY
+5:082  B1    (2nd of 5:081)
+IN4:
+5:083  7A  LDM 10
+5:084  7A  LDM 10
+5:085  7A  LDM 10
+5:086  08  LDA [8]
+5:087  E0  JMP on222
+5:088  20    (2nd of 5:087)
+INNONE:
+5:089  20  LDA #0
+5:08A  50  STA 0
+5:08B  20  LDA #0
+5:08C  51  STA 1
+5:08D  20  LDA #0
+5:08E  52  STA 2
+5:08F  20  LDA #0
+5:090  5E  STA 14
+5:091  E0  JMP IN5
+5:092  6A    (2nd of 5:391)
+5:093  A4    (2nd of 5:392)
+5:094  98    (2nd of 5:393)
+5:097  3D    (2nd of 5:396)
+5:098  37    (2nd of 5:397)
+5:099  7F    (2nd of 5:398)
+on120:
+5:09B  64  CLC
+5:09C  AF  ADC #15
+5:09D  E7  JZ EDBACK               ; 8
+5:09E  E2    (2nd of 5:39D)
+5:09F  64  CLC
+5:0A0  AC  ADC #12
+5:0A1  E4  JZ EDLIST               ; 12, Ctrl-L
+5:0A2  8A    (2nd of 5:0A1)
+5:0A3  64  CLC
+5:0A4  AF  ADC #15
+5:0A5  E2  JMP on121
+IN5:
+5:0A6  23  LDA #3
+5:0A7  6E  SEG 3      -> ASSIGN
+EDLIST:
+5:0A8  23  LDA #3
+5:0A9  E1  JMP NEWLINE
+5:0AA  DA    (2nd of 5:1A9)
+FINO:
+5:0AD  2F  LDA #15
+5:0AE  64  CLC
+5:0AF  A1  ADC #1                  ; the carry on, and A is 0
+5:0B0  E1  JMP FIEND
+5:0B1  7E    (2nd of 5:1B0)
+5:0B5  7E    (2nd of 5:1B4)
+5:0B6  DF    (2nd of 5:2B5)
+5:0B7  8C    (2nd of 5:2B6)
+5:0B8  B9    (2nd of 5:2B7)
+5:0B9  7E    (2nd of 5:1B8)
+5:0BD  7E    (2nd of 5:1BC)
+FUNCMID:
+5:0C4  2A  LDA #10                 ; A3, MID$, has INT's place among the functions
+5:0C5  53  STA 3
+5:0C6  E0  JMP FUNC9
+5:0C7  A1    (2nd of 5:0C6)
+ASC:
+5:0C8  72  LDM 2
+5:0C9  71  LDM 1
+5:0CA  70  LDM 0
+5:0CB  0E  LDA [14]
+5:0CC  50  STA 0
+5:0CD  0F  LDA [15]
+5:0CE  51  STA 1
+5:0CF  20  LDA #0
+5:0D0  52  STA 2
+5:0D1  E0  JMP on261
+5:0D2  30    (2nd of 5:0D1)
+on230:
+5:0D3  6A  SEG 1      -> EVAL
+DIGIT:
+5:0D7  1C  LDA 12
+5:0D8  50  STA 0
+5:0D9  20  LDA #0
+5:0DA  51  STA 1
+5:0DB  52  STA 2
+5:0DC  5E  STA 14
+5:0DD  2A  LDA #10
+5:0DE  68  SEG 0      -> ADV
+5:0DF  E2    (2nd of 5:1DE)
+5:0E0  A4    (2nd of 5:1DF)
+VPLUS:
+5:0E1  29  LDA #9
+5:0E2  68  SEG 0      -> ADV
+5:0E3  38    (2nd of 5:1E2)
+FI3:
+5:0E7  64  CLC
+5:0E8  10  LDA 0
+5:0E9  C0  SBC [0]
+5:0EA  11  LDA 1
+5:0EB  C1  SBC [1]
+5:0EC  12  LDA 2
+5:0ED  C2  SBC [2]
+5:0EE  1E  LDA 14
+5:0EF  C3  SBC [3]
+5:0F0  F0  JC FINO
+5:0F1  DA    (2nd of 5:0F0)
+5:0F2  13  LDA 3
+5:0F3  5C  STA 12
+5:0F4  17  LDA 7
+5:0F5  5D  STA 13
+5:0F6  E1  JMP FI1
+by369:
+5:0F7  E2  JMP EDAGAIN
+EDGO:
+5:0FD  22  LDA #2
+5:0FE  E1  JMP NEWLINE
+5:0FF  62    (2nd of 5:1FE)
+DG3:
+5:100  1D  LDA 13
+5:101  64  CLC
+5:102  AD  ADC #13
+5:103  E9  JNZ ISNUM
+5:104  A0    (2nd of 5:003)
+5:105  1C  LDA 12
+5:106  64  CLC
+5:107  A6  ADC #6
+5:108  F7  JNC DG1
+5:109  A0    (2nd of 5:008)
+ISNUM:
+5:10A  20  LDA #0
+5:10B  E3  JMP SETTYPE
+5:110  33    (2nd of 5:00F)
+5:111  69  SEG 4      -> LINE2
+by367:
+5:112  E2  JMP EDAGAIN
+on251:
+5:113  2E  LDA #14
+5:114  6A  SEG 1      -> EVAL      ; it begins with a number. (What follows can't be an operator)
+5:115  1C    (2nd of 5:314)
+5:116  99    (2nd of 5:015)
+5:117  00    (2nd of 5:316)
+5:118  33    (2nd of 5:217)
+5:119  E1  JMP ASCOPY
+5:11A  57    (2nd of 5:119)
+on116:
+5:11B  A1  ADC #1
+5:11C  55  STA 5
+EDECHO:
+5:11D  2B  LDA #11
+5:11E  6C  SEG 2      -> EMITTO
+OPER.from5:
+5:120  6A  SEG 1      -> OPER      ; (the line ended, and there was no quote)
+5:121  E2  JMP LINE3
+TT4:
+5:123  10  LDA 0
+5:124  64  CLC
+5:125  A1  ADC #1
+5:126  50  STA 0
+5:127  F5  JNC TT1
+5:128  9C    (2nd of 5:027)
+5:129  11  LDA 1
+5:12A  64  CLC
+5:12B  A1  ADC #1
+5:12C  51  STA 1
+5:12D  64  CLC
+5:12E  AE  ADC #14
+5:12F  E1  JMP on158
+5:130  9F    (2nd of 5:12F)
+5:131  69  SEG 4      -> slot33
+NEWLINE:
+5:133  57  STA 7
+5:134  25  LDA #5
+5:135  53  STA 3
+5:136  7A  LDM 10
+5:137  7A  LDM 10
+5:138  73  LDM 3
+5:139  17  LDA 7
+5:13A  46  STA [6]
+5:13B  2D  LDA #13
+5:13C  53  STA 3
+5:13D  20  LDA #0
+5:13E  57  STA 7
+5:13F  20  LDA #0
+5:140  6C  SEG 2      -> EMITTO
+5:141  E1  JMP ISNUM
+5:142  A0    (2nd of 5:141)
+by332:
+5:143  E3  JMP AC3
+5:144  02    (2nd of 5:343)
+5:145  E1  JMP ISNUM
+5:146  A0    (2nd of 5:145)
+5:147  15    (2nd of 5:246)
+5:14A  A0    (2nd of 5:349)
+5:14E  32    (2nd of 5:34D)
+5:14F  33    (2nd of 5:24E)
+5:150  A0    (2nd of 5:24F)
+on250:
+5:151  64  CLC
+5:152  A6  ADC #6
+5:153  F2  JC STATE.from5
+5:155  E1  JMP on251
+5:156  31    (2nd of 5:155)
+5:157  99    (2nd of 5:356)
+ED7:
+5:15A  13  LDA 3                   ; 7F. Many terminals send it for the backspace key
+5:15B  64  CLC
+5:15C  A1  ADC #1
+5:15D  E7  JZ EDBACK
+EDPUT:
+5:15F  15  LDA 5                   ; 112 are enough
+5:160  64  CLC
+5:161  A9  ADC #9
+5:162  F2  JC ED1
+5:164  7A  LDM 10
+5:165  75  LDM 5
+5:166  74  LDM 4
+5:167  13  LDA 3
+5:168  4A  STA [10]
+5:169  17  LDA 7
+5:16A  4B  STA [11]
+EDMORE:
+5:16B  14  LDA 4
+5:16C  64  CLC
+5:16D  A1  ADC #1
+5:16E  54  STA 4
+5:16F  F5  JNC EDECHO
+5:170  D1    (2nd of 5:16F)
+5:171  15  LDA 5
+5:172  64  CLC
+5:173  E1  JMP on116
+5:174  B1    (2nd of 5:173)
+ASCOPY:
+5:175  5A  STA 10
+AC1:
+5:176  72  LDM 2
+5:177  71  LDM 1
+5:178  70  LDM 0
+5:179  0E  LDA [14]
+5:17A  57  STA 7
+5:17B  0F  LDA [15]
+5:17C  58  STA 8
+5:17D  7A  LDM 10
+5:17E  73  LDM 3
+5:17F  70  LDM 0
+5:180  17  LDA 7
+5:181  4E  STA [14]
+5:182  18  LDA 8
+5:183  4F  STA [15]
+5:184  E9  JNZ AC2
+5:185  98    (2nd of 5:184)
+5:186  17  LDA 7
+5:187  E5  JZ AC3
+5:188  34    (2nd of 5:187)
+AC2:
+5:189  10  LDA 0
+5:18A  64  CLC
+5:18B  A1  ADC #1
+5:18C  50  STA 0
+5:18D  F5  JNC AC1
+5:18E  67    (2nd of 5:18D)
+5:18F  11  LDA 1
+5:190  64  CLC
+5:191  A1  ADC #1
+5:192  51  STA 1
+5:193  13  LDA 3
+5:194  64  CLC
+5:195  A1  ADC #1
+5:196  53  STA 3
+5:197  E1  JMP AC1
+5:198  67    (2nd of 5:197)
+FIND:
+5:199  56  STA 6
+5:19A  20  LDA #0
+5:19B  5C  STA 12
+5:19C  5D  STA 13
+5:19D  21  LDA #1
+5:19E  5A  STA 10
+FI1:
+5:19F  7A  LDM 10
+5:1A0  7D  LDM 13
+5:1A1  7C  LDM 12
+5:1A2  04  LDA [4]
+5:1A3  53  STA 3
+5:1A4  05  LDA [5]
+5:1A5  57  STA 7
+5:1A6  E9  JNZ FI2
+5:1A7  BA    (2nd of 5:1A6)
+5:1A8  13  LDA 3
+5:1A9  E4  JZ FINO
+5:1AA  33    (2nd of 5:0A9)
+FI2:
+5:1AB  7A  LDM 10
+5:1AC  77  LDM 7
+5:1AD  73  LDM 3
+5:1AE  00  LDA [0]
+5:1AF  B0  XOR 0
+5:1B0  E8  JNZ FI3
+5:1B1  EB    (2nd of 5:0B0)
+5:1B2  01  LDA [1]
+5:1B3  B1  XOR 1
+5:1B4  E8  JNZ FI3
+5:1B6  02  LDA [2]
+5:1B7  B2  XOR 2
+5:1B8  E8  JNZ FI3
+5:1B9  A0    (2nd of 5:2B8)
+5:1BA  03  LDA [3]
+5:1BB  BE  XOR 14
+5:1BC  E8  JNZ FI3
+FIEND:
+5:1BE  5A  STA 10                  ; (A is 0, and XOR has put the carry off)
+5:1BF  ED  JMX 1,6
+5:1C0  16    (2nd of 5:1BF)
+TAKETEXT:
+5:1C1  20  LDA #0                  ; up to a character 2Y, or the end. INPUT does this too
+5:1C2  50  STA 0                   ; up to a character 2Y, or the end. INPUT does this too
+5:1C3  20  LDA #0                  ; up to a character 2Y, or the end. INPUT does this too
+5:1C4  51  STA 1                   ; up to a character 2Y, or the end. INPUT does this too
+5:1C5  21  LDA #1                  ; up to a character 2Y, or the end. INPUT does this too
+5:1C6  52  STA 2                   ; up to a character 2Y, or the end. INPUT does this too
+5:1C7  20  LDA #0                  ; up to a character 2Y, or the end. INPUT does this too
+5:1C8  5E  STA 14                  ; up to a character 2Y, or the end. INPUT does this too
+TT1:
+5:1C9  1D  LDA 13
+5:1CA  E5  JZ TT3
+5:1CB  4E    (2nd of 5:1CA)
+5:1CC  64  CLC
+5:1CD  AE  ADC #14
+5:1CE  E9  JNZ TT2
+5:1CF  4D    (2nd of 5:1CE)
+5:1D0  1C  LDA 12
+5:1D1  B7  XOR 7
+5:1D2  E5  JZ TT3
+5:1D3  4E    (2nd of 5:1D2)
+TT2:
+5:1D4  72  LDM 2
+5:1D5  71  LDM 1
+5:1D6  70  LDM 0
+5:1D7  1C  LDA 12
+5:1D8  4E  STA [14]
+5:1D9  1D  LDA 13
+5:1DA  4F  STA [15]
+5:1DB  2C  LDA #12
+5:1DC  68  SEG 0      -> ADV
+5:1DE  E0  JMP NEWPROG
+5:1DF  E0  JMP VALUE
+5:1E2  E0  JMP IN4
+TT3:
+5:1E4  72  LDM 2
+5:1E5  71  LDM 1
+5:1E6  70  LDM 0
+5:1E7  20  LDA #0
+5:1E8  4E  STA [14]
+5:1E9  4F  STA [15]
+5:1EA  50  STA 0
+5:1EB  51  STA 1
+5:1EC  7A  LDM 10
+5:1ED  7A  LDM 10
+5:1EE  7A  LDM 10
+5:1EF  21  LDA #1
+5:1F0  48  STA [8]
+5:1F1  17  LDA 7
+5:1F2  E3  JMP on132
+by368:
+5:1F3  E2  JMP EDAGAIN
+5:1F4  A5    (2nd of 5:2F3)
+5:1F7  F9    (2nd of 5:0F6)
+5:1F8  F5    (2nd of 5:2F7)
+on158:
+5:1F9  F5  JNC TT1
+5:1FA  9C    (2nd of 5:1F9)
+5:1FB  2F  LDA #15                 ; 31 are enough. The last place is used again and again
+5:1FC  50  STA 0
+5:1FD  21  LDA #1
+5:1FE  E0  JMP on159
+5:1FF  33    (2nd of 5:0FE)
+5:200  E0  JMP on45
+5:201  E3  JMP NEW
+STATE.from5:
+5:202  68  SEG 0      -> STATE
+on195:
+ERR2:
+5:203  20  LDA #0
+5:204  53  STA 3
+5:205  22  LDA #2
+5:206  57  STA 7
+5:207  E3  JMP on196
+5:208  BE    (2nd of 5:007)
+ERRSN.from5:
+5:209  69  SEG 4      -> ERRSN
+5:20A  9B    (2nd of 5:009)
+PULL.from5:
+5:20B  6D  SEG 6      -> PULL
+NEXTLINE.from5:
+5:20C  68  SEG 0      -> NEXTLINE  ; the first line
+on122:
+5:20D  55  STA 5
+5:20E  21  LDA #1
+5:20F  E1  JMP NEWLINE
+5:210  E2  JMP on54
+5:211  41    (2nd of 5:210)
+STRLIT.from5:
+5:212  6E  SEG 3      -> STRLIT    ; "
+5:213  49    (2nd of 5:112)
+by346:
+5:214  E3  JMP on54
+5:215  90    (2nd of 5:014)
+PROMPTNL:
+5:216  26  LDA #6
+5:217  E1  JMP NEWLINE
+5:218  E3  JMP CLEAR
+ENTERED:
+5:219  1D  LDA 13
+5:21A  E6  JZ PROMPT               ; nothing at all
+5:21B  9B    (2nd of 5:21A)
+5:21C  64  CLC
+5:21D  AD  ADC #13
+5:21E  E2  JMP on249
+5:21F  34    (2nd of 5:21E)
+5:220  21  LDA #1
+5:221  E3  JMP CLEAR
+5:222  13    (2nd of 5:121)
+ERREND:
+5:225  25  LDA #5                  ; not in the middle of Ctrl-R's lines: then the rest is forgotten, and there is a program up to here
+5:226  53  STA 3                   ; not in the middle of Ctrl-R's lines: then the rest is forgotten, and there is a program up to here
+5:227  7A  LDM 10                  ; not in the middle of Ctrl-R's lines: then the rest is forgotten, and there is a program up to here
+5:228  7A  LDM 10                  ; not in the middle of Ctrl-R's lines: then the rest is forgotten, and there is a program up to here
+5:229  73  LDM 3                   ; not in the middle of Ctrl-R's lines: then the rest is forgotten, and there is a program up to here
+5:22A  04  LDA [4]
+5:22B  E6  JZ PROMPT
+5:22C  9B    (2nd of 5:22B)
+5:22D  20  LDA #0
+5:22E  E3  JMP CLEAR
+5:22F  38    (2nd of 5:32E)
+5:230  6F  SEG 7      -> LIST
+LINE3:
+5:231  F2  JC PROMPT
+5:232  9B    (2nd of 5:231)
+5:233  21  LDA #1
+5:234  5A  STA 10
+5:235  7A  LDM 10
+5:236  77  LDM 7
+5:237  73  LDM 3
+5:238  20  LDA #0
+5:239  5A  STA 10
+5:23A  04  LDA [4]
+5:23B  53  STA 3
+5:23C  05  LDA [5]
+5:23D  57  STA 7
+5:23E  E2  JMP on135
+5:23F  58    (2nd of 5:23E)
+5:240  6D  SEG 6      -> READ1
+5:241  E2  JMP REST
+5:242  AB    (2nd of 5:241)
+on249:
+5:243  EA  JNZ STATE.from5
+5:244  20    (2nd of 5:243)
+5:245  1C  LDA 12
+5:246  E1  JMP on250
+5:248  9B    (2nd of 5:047)
+5:249  06    (2nd of 5:348)
+on107:
+5:24A  6C  SEG 2      -> EMITTO
+5:24C  91    (2nd of 5:34B)
+READ:
+5:24D  24  LDA #4
+5:24E  E1  JMP NEWLINE
+5:24F  E1  JMP ISNUM
+5:250  E2  JMP on64                ; (C is the line's end, so that is what comes next. And STATE looks for Ctrl-C)
+5:251  57    (2nd of 5:250)
+5:252  E2  JMP EDIT
+5:253  77    (2nd of 5:252)
+5:254  20    (2nd of 5:153)
+on121:
+5:255  EA  JNZ ED1
+5:256  38    (2nd of 5:255)
+5:257  7A  LDM 10                  ; 13, Enter
+5:258  75  LDM 5                   ; 13, Enter
+5:259  74  LDM 4                   ; 13, Enter
+5:25A  20  LDA #0
+5:25B  4A  STA [10]
+5:25C  4B  STA [11]
+5:25D  54  STA 4
+5:25E  E2  JMP on122
+5:25F  D0    (2nd of 5:25E)
+5:260  E2  JMP PROMPT
+5:261  9B    (2nd of 5:260)
+5:262  90    (2nd of 5:061)
+5:263  38    (2nd of 5:162)
+5:265  E2  JMP ERREND
+5:266  52    (2nd of 5:265)
+5:267  21    (2nd of 5:066)
+on194:
+5:268  00  LDA [0]
+5:269  EA  JNZ ERR2
+5:26A  30    (2nd of 5:269)
+5:26B  01  LDA [1]
+5:26C  E6  JZ ERREND
+5:26D  52    (2nd of 5:26C)
+5:26E  E2  JMP on195
+5:26F  30    (2nd of 5:26E)
+5:270  69  SEG 4      -> slot403
+5:271  E2  JMP ERR1
+5:272  5E    (2nd of 5:271)
+5:273  90    (2nd of 5:072)
+5:274  77    (2nd of 5:073)
+on64:
+5:275  68  SEG 0      -> STATE     ; (C is the line's end, so that is what comes next. And STATE looks for Ctrl-C)
+EDIT:
+5:277  57  STA 7
+5:278  24  LDA #4
+5:279  53  STA 3
+5:27A  7A  LDM 10
+5:27B  7A  LDM 10
+5:27C  73  LDM 3
+5:27D  17  LDA 7
+5:27E  49  STA [9]
+5:27F  20  LDA #0
+5:280  54  STA 4
+5:281  55  STA 5
+5:282  56  STA 6
+ED1:
+5:283  6C  SEG 2      -> EDGET
+on135:
+5:285  21  LDA #1
+5:286  5A  STA 10
+5:287  7A  LDM 10
+5:288  7D  LDM 13
+5:289  7C  LDM 12
+5:28A  20  LDA #0
+5:28B  5A  STA 10
+5:28C  13  LDA 3
+5:28D  44  STA [4]
+5:28E  17  LDA 7
+5:28F  45  STA [5]
+5:290  E2  JMP PROMPT
+5:291  9B    (2nd of 5:290)
+5:292  E2  JMP PROMPT
+5:293  9B    (2nd of 5:292)
+EDAGAIN:
+5:294  7A  LDM 10
+5:295  75  LDM 5
+5:296  74  LDM 4
+5:297  0A  LDA [10]
+5:298  53  STA 3
+5:299  0B  LDA [11]
+5:29A  57  STA 7
+5:29B  E6  JZ ED1
+5:29C  38    (2nd of 5:39B)
+5:29D  14  LDA 4
+5:29E  64  CLC
+5:29F  A1  ADC #1
+5:2A0  54  STA 4
+5:2A1  F6  JNC EA1
+5:2A2  7A    (2nd of 5:2A1)
+5:2A3  15  LDA 5
+5:2A4  64  CLC
+5:2A5  A1  ADC #1
+5:2A6  55  STA 5
+EA1:
+5:2A7  2C  LDA #12
+5:2A8  E2  JMP on107
+5:2A9  A4    (2nd of 5:2A8)
+EDCTRL:
+5:2AA  13  LDA 3
+5:2AB  64  CLC
+5:2AC  AD  ADC #13
+5:2AD  E6  JZ PROMPTNL             ; 3, Ctrl-C
+5:2AE  61    (2nd of 5:2AD)
+5:2AF  64  CLC
+5:2B0  AE  ADC #14
+5:2B1  E6  JZ EDAGAIN              ; 5, Ctrl-E
+5:2B2  49    (2nd of 5:2B1)
+5:2B3  64  CLC
+5:2B4  AE  ADC #14
+5:2B5  E4  JZ EDGO                 ; 7, Ctrl-G
+5:2B6  E0  JMP ASC
+5:2B7  E0  JMP on120
+5:2B8  E1  JMP ISNUM
+PROMPT:
+5:2B9  20  LDA #0
+REST:
+5:2BA  5C  STA 12
+5:2BB  20  LDA #0                  ; the stacks are empty, and no line runs
+5:2BC  58  STA 8
+5:2BD  5B  STA 11
+5:2BE  53  STA 3
+5:2BF  57  STA 7
+5:2C0  7A  LDM 10
+5:2C1  7A  LDM 10
+5:2C2  7A  LDM 10
+5:2C3  61  INM
+5:2C4  47  STA [7]
+5:2C5  40  STA [0]
+5:2C6  41  STA [1]
+5:2C7  21  LDA #1
+5:2C8  59  STA 9
+5:2C9  5F  STA 15
+5:2CA  1C  LDA 12
+5:2CB  EA  JNZ NEXTLINE.from5      ; the first line
+5:2CC  C0    (2nd of 5:2CB)
+5:2CD  25  LDA #5
+5:2CE  53  STA 3
+5:2CF  7A  LDM 10
+5:2D0  7A  LDM 10
+5:2D1  73  LDM 3
+5:2D2  04  LDA [4]
+5:2D3  EA  JNZ PULL.from5
+5:2D4  B0    (2nd of 5:2D3)
+5:2D5  7A  LDM 10
+5:2D6  7A  LDM 10
+5:2D7  7A  LDM 10
+5:2D8  61  INM
+5:2D9  08  LDA [8]
+5:2DA  EA  JNZ PROMPTNL
+5:2DB  61    (2nd of 5:2DA)
+5:2DC  09  LDA [9]
+5:2DD  EA  JNZ PROMPTNL
+5:2DE  61    (2nd of 5:2DD)
+5:2DF  2E  LDA #14                 ; >
+5:2E0  53  STA 3                   ; >
+5:2E1  23  LDA #3                  ; >
+5:2E2  57  STA 7                   ; >
+5:2E3  25  LDA #5
+5:2E4  6C  SEG 2      -> EMITTO2
+ERR1:
+5:2E5  7A  LDM 10
+5:2E6  7A  LDM 10
+5:2E7  7A  LDM 10
+5:2E8  61  INM
+5:2E9  E2  JMP on194
+5:2EA  86    (2nd of 5:2E9)
+EDKEY:
+5:2EB  17  LDA 7
+5:2EC  E6  JZ EDCTRL
+5:2ED  AA    (2nd of 5:2EC)
+5:2EE  64  CLC
+5:2EF  A8  ADC #8
+5:2F0  F2  JC ED1                  ; 80 and more: we began to look when a character was half over
+5:2F1  38    (2nd of 5:2F0)
+5:2F2  A1  ADC #1
+5:2F3  E5  JZ ED7
+5:2F4  49    (2nd of 5:1F3)
+5:2F5  64  CLC
+5:2F6  A6  ADC #6
+5:2F7  E9  JNZ EDPUT
+5:2F8  49    (2nd of 5:0F7)
+5:2F9  13  LDA 3                   ; 10 to 1F
+5:2FA  64  CLC
+5:2FB  AE  ADC #14
+5:2FC  E6  JZ READ                 ; Ctrl-R
+5:2FD  D4    (2nd of 5:2FC)
+5:2FE  E2  JMP ED1
+5:2FF  38    (2nd of 5:2FE)
+5:300  E3  JMP on61
+5:301  A1    (2nd of 5:300)
+5:302  C9    (2nd of 5:201)
+5:303  4F    (2nd of 5:002)
+5:306  39    (2nd of 5:005)
+5:307  E2  JMP EDKEY
+5:308  06    (2nd of 5:207)
+5:309  26    (2nd of 5:108)
+5:30C  B1    (2nd of 5:10B)
+5:30D  B1    (2nd of 5:00C)
+5:30E  E3  JMP SETTYPE
+5:30F  B1    (2nd of 5:30E)
+5:310  E3  JMP on49
+5:311  81    (2nd of 5:310)
+INSTR1:
+5:312  2C  LDA #12                 ; up to a comma
+5:313  57  STA 7
+5:314  E1  JMP TAKETEXT
+5:315  32    (2nd of 5:214)
+5:316  E1  JMP DG3
+5:317  E1  JMP NEWLINE
+on49:
+5:318  6C  SEG 2      -> slot272
+5:319  F9    (2nd of 5:218)
+on61:
+5:31A  6D  SEG 6      -> PACKIT
+SETTYPE:
+5:31B  53  STA 3
+5:31C  7A  LDM 10
+5:31D  7A  LDM 10
+5:31E  7A  LDM 10
+5:31F  13  LDA 3
+5:320  48  STA [8]
+5:321  6A  SEG 1      -> OPER
+5:322  F9    (2nd of 5:221)
+on54:
+5:323  24  LDA #4
+5:324  53  STA 3
+5:325  7A  LDM 10
+5:326  7A  LDM 10
+5:327  73  LDM 3
+5:328  EF  JMX 3,[9]
+5:329  09    (2nd of 5:328)
+EDBACK:
+5:32A  14  LDA 4
+5:32B  EB  JNZ EB1
+5:32C  03    (2nd of 5:32B)
+5:32D  15  LDA 5
+5:32E  E6  JZ ED1
+5:32F  F9    (2nd of 5:22E)
+EB1:
+5:330  14  LDA 4
+5:331  64  CLC
+5:332  AF  ADC #15
+5:333  54  STA 4
+5:334  15  LDA 5
+5:335  AF  ADC #15
+5:336  55  STA 5
+5:337  28  LDA #8
+5:338  53  STA 3
+5:339  20  LDA #0
+5:33A  57  STA 7
+5:33B  2D  LDA #13
+5:33C  6C  SEG 2      -> EMITTO
+on331:
+5:33D  6E  SEG 3      -> ASEND
+on132:
+5:33E  64  CLC
+5:33F  A4  ADC #4
+5:340  E7  JZ INTEXT               ; it was a comma: INPUT
+5:341  19    (2nd of 5:340)
+5:342  1D  LDA 13
+5:343  E5  JZ OPER.from5           ; (the line ended, and there was no quote)
+5:344  05    (2nd of 5:143)
+5:345  2D  LDA #13
+5:346  68  SEG 0      -> ADV
+by212:
+5:347  E0  JMP IN5
+on156:
+5:348  EE  JMX 2,[6]
+5:349  E1  JMP ISNUM
+5:34A  F9    (2nd of 5:049)
+5:34B  E2  JMP ENTERED
+5:34D  E1  JMP TT4
+AC3:
+5:350  5A  STA 10                  ; (0)
+5:351  58  STA 8
+5:352  21  LDA #1
+5:353  59  STA 9
+5:354  E3  JMP on331
+5:355  D3    (2nd of 5:354)
+5:356  E1  JMP FIND
+5:357  E3  JMP NEW
+5:358  C9    (2nd of 5:357)
+5:359  E3  JMP NL1
+5:35A  3E    (2nd of 5:359)
+5:35E  A2    (2nd of 5:15D)
+on196:
+5:360  28  LDA #8
+5:361  6C  SEG 2      -> OUTCHAR2
+DG1:
+5:362  7A  LDM 10
+5:363  79  LDM 9
+5:364  78  LDM 8
+5:365  10  LDA 0
+5:366  40  STA [0]
+5:367  11  LDA 1
+5:368  41  STA [1]
+5:369  12  LDA 2
+5:36A  42  STA [2]
+5:36B  1E  LDA 14
+5:36C  43  STA [3]
+5:36D  1C  LDA 12
+5:36E  50  STA 0
+5:36F  20  LDA #0
+5:370  51  STA 1
+5:371  52  STA 2
+5:372  5E  STA 14
+5:373  26  LDA #6
+5:374  53  STA 3
+DG2:
+5:375  64  CLC
+5:376  10  LDA 0
+5:377  80  ADC [0]
+5:378  50  STA 0
+5:379  11  LDA 1
+5:37A  81  ADC [1]
+5:37B  51  STA 1
+5:37C  12  LDA 2
+5:37D  82  ADC [2]
+5:37E  52  STA 2
+5:37F  1E  LDA 14
+5:380  83  ADC [3]
+5:381  5E  STA 14
+5:382  13  LDA 3
+5:383  64  CLC
+5:384  A1  ADC #1
+5:385  53  STA 3
+5:386  F7  JNC DG2
+5:387  57    (2nd of 5:386)
+5:388  2A  LDA #10
+5:389  68  SEG 0      -> ADV
+INTEXT:
+5:391  E0  JMP IN5
+5:392  E0  JMP VALUE
+on229:
+5:393  E4  JZ INNONE
+INEVAL:
+5:395  2F  LDA #15
+5:396  E0  JMP on230
+5:397  E0  JMP EDIT
+5:398  E0  JMP EDAGAIN
+5:399  E3  JMP SETTYPE
+5:39A  B1    (2nd of 5:399)
+5:39B  E2  JMP ED1
+NEW:
+5:39C  20  LDA #0
+5:39D  E0  JMP NEWPROG
+5:39E  A2    (2nd of 5:09D)
+CLEAR:
+5:39F  5C  STA 12
+5:3A0  20  LDA #0
+5:3A1  50  STA 0
+5:3A2  51  STA 1
+5:3A3  22  LDA #2
+5:3A4  52  STA 2
+CLR1:
+5:3A5  72  LDM 2
+5:3A6  71  LDM 1
+5:3A7  70  LDM 0
+5:3A8  20  LDA #0
+5:3A9  40  STA [0]
+5:3AA  41  STA [1]
+5:3AB  42  STA [2]
+5:3AC  43  STA [3]
+5:3AD  44  STA [4]
+5:3AE  45  STA [5]
+5:3AF  46  STA [6]
+5:3B0  47  STA [7]
+5:3B1  10  LDA 0
+5:3B2  64  CLC
+5:3B3  A1  ADC #1
+5:3B4  50  STA 0
+5:3B5  F7  JNC CLR1
+5:3B6  5A    (2nd of 5:3B5)
+5:3B7  11  LDA 1
+5:3B8  64  CLC
+5:3B9  A1  ADC #1
+5:3BA  51  STA 1
+5:3BB  12  LDA 2
+5:3BC  A0  ADC #0
+5:3BD  52  STA 2
+5:3BE  64  CLC
+5:3BF  A9  ADC #9
+5:3C0  EB  JNZ CLR1
+5:3C1  5A    (2nd of 5:3C0)
+5:3C2  11  LDA 1
+5:3C3  64  CLC
+5:3C4  A1  ADC #1
+5:3C5  F7  JNC CLR1
+5:3C6  5A    (2nd of 5:3C5)
+5:3C7  7A  LDM 10
+5:3C8  7A  LDM 10
+5:3C9  7A  LDM 10
+5:3CA  61  INM
+5:3CB  61  INM
+5:3CC  61  INM
+5:3CD  20  LDA #0
+5:3CE  44  STA [4]
+5:3CF  45  STA [5]
+5:3D0  24  LDA #4
+5:3D1  46  STA [6]
+5:3D2  22  LDA #2                  ; (the first one is at 140: see ASNEW)
+5:3D3  48  STA [8]
+5:3D4  21  LDA #1
+5:3D5  49  STA [9]
+5:3D6  25  LDA #5
+5:3D7  53  STA 3
+5:3D8  7A  LDM 10
+5:3D9  7A  LDM 10
+5:3DA  73  LDM 3
+5:3DB  20  LDA #0
+5:3DC  44  STA [4]
+5:3DD  68  SEG 0      -> RESTORE
+NL1:
+5:3E3  7A  LDM 10
+5:3E4  7A  LDM 10
+5:3E5  7A  LDM 10
+5:3E6  61  INM
+5:3E7  20  LDA #0
+5:3E8  48  STA [8]
+5:3E9  49  STA [9]
+5:3EA  25  LDA #5
+5:3EB  53  STA 3
+5:3EC  7A  LDM 10
+5:3ED  7A  LDM 10
+5:3EE  73  LDM 3
+5:3EF  E3  JMP on156
+5:3F0  84    (2nd of 5:3EF)
+5:3F1  E3  JMP IN5
+5:3F2  74    (2nd of 5:3F1)
+5:3F3  E3    (2nd of 5:1F2)
+INSTR:
+5:3F4  1D  LDA 13                  ; (a quote)
+5:3F5  64  CLC                     ; (a quote)
+5:3F6  AE  ADC #14                 ; (a quote)
+5:3F7  EB  JNZ INSTR1              ; (a quote)
+5:3F8  21    (2nd of 5:3F7)
+5:3F9  1C  LDA 12                  ; (a quote)
+5:3FA  64  CLC                     ; (a quote)
+5:3FB  AE  ADC #14                 ; (a quote)
+5:3FC  EB  JNZ INSTR1              ; (a quote)
+5:3FD  21    (2nd of 5:3FC)
+5:3FE  E3  JMP INEVAL
+5:3FF  59    (2nd of 5:3FE)
+PKEND.from6:
+6:000  6E  SEG 3      -> PKEND
+6:001  E3  JMP on58
+PKWORD.from6:
+6:003  6E  SEG 3      -> PKWORD    ; a letter
+6:004  90    (2nd of 6:203)
+on201:
+6:005  68  SEG 0      -> ST1
+by259:
+6:006  E3  JMP PK21
+6:007  32    (2nd of 6:306)
+6:008  93    (2nd of 6:207)
+ST1.from6:
+6:009  68  SEG 0      -> ST1
+INDEX3.from6:
+6:00A  69  SEG 4      -> INDEX3
+on134:
+6:00B  6B  SEG 5      -> SETTYPE
+6:00C  A0    (2nd of 6:30B)
+6:00D  04    (2nd of 6:20C)
+6:00E  3E    (2nd of 6:10D)
+6:00F  A5    (2nd of 6:20E)
+6:010  3E    (2nd of 6:10F)
+6:011  76  LDM 6
+6:012  75  LDM 5
+6:013  74  LDM 4
+6:014  13  LDA 3
+6:015  42  STA [2]
+6:016  17  LDA 7
+6:017  43  STA [3]
+6:018  E1  JMP RDSTEP
+6:019  3E    (2nd of 6:318)
+PK20:
+6:01A  1C  LDA 12
+6:01B  E8  JNZ PK21
+6:01C  60    (2nd of 6:01B)
+6:01D  1E  LDA 14                  ; a space
+6:01E  62  ROR
+6:01F  E0  JMP on252
+6:020  15    (2nd of 6:01F)
+6:021  E0  JMP on59
+6:022  1B    (2nd of 6:021)
+ERROM.from6:
+6:023  69  SEG 4      -> ERROM
+BREAK.from6:
+6:024  69  SEG 4      -> BREAK
+6:025  3E    (2nd of 6:124)
+FULLS.from6:
+6:026  69  SEG 4      -> FULLS     ; the limit waits in row 010
+LINEOUT.from6:
+6:027  69  SEG 4      -> LINEOUT
+6:028  32    (2nd of 6:127)
+6:029  6C    (2nd of 6:128)
+on200:
+6:02A  64  CLC
+6:02B  A4  ADC #4
+6:02C  E4  JZ BREAK.from6
+6:02D  42    (2nd of 6:02C)
+6:02E  E0  JMP on201
+6:02F  50    (2nd of 6:02E)
+6:030  62    (2nd of 6:22F)
+6:031  76  LDM 6
+6:032  75  LDM 5
+6:033  74  LDM 4
+6:034  13  LDA 3
+6:035  46  STA [6]
+6:036  17  LDA 7
+6:037  47  STA [7]
+6:038  E1  JMP RDSTEP
+on198:
+6:039  A1  ADC #1
+6:03A  E4  JZ BREAK.from6
+6:03B  42    (2nd of 6:03A)
+6:03C  64  CLC
+6:03D  A1  ADC #1
+6:03E  E0  JMP on199
+6:03F  EB    (2nd of 6:03E)
+PULL:
+6:040  25  LDA #5
+6:041  53  STA 3
+6:042  7A  LDM 10
+6:043  7A  LDM 10
+6:044  73  LDM 3
+6:045  00  LDA [0]
+6:046  54  STA 4
+6:047  01  LDA [1]
+6:048  55  STA 5
+6:049  02  LDA [2]
+6:04A  56  STA 6
+6:04B  03  LDA [3]
+6:04C  52  STA 2
+6:04D  20  LDA #0
+6:04E  50  STA 0
+6:04F  51  STA 1
+PL1:
+6:050  ED  JMX 1,2
+on252:
+6:051  F4  JNC PKSKIP
+6:052  4F    (2nd of 6:051)
+6:053  E0  JMP PKCOPY
+6:054  3E    (2nd of 6:053)
+6:055  A5    (2nd of 6:254)
+6:058  8B    (2nd of 6:257)
+6:059  12    (2nd of 6:258)
+DI1:
+6:05A  18  LDA 8
+6:05B  64  CLC
+6:05C  AF  ADC #15
+6:05D  53  STA 3
+6:05E  19  LDA 9
+6:05F  AF  ADC #15
+6:060  E4  JZ ERROM.from6
+6:061  32    (2nd of 6:060)
+6:062  57  STA 7
+6:063  7A  LDM 10
+6:064  77  LDM 7
+6:065  73  LDM 3
+6:066  03  LDA [3]
+6:067  53  STA 3
+6:068  64  CLC
+6:069  A8  ADC #8
+6:06A  F4  JNC DI2
+6:06B  97    (2nd of 6:06A)
+6:06C  64  CLC
+6:06D  20  LDA #0
+6:06E  C0  SBC [0]
+6:06F  40  STA [0]
+6:070  20  LDA #0
+6:071  C1  SBC [1]
+6:072  41  STA [1]
+6:073  20  LDA #0
+6:074  C2  SBC [2]
+6:075  42  STA [2]
+6:076  20  LDA #0
+6:077  C3  SBC [3]
+6:078  43  STA [3]
+DI2:
+6:079  1E  LDA 14
+6:07A  57  STA 7
+6:07B  64  CLC
+6:07C  A8  ADC #8
+6:07D  F4  JNC DI3
+6:07E  C8    (2nd of 6:07D)
+6:07F  64  CLC
+6:080  20  LDA #0
+6:081  D0  SBC 0
+6:082  50  STA 0
+6:083  20  LDA #0
+6:084  D1  SBC 1
+6:085  51  STA 1
+6:086  20  LDA #0
+6:087  D2  SBC 2
+6:088  52  STA 2
+6:089  20  LDA #0
+6:08A  DE  SBC 14
+6:08B  5E  STA 14
+DI3:
+6:08C  7A  LDM 10
+6:08D  7A  LDM 10
+6:08E  7A  LDM 10
+6:08F  61  INM
+6:090  61  INM
+6:091  13  LDA 3                   ; the answer is negative if just one of them is
+6:092  B7  XOR 7
+6:093  48  STA [8]
+6:094  28  LDA #8
+6:095  69  SEG 4      -> MULDIV
+6:096  72    (2nd of 6:395)
+6:097  6C    (2nd of 6:196)
+6:098  62    (2nd of 6:197)
+CHR:
+6:099  10  LDA 0                   ; CHR$: a string of one character
+6:09A  53  STA 3
+6:09B  11  LDA 1
+6:09C  57  STA 7
+6:09D  20  LDA #0
+6:09E  50  STA 0
+6:09F  22  LDA #2
+6:0A0  51  STA 1
+6:0A1  21  LDA #1
+6:0A2  52  STA 2
+6:0A3  20  LDA #0
+6:0A4  5E  STA 14
+6:0A5  72  LDM 2
+6:0A6  71  LDM 1
+6:0A7  70  LDM 0
+6:0A8  13  LDA 3
+6:0A9  4E  STA [14]
+6:0AA  17  LDA 7
+6:0AB  4F  STA [15]
+6:0AC  61  INM
+6:0AD  20  LDA #0
+6:0AE  E0  JMP on133
+6:0AF  3B    (2nd of 6:0AE)
+6:0B0  05    (2nd of 6:2AF)
+by333:
+6:0B1  E2  JMP on59
+6:0B2  99    (2nd of 6:2B1)
+on133:
+6:0B3  4E  STA [14]
+6:0B4  4F  STA [15]
+6:0B5  21  LDA #1
+6:0B6  E0  JMP on134
+6:0B7  B0    (2nd of 6:0B6)
+on184:
+6:0B8  E8  JNZ DI1
+6:0B9  A5    (2nd of 6:0B8)
+6:0BA  1E  LDA 14
+6:0BB  E8  JNZ DI1
+6:0BC  A5    (2nd of 6:0BB)
+6:0BD  69  SEG 4      -> ERRZ
+on199:
+6:0BE  E4  JZ BREAK.from6
+6:0BF  42    (2nd of 6:0BE)
+6:0C0  64  CLC
+6:0C1  A2  ADC #2
+6:0C2  E4  JZ BREAK.from6
+6:0C3  42    (2nd of 6:0C2)
+6:0C4  E0  JMP on200
+6:0C5  A2    (2nd of 6:0C4)
+PACKIT:
+6:0C6  20  LDA #0
+6:0C7  54  STA 4
+6:0C8  55  STA 5
+6:0C9  50  STA 0
+6:0CA  51  STA 1
+6:0CB  5E  STA 14
+6:0CC  27  LDA #7
+6:0CD  56  STA 6
+PK1:
+6:0CE  7A  LDM 10
+6:0CF  71  LDM 1
+6:0D0  70  LDM 0
+6:0D1  0A  LDA [10]
+6:0D2  5C  STA 12
+6:0D3  0B  LDA [11]
+6:0D4  5D  STA 13
+6:0D5  E4  JZ PKEND.from6
+6:0D6  00    (2nd of 6:0D5)
+6:0D7  64  CLC
+6:0D8  AE  ADC #14
+6:0D9  E4  JZ PK20
+6:0DA  A1    (2nd of 6:0D9)
+6:0DB  1E  LDA 14
+6:0DC  E8  JNZ PKCOPY
+6:0DD  3E    (2nd of 6:1DC)
+6:0DE  1D  LDA 13
+6:0DF  64  CLC
+6:0E0  AC  ADC #12
+6:0E1  F0  JC PKWORD.from6         ; a letter
+6:0E2  30    (2nd of 6:0E1)
+PKCOPY:
+6:0E3  76  LDM 6
+6:0E4  75  LDM 5
+6:0E5  74  LDM 4
+6:0E6  1C  LDA 12
+6:0E7  4A  STA [10]
+6:0E8  1D  LDA 13
+6:0E9  4B  STA [11]
+6:0EA  14  LDA 4
+6:0EB  64  CLC
+6:0EC  A1  ADC #1
+6:0ED  54  STA 4
+6:0EE  F4  JNC PKSKIP
+6:0EF  4F    (2nd of 6:0EE)
+6:0F0  15  LDA 5
+6:0F1  64  CLC
+6:0F2  A1  ADC #1
+6:0F3  55  STA 5
+PKSKIP:
+6:0F4  10  LDA 0
+6:0F5  64  CLC
+6:0F6  A1  ADC #1
+6:0F7  50  STA 0
+6:0F8  F4  JNC PK1
+6:0F9  EC    (2nd of 6:0F8)
+6:0FA  11  LDA 1
+6:0FB  64  CLC
+6:0FC  A1  ADC #1
+6:0FD  51  STA 1
+6:0FE  E0  JMP PK1
+6:0FF  EC    (2nd of 6:0FE)
+6:101  76  LDM 6
+6:102  75  LDM 5
+6:103  74  LDM 4
+6:104  00  LDA [0]
+6:105  5C  STA 12
+6:106  01  LDA [1]
+6:107  5D  STA 13
+6:108  E2  JMP PLSTEP
+6:109  32    (2nd of 6:208)
+on258:
+6:10A  21  LDA #1                  ; a quote: 0 becomes 1, and 1 becomes 0
+6:10B  BE  XOR 14
+6:10C  5E  STA 14
+6:10D  E0  JMP PKCOPY
+by289:
+6:10E  E2  JMP FOR3
+6:10F  E0  JMP PKCOPY
+6:110  BE    (2nd of 6:30F)
+6:111  76  LDM 6
+6:112  75  LDM 5
+6:113  74  LDM 4
+6:114  02  LDA [2]
+6:115  5C  STA 12
+6:116  03  LDA [3]
+6:117  5D  STA 13
+6:118  E2  JMP PLSTEP
+6:119  14    (2nd of 6:018)
+6:11A  32    (2nd of 6:319)
+6:11B  A0    (2nd of 6:31A)
+6:11C  82    (2nd of 6:31B)
+6:121  E1  JMP on60
+6:122  5A    (2nd of 6:121)
+NEGATE.from6:
+6:123  6A  SEG 1      -> NEGATE
+6:124  E0  JMP PKCOPY
+on180:
+6:126  A8  ADC #8
+6:127  F0  JC ERROM.from6
+by351:
+6:128  E0  JMP PACKIT
+6:129  21  LDA #1
+6:12A  59  STA 9
+6:12B  E1  JMP on181
+6:12C  ED    (2nd of 6:12B)
+6:131  76  LDM 6
+6:132  75  LDM 5
+6:133  74  LDM 4
+6:134  06  LDA [6]
+6:135  5C  STA 12
+6:136  07  LDA [7]
+6:137  5D  STA 13
+6:138  E2  JMP PLSTEP
+6:139  14    (2nd of 6:038)
+6:13A  56    (2nd of 6:339)
+6:13B  14    (2nd of 6:33A)
+on291:
+6:13C  69  SEG 4      -> BREAK
+on321:
+6:13D  05  LDA [5]
+6:13E  5D  STA 13
+6:13F  E2  JMP PLSTEP
+6:140  C3    (2nd of 6:23F)
+RDSTEP:
+6:141  17  LDA 7
+6:142  E9  JNZ RDS1
+6:143  74    (2nd of 6:142)
+6:144  13  LDA 3
+6:145  E5  JZ READEND
+6:146  B6    (2nd of 6:145)
+RDS1:
+6:147  14  LDA 4
+6:148  64  CLC
+6:149  A1  ADC #1
+6:14A  54  STA 4
+6:14B  F6  JNC RDNEXT
+6:14C  14    (2nd of 6:24B)
+6:14D  15  LDA 5
+6:14E  A0  ADC #0
+6:14F  55  STA 5
+6:150  F6  JNC RDNEXT
+6:151  12    (2nd of 6:050)
+6:152  16  LDA 6
+6:153  64  CLC
+6:154  A1  ADC #1
+6:155  56  STA 6
+6:156  64  CLC
+6:157  A9  ADC #9
+6:158  EA  JNZ RDNEXT
+6:15A  22  LDA #2
+6:15B  56  STA 6
+6:15C  12  LDA 2
+6:15D  64  CLC
+6:15E  A1  ADC #1
+6:15F  52  STA 2
+6:160  64  CLC
+6:161  AC  ADC #12
+6:162  EA  JNZ RDNEXT
+6:164  69  SEG 4      -> ERROM
+ERROMZ:
+6:165  20  LDA #0
+6:166  5A  STA 10
+6:167  69  SEG 4      -> ERROM
+READEND:
+6:16B  25  LDA #5                  ; The old program goes, and the lines come one by one, as if somebody typed them
+6:16C  53  STA 3                   ; The old program goes, and the lines come one by one, as if somebody typed them
+6:16D  7A  LDM 10                  ; The old program goes, and the lines come one by one, as if somebody typed them
+6:16E  7A  LDM 10                  ; The old program goes, and the lines come one by one, as if somebody typed them
+6:16F  73  LDM 3                   ; The old program goes, and the lines come one by one, as if somebody typed them
+6:170  20  LDA #0
+6:171  40  STA [0]
+6:172  41  STA [1]
+6:173  43  STA [3]
+6:174  22  LDA #2
+6:175  42  STA [2]
+6:176  21  LDA #1
+6:177  44  STA [4]
+6:178  E1  JMP on211
+6:179  DD    (2nd of 6:178)
+6:17A  CA    (2nd of 6:279)
+6:17E  CA    (2nd of 6:27D)
+6:17F  48    (2nd of 6:27E)
+ASNEW:
+6:184  7A  LDM 10
+6:185  7A  LDM 10
+6:186  7A  LDM 10
+6:187  61  INM
+6:188  61  INM
+6:189  61  INM
+6:18A  08  LDA [8]
+6:18B  64  CLC
+6:18C  A2  ADC #2
+6:18D  48  STA [8]
+6:18E  50  STA 0
+6:18F  09  LDA [9]
+6:190  A0  ADC #0
+6:191  49  STA [9]
+6:192  5E  STA 14
+6:193  64  CLC
+6:194  E1  JMP on180
+6:195  62    (2nd of 6:194)
+on105:
+6:196  E0  JMP PACKIT
+on91:
+6:197  F0  JC FULLS.from6          ; the limit waits in row 010
+done.36:
+6:199  1D  LDA 13                  ; STEP is 92
+6:19A  64  CLC                     ; STEP is 92
+6:19B  A7  ADC #7                  ; STEP is 92
+6:19C  E9  JNZ FORONE              ; STEP is 92
+6:19D  1E    (2nd of 6:19C)
+6:19E  1C  LDA 12                  ; STEP is 92
+6:19F  64  CLC                     ; STEP is 92
+6:1A0  AE  ADC #14                 ; STEP is 92
+6:1A1  E9  JNZ FORONE              ; STEP is 92
+6:1A2  1E    (2nd of 6:1A1)
+6:1A3  27  LDA #7
+6:1A4  6A  SEG 1      -> EVALNEXT
+on60:
+6:1A5  76  LDM 6
+6:1A6  75  LDM 5
+6:1A7  74  LDM 4
+6:1A8  04  LDA [4]
+6:1A9  5C  STA 12
+6:1AA  E1  JMP on321
+6:1AB  D3    (2nd of 6:1AA)
+PL3:
+6:1AC  7A  LDM 10
+6:1AD  71  LDM 1
+6:1AE  70  LDM 0
+6:1AF  20  LDA #0
+6:1B0  4A  STA [10]
+6:1B1  4B  STA [11]
+6:1B2  14  LDA 4
+6:1B3  64  CLC
+6:1B4  A1  ADC #1
+6:1B5  54  STA 4
+6:1B6  F5  JNC ok.474
+6:1B7  CC    (2nd of 6:1B6)
+6:1B8  15  LDA 5
+6:1B9  64  CLC
+6:1BA  A1  ADC #1
+6:1BB  55  STA 5
+6:1BC  F5  JNC ok.474
+6:1BD  CC    (2nd of 6:1BC)
+6:1BE  16  LDA 6
+6:1BF  64  CLC
+6:1C0  A1  ADC #1
+6:1C1  56  STA 6
+6:1C2  64  CLC
+6:1C3  A9  ADC #9
+6:1C4  E9  JNZ ok.474
+6:1C5  CC    (2nd of 6:1C4)
+6:1C6  22  LDA #2
+6:1C7  56  STA 6
+6:1C8  12  LDA 2
+6:1C9  64  CLC
+6:1CA  A1  ADC #1
+6:1CB  52  STA 2
+ok.474:
+6:1CC  25  LDA #5
+6:1CD  53  STA 3
+6:1CE  7A  LDM 10
+6:1CF  7A  LDM 10
+6:1D0  73  LDM 3
+6:1D1  14  LDA 4
+6:1D2  40  STA [0]
+6:1D3  15  LDA 5
+6:1D4  41  STA [1]
+6:1D5  16  LDA 6
+6:1D6  42  STA [2]
+6:1D7  12  LDA 2
+6:1D8  43  STA [3]
+6:1D9  E1  JMP on105
+6:1DA  69    (2nd of 6:1D9)
+6:1DB  99    (2nd of 6:3DA)
+6:1DC  E0  JMP PKCOPY
+on211:
+6:1DD  6B  SEG 5      -> NEWPROG
+on181:
+6:1DE  6E  SEG 3      -> AS1
+6:1E0  79    (2nd of 6:3DF)
+FORONE:
+6:1E1  21  LDA #1
+6:1E2  50  STA 0
+6:1E3  20  LDA #0
+6:1E4  51  STA 1
+6:1E5  20  LDA #0
+6:1E6  52  STA 2
+6:1E7  20  LDA #0
+6:1E8  5E  STA 14
+6:1E9  E1  JMP FOR3
+6:1EA  E0    (2nd of 6:1E9)
+PUSHX:
+6:1EB  57  STA 7                   ; X goes on S, and then it goes on with what is at 9 or 11
+6:1EC  7A  LDM 10
+6:1ED  79  LDM 9
+6:1EE  78  LDM 8
+6:1EF  13  LDA 3
+6:1F0  40  STA [0]
+6:1F1  20  LDA #0
+6:1F2  41  STA [1]
+6:1F3  42  STA [2]
+6:1F4  43  STA [3]
+6:1F5  18  LDA 8
+6:1F6  64  CLC
+6:1F7  A1  ADC #1
+6:1F8  58  STA 8
+6:1F9  F7  JNC done.138
+6:1FB  19  LDA 9
+6:1FC  A0  ADC #0
+6:1FD  59  STA 9
+6:1FE  E3  JMP on117
+6:1FF  BE    (2nd of 6:3FE)
+LKPART:
+6:202  13  LDA 3
+6:203  E8  JNZ ST1.from6
+6:205  17  LDA 7
+6:206  64  CLC
+6:207  E0  JMP on198
+by304:
+6:208  E1  JMP NEGATE.from6
+6:209  17    (2nd of 6:108)
+6:20C  E0  JMP PULL
+DIVIDE:
+6:20D  10  LDA 0
+6:20E  E8  JNZ DI1
+6:20F  F5    (2nd of 6:30E)
+6:210  E2  JMP on183
+6:211  35    (2nd of 6:210)
+6:212  B1    (2nd of 6:311)
+6:213  E2  JMP LOOKED
+6:214  4B    (2nd of 6:213)
+PLEND:
+6:216  20  LDA #0
+6:217  6B  SEG 5      -> CLEAR
+6:219  17    (2nd of 6:118)
+INDEX2:
+6:21B  7A  LDM 10
+6:21C  79  LDM 9
+6:21D  78  LDM 8
+6:21E  10  LDA 0
+6:21F  40  STA [0]
+6:220  11  LDA 1
+6:221  41  STA [1]
+6:222  12  LDA 2
+6:223  42  STA [2]
+6:224  1E  LDA 14
+6:225  43  STA [3]
+6:226  18  LDA 8
+6:227  64  CLC
+6:228  A1  ADC #1
+6:229  58  STA 8
+6:22A  F6  JNC done.136
+6:22B  13    (2nd of 6:22A)
+6:22C  19  LDA 9
+6:22D  A0  ADC #0
+6:22E  59  STA 9
+6:22F  F0  JC FULLS.from6
+done.136:
+6:231  29  LDA #9
+6:232  6A  SEG 1      -> EVALNEXT
+6:239  17    (2nd of 6:138)
+LKCTRL:
+6:23A  13  LDA 3
+6:23B  64  CLC
+6:23C  AD  ADC #13
+6:23D  EA  JNZ LKKEEP
+6:23E  BB    (2nd of 6:23D)
+6:23F  E1  JMP on291
+6:240  17    (2nd of 6:13F)
+6:241  E2  JMP READ1
+6:242  96    (2nd of 6:241)
+on59:
+6:244  76  LDM 6
+6:245  75  LDM 5
+6:246  74  LDM 4
+6:247  13  LDA 3
+6:248  44  STA [4]
+6:249  17  LDA 7
+6:24A  45  STA [5]
+6:24B  E1  JMP RDSTEP
+6:24C  AE    (2nd of 6:14B)
+6:251  AE    (2nd of 6:150)
+on183:
+6:253  11  LDA 1
+6:254  E8  JNZ DI1
+6:256  12  LDA 2
+6:257  E0  JMP on184
+on253:
+RDPUT:
+6:258  EC  JMX 0,2
+6:259  AE    (2nd of 6:158)
+FOR3:
+6:25F  24  LDA #4                  ; 400 rows further
+6:260  6E  SEG 3      -> VROW
+6:261  E2  JMP DIVIDE
+6:262  D0    (2nd of 6:261)
+6:263  AE    (2nd of 6:162)
+READ1:
+6:269  20  LDA #0
+6:26A  54  STA 4
+6:26B  55  STA 5
+6:26C  52  STA 2
+6:26D  22  LDA #2
+6:26E  56  STA 6
+6:26F  E2  JMP RDWAIT
+6:270  FE    (2nd of 6:26F)
+PLSTEP:
+6:271  1D  LDA 13
+6:272  EA  JNZ PL2
+6:273  F7    (2nd of 6:272)
+6:274  1C  LDA 12
+6:275  E6  JZ PLEND
+6:276  61    (2nd of 6:275)
+6:277  64  CLC
+6:278  A6  ADC #6
+6:279  E5  JZ PL3                  ; an LF or a CR is the end of a line
+6:27B  64  CLC
+6:27C  AD  ADC #13
+6:27D  E5  JZ PL3
+6:27E  E1  JMP ASNEW
+PL2:
+6:27F  11  LDA 1
+6:280  64  CLC
+6:281  A9  ADC #9
+6:282  F2  JC PL5                  ; 112 are enough
+6:283  59    (2nd of 6:282)
+6:284  7A  LDM 10
+6:285  71  LDM 1
+6:286  70  LDM 0
+6:287  1C  LDA 12
+6:288  4A  STA [10]
+6:289  1D  LDA 13
+6:28A  4B  STA [11]
+6:28B  10  LDA 0
+6:28C  64  CLC
+6:28D  A1  ADC #1
+6:28E  50  STA 0
+6:28F  F6  JNC PL5
+6:290  59    (2nd of 6:28F)
+6:291  11  LDA 1
+6:292  64  CLC
+6:293  A1  ADC #1
+6:294  51  STA 1
+PL5:
+6:295  14  LDA 4
+6:296  64  CLC
+6:297  A1  ADC #1
+6:298  54  STA 4
+6:299  F6  JNC ok.468
+6:29A  FA    (2nd of 6:299)
+6:29B  15  LDA 5
+6:29C  64  CLC
+6:29D  A1  ADC #1
+6:29E  55  STA 5
+6:29F  F6  JNC ok.468
+6:2A0  FA    (2nd of 6:29F)
+6:2A1  16  LDA 6
+6:2A2  64  CLC
+6:2A3  A1  ADC #1
+6:2A4  56  STA 6
+6:2A5  64  CLC
+6:2A6  A9  ADC #9
+6:2A7  EA  JNZ ok.468
+6:2A8  FA    (2nd of 6:2A7)
+6:2A9  22  LDA #2
+6:2AA  56  STA 6
+6:2AB  12  LDA 2
+6:2AC  64  CLC
+6:2AD  A1  ADC #1
+6:2AE  52  STA 2
+ok.468:
+6:2AF  E0  JMP PL1
+6:2B1  E0  JMP CHR
+6:2B2  44    (2nd of 6:0B1)
+LOOKED:
+6:2B4  17  LDA 7
+6:2B5  E6  JZ LKCTRL
+6:2B6  A3    (2nd of 6:2B5)
+6:2B7  64  CLC
+6:2B8  A8  ADC #8
+6:2B9  F2  JC LKPART
+6:2BA  20    (2nd of 6:2B9)
+LKKEEP:
+6:2BB  7A  LDM 10                  ; a whole key. It waits for the next INKEY or INPUT
+6:2BC  7A  LDM 10                  ; a whole key. It waits for the next INKEY or INPUT
+6:2BD  7A  LDM 10                  ; a whole key. It waits for the next INKEY or INPUT
+6:2BE  13  LDA 3
+6:2BF  42  STA [2]
+6:2C0  17  LDA 7
+6:2C1  43  STA [3]
+6:2C2  21  LDA #1
+6:2C3  46  STA [6]
+6:2C4  68  SEG 0      -> ST1
+RDGOT:
+6:2C6  17  LDA 7
+6:2C7  64  CLC
+6:2C8  AF  ADC #15
+6:2C9  EA  JNZ RDPUT
+6:2CA  85    (2nd of 6:2C9)
+6:2CB  13  LDA 3                   ; 1A, Ctrl-Z: a 00 is the end
+6:2CC  64  CLC
+6:2CD  A6  ADC #6
+6:2CE  EA  JNZ RDPUT
+6:2CF  85    (2nd of 6:2CE)
+6:2D0  53  STA 3
+6:2D1  57  STA 7
+6:2D2  E2  JMP on253
+6:2D3  85    (2nd of 6:2D2)
+RDH:
+6:2D4  2F  LDA #15
+6:2D5  60  NOP
+6:2D6  60  NOP
+RD2:
+6:2D7  62  ROR
+6:2D8  17  LDA 7
+6:2D9  62  ROR
+6:2DA  57  STA 7
+6:2DB  13  LDA 3
+6:2DC  62  ROR
+6:2DD  53  STA 3
+6:2DE  F2  JC RDGOT
+6:2DF  6C    (2nd of 6:2DE)
+6:2E0  27  LDA #7
+more.441:
+6:2E1  64  CLC
+6:2E2  AF  ADC #15
+6:2E3  EA  JNZ more.441
+6:2E4  1E    (2nd of 6:2E3)
+6:2E5  60  NOP
+6:2E6  60  NOP
+6:2E7  60  NOP
+6:2E8  E2  JMP RD1
+6:2E9  BF    (2nd of 6:2E8)
+RDNEXT:
+6:2EA  21  LDA #1                  ; (the eighth bit has to be over, for it may be a 0)
+more.439:
+6:2EB  64  CLC                     ; (the eighth bit has to be over, for it may be a 0)
+6:2EC  AF  ADC #15                 ; (the eighth bit has to be over, for it may be a 0)
+6:2ED  EA  JNZ more.439            ; (the eighth bit has to be over, for it may be a 0)
+6:2EE  BE    (2nd of 6:2ED)
+RDWAIT:
+6:2EF  FA  JRH RDWAIT
+6:2F0  FE    (2nd of 6:2EF)
+6:2F1  28  LDA #8
+6:2F2  57  STA 7
+6:2F3  20  LDA #0
+6:2F4  53  STA 3
+6:2F5  2F  LDA #15
+more.440:
+6:2F6  64  CLC
+6:2F7  AF  ADC #15
+6:2F8  EA  JNZ more.440
+6:2F9  6F    (2nd of 6:2F8)
+6:2FA  60  NOP
+RD1:
+6:2FB  FA  JRH RDH                 ; ---- 48 cycles from here to here, as in GETKEY
+6:2FC  4D    (2nd of 6:2FB)
+6:2FD  20  LDA #0
+6:2FE  E2  JMP RD2
+6:2FF  7D    (2nd of 6:2FE)
+6:302  B8    (2nd of 6:001)
+6:303  E3  JMP INDEXONE
+6:304  BF    (2nd of 6:303)
+on117:
+6:306  F0  JC ERROM.from6
+6:307  61    (2nd of 6:006)
+done.138:
+6:308  17  LDA 7
+6:309  64  CLC
+6:30A  A7  ADC #7
+6:30B  E4  JZ INDEX3.from6
+6:30D  6C  SEG 2      -> DIM3
+by290:
+6:30E  E2  JMP FOR3
+6:30F  E1  JMP PUSHX
+6:311  E2  JMP INDEX2
+PK21:
+6:316  64  CLC
+6:317  AE  ADC #14
+6:318  E8  JNZ PKCOPY
+by318:
+6:319  E1  JMP NEGATE.from6
+6:31A  E1  JMP on258               ; a quote: 0 becomes 1, and 1 becomes 0
+6:31B  E1  JMP PACKIT
+LI3:
+6:31C  1C  LDA 12
+6:31D  4C  STA [12]
+6:31E  1D  LDA 13
+6:31F  4D  STA [13]
+LI4:
+6:320  13  LDA 3
+6:321  64  CLC
+6:322  A1  ADC #1
+6:323  53  STA 3
+6:324  F7  JNC LI5
+6:325  B3    (2nd of 6:324)
+6:326  17  LDA 7
+6:327  64  CLC
+6:328  A1  ADC #1
+6:329  57  STA 7
+6:32A  F7  JNC LI5
+6:32B  B3    (2nd of 6:32A)
+6:32C  1A  LDA 10
+6:32D  64  CLC
+6:32E  A1  ADC #1
+6:32F  5A  STA 10
+6:330  64  CLC
+6:331  A9  ADC #9
+6:332  EB  JNZ LI4A
+6:333  63    (2nd of 6:332)
+6:334  28  LDA #8
+6:335  5A  STA 10
+LI4A:
+6:336  1A  LDA 10
+6:337  64  CLC
+6:338  A1  ADC #1
+6:339  F1  JC ERROMZ               ; page 15
+on345:
+6:33A  E1  JMP RDSTEP
+LI5:
+6:33B  1D  LDA 13
+6:33C  EB  JNZ LI1
+6:33D  1A    (2nd of 6:33C)
+6:33E  1A  LDA 10
+6:33F  58  STA 8                   ; (S is empty, and R as well)
+6:340  20  LDA #0
+6:341  5A  STA 10
+6:342  7A  LDM 10
+6:343  7A  LDM 10
+6:344  7A  LDM 10
+6:345  61  INM
+6:346  02  LDA [2]
+6:347  54  STA 4
+6:348  03  LDA [3]
+6:349  55  STA 5
+6:34A  04  LDA [4]
+6:34B  5C  STA 12
+6:34C  13  LDA 3
+6:34D  42  STA [2]
+6:34E  17  LDA 7
+6:34F  43  STA [3]
+6:350  18  LDA 8
+6:351  44  STA [4]
+6:352  1C  LDA 12
+6:353  58  STA 8
+6:354  21  LDA #1
+6:355  6B  SEG 5      -> FIND
+6:35B  E3  JMP NUM
+6:35C  3E    (2nd of 6:35B)
+on119:
+NU0:
+6:35F  22  LDA #2
+6:360  6C  SEG 2      -> OUTCHAR
+6:361  E3  JMP FOR2
+6:362  7C    (2nd of 6:361)
+slot181:
+6:36B  08  LDA [8]
+6:36C  64  CLC
+6:36D  A8  ADC #8
+6:36E  F3  JC NEGATE.from6
+6:36F  91    (2nd of 6:36E)
+6:370  6A  SEG 1      -> OPER
+6:371  E3  JMP FOR3
+6:372  E0    (2nd of 6:371)
+on118:
+6:373  20  LDA #0
+6:374  D0  SBC 0
+6:375  50  STA 0
+6:376  20  LDA #0
+6:377  D1  SBC 1
+6:378  51  STA 1
+6:379  20  LDA #0
+6:37A  D2  SBC 2
+6:37B  52  STA 2
+6:37C  20  LDA #0
+6:37D  DE  SBC 14
+6:37E  5E  STA 14
+6:37F  E3  JMP on119
+6:380  F5    (2nd of 6:37F)
+6:381  E3  JMP slot181
+6:382  B6    (2nd of 6:381)
+on58:
+6:38B  76  LDM 6
+6:38C  75  LDM 5
+6:38D  74  LDM 4
+6:38E  13  LDA 3
+6:38F  40  STA [0]
+6:390  17  LDA 7
+6:391  41  STA [1]
+6:392  E3  JMP on345
+6:393  A3    (2nd of 6:392)
+LINE:
+6:394  1D  LDA 13
+6:395  E4  JZ LINEOUT.from6
+6:397  7A  LDM 10
+6:398  7A  LDM 10
+6:399  7A  LDM 10
+6:39A  61  INM
+6:39B  02  LDA [2]
+6:39C  53  STA 3
+6:39D  03  LDA [3]
+6:39E  57  STA 7
+6:39F  04  LDA [4]
+6:3A0  5A  STA 10
+LI1:
+6:3A1  76  LDM 6                   ; the text goes to Z, Y, X
+6:3A2  75  LDM 5                   ; the text goes to Z, Y, X
+6:3A3  74  LDM 4                   ; the text goes to Z, Y, X
+6:3A4  0A  LDA [10]
+6:3A5  5C  STA 12
+6:3A6  0B  LDA [11]
+6:3A7  5D  STA 13
+6:3A8  14  LDA 4
+6:3A9  64  CLC
+6:3AA  A1  ADC #1
+6:3AB  54  STA 4
+6:3AC  F7  JNC LI2
+6:3AD  2B    (2nd of 6:3AC)
+6:3AE  15  LDA 5
+6:3AF  64  CLC
+6:3B0  A1  ADC #1
+6:3B1  55  STA 5
+LI2:
+6:3B2  7A  LDM 10
+6:3B3  77  LDM 7
+6:3B4  73  LDM 3
+6:3B5  1A  LDA 10
+6:3B6  64  CLC
+6:3B7  A8  ADC #8
+6:3B8  F3  JC LI3
+6:3B9  C1    (2nd of 6:3B8)
+6:3BA  1C  LDA 12
+6:3BB  4A  STA [10]
+6:3BC  1D  LDA 13
+6:3BD  4B  STA [11]
+6:3BE  E3  JMP LI4
+6:3BF  02    (2nd of 6:3BE)
+FOR2:
+6:3C7  1E  LDA 14                  ; With the top bit turned over, a compare without signs is one with signs
+6:3C8  64  CLC
+6:3C9  A8  ADC #8
+6:3CA  5E  STA 14
+6:3CB  7A  LDM 10                  ; the limit waits in row 010
+6:3CC  79  LDM 9                   ; the limit waits in row 010
+6:3CD  78  LDM 8                   ; the limit waits in row 010
+6:3CE  10  LDA 0                   ; the limit waits in row 010
+6:3CF  40  STA [0]                 ; the limit waits in row 010
+6:3D0  11  LDA 1                   ; the limit waits in row 010
+6:3D1  41  STA [1]                 ; the limit waits in row 010
+6:3D2  12  LDA 2                   ; the limit waits in row 010
+6:3D3  42  STA [2]                 ; the limit waits in row 010
+6:3D4  1E  LDA 14                  ; the limit waits in row 010
+6:3D5  43  STA [3]                 ; the limit waits in row 010
+6:3D6  18  LDA 8                   ; the limit waits in row 010
+6:3D7  64  CLC                     ; the limit waits in row 010
+6:3D8  A1  ADC #1                  ; the limit waits in row 010
+6:3D9  58  STA 8                   ; the limit waits in row 010
+6:3DA  F5  JNC done.36             ; the limit waits in row 010
+6:3DC  19  LDA 9                   ; the limit waits in row 010
+6:3DD  A0  ADC #0                  ; the limit waits in row 010
+6:3DE  59  STA 9                   ; the limit waits in row 010
+6:3DF  E1  JMP on91                ; the limit waits in row 010
+6:3E1  E3  JMP LINE
+6:3E2  49    (2nd of 6:3E1)
+NUM:
+6:3E3  53  STA 3
+6:3E4  7A  LDM 10
+6:3E5  7A  LDM 10
+6:3E6  7A  LDM 10
+6:3E7  61  INM
+6:3E8  61  INM
+6:3E9  61  INM
+6:3EA  13  LDA 3
+6:3EB  47  STA [7]
+6:3EC  20  LDA #0
+6:3ED  53  STA 3
+6:3EE  22  LDA #2
+6:3EF  57  STA 7
+6:3F0  1E  LDA 14
+6:3F1  64  CLC
+6:3F2  A8  ADC #8
+6:3F3  F7  JNC NU0
+6:3F4  F5    (2nd of 6:3F3)
+6:3F5  2D  LDA #13
+6:3F6  53  STA 3
+6:3F7  64  CLC
+6:3F8  E3  JMP on118
+6:3F9  37    (2nd of 6:3F8)
+6:3FA  80    (2nd of 6:1F9)
+INDEXONE:
+6:3FB  20  LDA #0
+6:3FC  53  STA 3
+6:3FD  29  LDA #9
+6:3FE  E1  JMP PUSHX
+6:3FF  60    (2nd of 6:1FE)
+PRLIT:
+7:000  20  LDA #0
+7:001  6C  SEG 2      -> LIT
+7:002  C9    (2nd of 7:101)
+7:003  E1  JMP SETUP
+PR30:
+7:005  1C  LDA 12
+7:006  64  CLC
+7:007  A6  ADC #6
+7:008  E4  JZ PREND.from7          ; :
+7:009  F3    (2nd of 7:008)
+7:00A  64  CLC
+7:00B  AF  ADC #15
+7:00C  E8  JNZ PRITEM
+7:00D  BB    (2nd of 7:00C)
+PRSEMI:
+7:00E  2C  LDA #12                 ; ;
+7:00F  5E  STA 14                  ; ;
+7:010  2F  LDA #15                 ; ;
+7:011  68  SEG 0      -> ADV       ; ;
+7:012  F5    (2nd of 7:211)
+on329:
+7:016  6C  SEG 2      -> OUTCHAR
+PRTAB:
+7:01B  2C  LDA #12
+7:01C  6A  SEG 1      -> EVALNEXT
+7:023  C9    (2nd of 7:322)
+PR4:
+7:032  25  LDA #5
+7:033  53  STA 3
+7:034  7A  LDM 10
+7:035  7A  LDM 10
+7:036  73  LDM 3
+7:037  20  LDA #0
+7:038  E0  JMP PR0
+7:039  2A    (2nd of 7:038)
+PREND.from7:
+7:03F  6C  SEG 2      -> PREND
+slot255:
+7:04B  20  LDA #0
+7:04C  53  STA 3
+7:04D  22  LDA #2
+7:04E  57  STA 7
+7:04F  27  LDA #7
+7:050  E0  JMP on329
+7:051  61    (2nd of 7:050)
+7:052  A6    (2nd of 7:351)
+LSPACE:
+7:05F  20  LDA #0
+7:060  53  STA 3
+7:061  22  LDA #2
+7:062  57  STA 7
+7:063  20  LDA #0
+7:064  6C  SEG 2      -> OUTCHAR2
+PC1:
+7:06A  7A  LDM 10
+7:06B  7A  LDM 10
+7:06C  7A  LDM 10
+7:06D  61  INM
+7:06E  08  LDA [8]
+7:06F  E4  JZ PRSEMI
+7:070  E0    (2nd of 7:06F)
+7:071  E3  JMP PRCOMMA
+7:072  C9    (2nd of 7:371)
+by221:
+7:07F  E3  JMP PRCOMMA             ; ,
+7:080  78    (2nd of 7:37F)
+on113:
+7:087  D1  SBC 1
+7:088  F4  JNC PRINT
+7:089  C9    (2nd of 7:088)
+7:08A  20  LDA #0
+7:08B  53  STA 3
+7:08C  22  LDA #2
+7:08D  57  STA 7
+7:08E  26  LDA #6
+7:08F  6C  SEG 2      -> OUTCHAR
+PR20:
+7:090  1C  LDA 12
+7:091  64  CLC
+7:092  AE  ADC #14
+7:093  E4  JZ PRLIT                ; "
+7:094  00    (2nd of 7:093)
+7:095  64  CLC
+7:096  A6  ADC #6
+7:097  E4  JZ PRCOMMA              ; ,
+7:098  F7    (2nd of 7:097)
+7:099  E0  JMP PRITEM
+7:09A  BB    (2nd of 7:099)
+7:09B  C9    (2nd of 7:29A)
+PRINT:
+7:09C  25  LDA #5
+7:09D  53  STA 3
+7:09E  7A  LDM 10
+7:09F  7A  LDM 10
+7:0A0  73  LDM 3
+7:0A1  21  LDA #1                  ; a new line at the end, if nothing else comes
+PR0:
+7:0A2  45  STA [5]
+PR1:
+7:0A3  1D  LDA 13
+7:0A4  E4  JZ PREND.from7
+7:0A5  F3    (2nd of 7:0A4)
+7:0A6  64  CLC
+7:0A7  AE  ADC #14
+7:0A8  E4  JZ PR20
+7:0A9  09    (2nd of 7:0A8)
+7:0AA  64  CLC
+7:0AB  AF  ADC #15
+7:0AC  E4  JZ PR30
+7:0AD  50    (2nd of 7:0AC)
+7:0AE  64  CLC
+7:0AF  AA  ADC #10
+7:0B0  E8  JNZ PRITEM
+7:0B1  BB    (2nd of 7:0B0)
+7:0B2  1C  LDA 12                  ; 93 TAB, 97 ELSE
+7:0B3  64  CLC
+7:0B4  AD  ADC #13
+7:0B5  E4  JZ PRTAB
+7:0B6  B1    (2nd of 7:0B5)
+7:0B7  64  CLC
+7:0B8  AC  ADC #12
+7:0B9  E4  JZ PREND.from7
+7:0BA  F3    (2nd of 7:0B9)
+PRITEM:
+7:0BB  2D  LDA #13
+7:0BC  6A  SEG 1      -> EVAL
+LISTLINE:
+7:0BD  21  LDA #1
+7:0BE  E2  JMP LINENUM
+7:0BF  DB    (2nd of 7:2BE)
+7:0C0  2C    (2nd of 7:3BF)
+7:0C1  B4    (2nd of 7:2C0)
+on71:
+7:0C2  61  INM
+7:0C3  23  LDA #3
+7:0C4  4C  STA [12]
+7:0C5  25  LDA #5
+7:0C6  4D  STA [13]
+7:0C7  61  INM
+7:0C8  4C  STA [12]
+7:0C9  2C  LDA #12
+7:0CA  4D  STA [13]
+7:0CB  61  INM
+7:0CC  22  LDA #2
+7:0CD  4C  STA [12]
+7:0CE  25  LDA #5
+7:0CF  4D  STA [13]
+7:0D0  61  INM
+7:0D1  2E  LDA #14
+7:0D2  4C  STA [12]
+7:0D3  24  LDA #4
+7:0D4  4D  STA [13]
+7:0D5  61  INM
+7:0D6  4C  STA [12]
+7:0D7  2C  LDA #12
+7:0D8  4D  STA [13]
+7:0D9  61  INM
+7:0DA  21  LDA #1
+7:0DB  4C  STA [12]
+7:0DC  24  LDA #4
+7:0DD  4D  STA [13]
+7:0DE  61  INM
+7:0DF  4D  STA [13]
+7:0E0  22  LDA #2
+7:0E1  4C  STA [12]
+7:0E2  61  INM
+7:0E3  23  LDA #3
+7:0E4  4C  STA [12]
+7:0E5  2D  LDA #13
+7:0E6  4D  STA [13]
+7:0E7  61  INM
+7:0E8  29  LDA #9
+7:0E9  4C  STA [12]
+7:0EA  24  LDA #4
+7:0EB  4D  STA [13]
+7:0EC  61  INM
+7:0ED  4D  STA [13]
+7:0EE  2E  LDA #14
+7:0EF  4C  STA [12]
+7:0F0  61  INM
+7:0F1  24  LDA #4
+7:0F2  4C  STA [12]
+7:0F3  2D  LDA #13
+7:0F4  4D  STA [13]
+7:0F5  61  INM
+7:0F6  23  LDA #3
+7:0F7  4C  STA [12]
+7:0F8  24  LDA #4
+7:0F9  4D  STA [13]
+7:0FA  61  INM
+7:0FB  4D  STA [13]
+7:0FC  28  LDA #8
+7:0FD  4C  STA [12]
+7:0FE  E1  JMP on72
+7:101  E0  JMP PRINT
+7:104  70    (2nd of 7:003)
+SETUP:
+7:107  20  LDA #0
+7:108  5A  STA 10
+7:109  50  STA 0
+7:10A  51  STA 1
+7:10B  27  LDA #7
+7:10C  56  STA 6
+7:10D  76  LDM 6
+7:10E  71  LDM 1
+7:10F  70  LDM 0
+7:110  20  LDA #0
+7:111  4C  STA [12]
+7:112  25  LDA #5
+7:113  4D  STA [13]
+7:114  61  INM
+7:115  4D  STA [13]
+7:116  22  LDA #2
+7:117  4C  STA [12]
+7:118  61  INM
+7:119  29  LDA #9
+7:11A  4C  STA [12]
+7:11B  24  LDA #4
+7:11C  4D  STA [13]
+7:11D  61  INM
+7:11E  4D  STA [13]
+7:11F  2E  LDA #14
+7:120  4C  STA [12]
+7:121  61  INM
+7:122  24  LDA #4
+7:123  4C  STA [12]
+7:124  2D  LDA #13
+7:125  4D  STA [13]
+7:126  61  INM
+7:127  29  LDA #9
+7:128  4C  STA [12]
+7:129  24  LDA #4
+7:12A  4D  STA [13]
+7:12B  61  INM
+7:12C  4D  STA [13]
+7:12D  2E  LDA #14
+7:12E  4C  STA [12]
+7:12F  61  INM
+7:130  20  LDA #0
+7:131  4C  STA [12]
+7:132  25  LDA #5
+7:133  4D  STA [13]
+7:134  61  INM
+7:135  4D  STA [13]
+7:136  4C  STA [12]
+7:137  61  INM
+7:138  24  LDA #4
+7:139  4C  STA [12]
+7:13A  2D  LDA #13
+7:13B  4D  STA [13]
+7:13C  61  INM
+7:13D  2C  LDA #12
+7:13E  4C  STA [12]
+7:13F  24  LDA #4
+7:140  4D  STA [13]
+7:141  61  INM
+7:142  4D  STA [13]
+7:143  25  LDA #5
+7:144  4C  STA [12]
+7:145  61  INM
+7:146  24  LDA #4
+7:147  4C  STA [12]
+7:148  2D  LDA #13
+7:149  4D  STA [13]
+7:14A  61  INM
+7:14B  29  LDA #9
+7:14C  4C  STA [12]
+7:14D  24  LDA #4
+7:14E  4D  STA [13]
+7:14F  61  INM
+7:150  26  LDA #6
+7:151  4C  STA [12]
+7:152  2C  LDA #12
+7:153  4D  STA [13]
+7:154  61  INM
+7:155  27  LDA #7
+7:156  4C  STA [12]
+7:157  24  LDA #4
+7:158  4D  STA [13]
+7:159  61  INM
+7:15A  4D  STA [13]
+7:15B  2F  LDA #15
+7:15C  4C  STA [12]
+7:15D  61  INM
+7:15E  24  LDA #4
+7:15F  4C  STA [12]
+7:160  25  LDA #5
+7:161  4D  STA [13]
+7:162  61  INM
+7:163  2F  LDA #15
+7:164  4C  STA [12]
+7:165  2C  LDA #12
+7:166  4D  STA [13]
+7:167  61  INM
+7:168  27  LDA #7
+7:169  4C  STA [12]
+7:16A  24  LDA #4
+7:16B  4D  STA [13]
+7:16C  61  INM
+7:16D  4D  STA [13]
+7:16E  2F  LDA #15
+7:16F  4C  STA [12]
+7:170  61  INM
+7:171  23  LDA #3
+7:172  4C  STA [12]
+7:173  25  LDA #5
+7:174  4D  STA [13]
+7:175  61  INM
+7:176  4D  STA [13]
+7:177  4C  STA [12]
+7:178  61  INM
+7:179  22  LDA #2
+7:17A  4C  STA [12]
+7:17B  2C  LDA #12
+7:17C  4D  STA [13]
+7:17D  61  INM
+7:17E  22  LDA #2
+7:17F  4C  STA [12]
+7:180  25  LDA #5
+7:181  4D  STA [13]
+7:182  61  INM
+7:183  4C  STA [12]
+7:184  24  LDA #4
+7:185  4D  STA [13]
+7:186  61  INM
+7:187  4C  STA [12]
+7:188  25  LDA #5
+7:189  4D  STA [13]
+7:18A  61  INM
+7:18B  4D  STA [13]
+7:18C  4C  STA [12]
+7:18D  61  INM
+7:18E  4D  STA [13]
+7:18F  22  LDA #2
+7:190  4C  STA [12]
+7:191  61  INM
+7:192  2E  LDA #14
+7:193  4C  STA [12]
+7:194  2C  LDA #12
+7:195  4D  STA [13]
+7:196  61  INM
+7:197  26  LDA #6
+7:198  4C  STA [12]
+7:199  24  LDA #4
+7:19A  4D  STA [13]
+7:19B  61  INM
+7:19C  4D  STA [13]
+7:19D  2F  LDA #15
+7:19E  4C  STA [12]
+7:19F  61  INM
+7:1A0  22  LDA #2
+7:1A1  4C  STA [12]
+7:1A2  2D  LDA #13
+7:1A3  4D  STA [13]
+7:1A4  61  INM
+7:1A5  2E  LDA #14
+7:1A6  4C  STA [12]
+7:1A7  24  LDA #4
+7:1A8  4D  STA [13]
+7:1A9  61  INM
+7:1AA  4D  STA [13]
+7:1AB  25  LDA #5
+7:1AC  4C  STA [12]
+7:1AD  61  INM
+7:1AE  4D  STA [13]
+7:1AF  28  LDA #8
+7:1B0  4C  STA [12]
+7:1B1  61  INM
+7:1B2  24  LDA #4
+7:1B3  4C  STA [12]
+7:1B4  2D  LDA #13
+7:1B5  4D  STA [13]
+7:1B6  61  INM
+7:1B7  25  LDA #5
+7:1B8  4C  STA [12]
+7:1B9  24  LDA #4
+7:1BA  4D  STA [13]
+7:1BB  61  INM
+7:1BC  4D  STA [13]
+7:1BD  2E  LDA #14
+7:1BE  4C  STA [12]
+7:1BF  61  INM
+7:1C0  E2  JMP on68
+7:1C1  EF    (2nd of 7:3C0)
+7:1C2  E0  JMP PR4
+on72:
+7:1C4  61  INM
+7:1C5  22  LDA #2
+7:1C6  4C  STA [12]
+7:1C7  25  LDA #5
+7:1C8  4D  STA [13]
+7:1C9  61  INM
+7:1CA  24  LDA #4
+7:1CB  4C  STA [12]
+7:1CC  2A  LDA #10
+7:1CD  4D  STA [13]
+7:1CE  61  INM
+7:1CF  29  LDA #9
+7:1D0  4C  STA [12]
+7:1D1  24  LDA #4
+7:1D2  4D  STA [13]
+7:1D3  61  INM
+7:1D4  4D  STA [13]
+7:1D5  2E  LDA #14
+7:1D6  4C  STA [12]
+7:1D7  61  INM
+7:1D8  2B  LDA #11
+7:1D9  4C  STA [12]
+7:1DA  24  LDA #4
+7:1DB  4D  STA [13]
+7:1DC  61  INM
+7:1DD  4D  STA [13]
+7:1DE  25  LDA #5
+7:1DF  4C  STA [12]
+7:1E0  61  INM
+7:1E1  29  LDA #9
+7:1E2  4C  STA [12]
+7:1E3  2D  LDA #13
+7:1E4  4D  STA [13]
+7:1E5  61  INM
+7:1E6  2C  LDA #12
+7:1E7  4C  STA [12]
+7:1E8  24  LDA #4
+7:1E9  4D  STA [13]
+7:1EA  61  INM
+7:1EB  4D  STA [13]
+7:1EC  25  LDA #5
+7:1ED  4C  STA [12]
+7:1EE  61  INM
+7:1EF  2E  LDA #14
+7:1F0  4C  STA [12]
+7:1F1  2C  LDA #12
+7:1F2  4D  STA [13]
+7:1F3  61  INM
+7:1F4  21  LDA #1
+7:1F5  4C  STA [12]
+7:1F6  24  LDA #4
+7:1F7  4D  STA [13]
+7:1F8  61  INM
+7:1F9  23  LDA #3
+7:1FA  4C  STA [12]
+7:1FB  25  LDA #5
+7:1FC  4D  STA [13]
+7:1FD  E3  JMP on73
+by244:
+7:1FE  E2  JMP PRSTR
+7:1FF  4C    (2nd of 7:0FE)
+7:201  E2  JMP slot255
+7:202  0C    (2nd of 7:201)
+LIST:
+7:203  7A  LDM 10                  ; the lines come one by one as if they ran, but they go to LISTLINE
+7:204  7A  LDM 10                  ; the lines come one by one as if they ran, but they go to LISTLINE
+7:205  7A  LDM 10                  ; the lines come one by one as if they ran, but they go to LISTLINE
+7:206  61  INM                     ; the lines come one by one as if they ran, but they go to LISTLINE
+7:207  28  LDA #8
+7:208  47  STA [7]
+7:209  20  LDA #0
+7:20A  53  STA 3
+7:20B  57  STA 7
+7:20C  68  SEG 0      -> NEXTLINE
+on104:
+7:20F  13  LDA 3
+7:210  69  SEG 4      -> NUMU
+7:211  E0  JMP LSPACE
+LINENUM:
+7:213  58  STA 8                   ; T = the line's number, and it is printed
+7:214  7A  LDM 10
+7:215  7A  LDM 10
+7:216  7A  LDM 10
+7:217  61  INM
+7:218  00  LDA [0]
+7:219  53  STA 3
+7:21A  01  LDA [1]
+7:21B  57  STA 7
+7:21C  21  LDA #1
+7:21D  5A  STA 10
+7:21E  7A  LDM 10
+7:21F  77  LDM 7
+7:220  73  LDM 3
+7:221  20  LDA #0
+7:222  5A  STA 10
+7:223  00  LDA [0]
+7:224  50  STA 0
+7:225  01  LDA [1]
+7:226  51  STA 1
+7:227  02  LDA [2]
+7:228  52  STA 2
+7:229  03  LDA [3]
+7:22A  5E  STA 14
+7:22B  18  LDA 8
+7:22C  53  STA 3
+7:22D  20  LDA #0
+7:22E  58  STA 8
+7:22F  E2  JMP on104
+7:230  F0    (2nd of 7:22F)
+7:231  E2  JMP LIST
+7:232  30    (2nd of 7:231)
+on68:
+7:233  24  LDA #4
+7:234  4C  STA [12]
+7:235  2C  LDA #12
+7:236  4D  STA [13]
+7:237  61  INM
+7:238  22  LDA #2
+7:239  4C  STA [12]
+7:23A  25  LDA #5
+7:23B  4D  STA [13]
+7:23C  61  INM
+7:23D  4C  STA [12]
+7:23E  24  LDA #4
+7:23F  4D  STA [13]
+7:240  61  INM
+7:241  2D  LDA #13
+7:242  4C  STA [12]
+7:243  2C  LDA #12
+7:244  4D  STA [13]
+7:245  61  INM
+7:246  4C  STA [12]
+7:247  24  LDA #4
+7:248  4D  STA [13]
+7:249  61  INM
+7:24A  4D  STA [13]
+7:24B  29  LDA #9
+7:24C  4C  STA [12]
+7:24D  61  INM
+7:24E  23  LDA #3
+7:24F  4C  STA [12]
+7:250  25  LDA #5
+7:251  4D  STA [13]
+7:252  61  INM
+7:253  24  LDA #4
+7:254  4C  STA [12]
+7:255  2D  LDA #13
+7:256  4D  STA [13]
+7:257  61  INM
+7:258  22  LDA #2
+7:259  4C  STA [12]
+7:25A  25  LDA #5
+7:25B  4D  STA [13]
+7:25C  61  INM
+7:25D  4D  STA [13]
+7:25E  4C  STA [12]
+7:25F  61  INM
+7:260  2E  LDA #14
+7:261  4C  STA [12]
+7:262  2C  LDA #12
+7:263  4D  STA [13]
+7:264  61  INM
+7:265  2E  LDA #14
+7:266  4C  STA [12]
+7:267  24  LDA #4
+7:268  4D  STA [13]
+7:269  61  INM
+7:26A  4D  STA [13]
+7:26B  25  LDA #5
+7:26C  4C  STA [12]
+7:26D  61  INM
+7:26E  27  LDA #7
+7:26F  4C  STA [12]
+7:270  2D  LDA #13
+7:271  4D  STA [13]
+7:272  61  INM
+7:273  24  LDA #4
+7:274  4C  STA [12]
+7:275  4D  STA [13]
+7:276  61  INM
+7:277  4D  STA [13]
+7:278  29  LDA #9
+7:279  4C  STA [12]
+7:27A  61  INM
+7:27B  2D  LDA #13
+7:27C  4C  STA [12]
+7:27D  2C  LDA #12
+7:27E  4D  STA [13]
+7:27F  61  INM
+7:280  2F  LDA #15
+7:281  4C  STA [12]
+7:282  E2  JMP on69
+7:283  2C    (2nd of 7:282)
+7:284  E2  JMP FOR4
+7:285  4A    (2nd of 7:284)
+PRSTR:
+7:290  72  LDM 2
+7:291  71  LDM 1
+7:292  70  LDM 0
+7:293  0E  LDA [14]
+7:294  53  STA 3
+7:295  0F  LDA [15]
+7:296  57  STA 7
+7:297  EA  JNZ PS1
+7:298  C9    (2nd of 7:297)
+7:299  13  LDA 3
+7:29A  E4  JZ PRINT
+PS1:
+7:29C  28  LDA #8
+7:29D  6C  SEG 2      -> OUTCHAR
+FOR4:
+7:2A4  1B  LDA 11
+7:2A5  64  CLC
+7:2A6  AF  ADC #15
+7:2A7  5B  STA 11
+7:2A8  F2  JC done.43
+7:2A9  DA    (2nd of 7:2A8)
+7:2AA  1F  LDA 15
+7:2AB  AF  ADC #15
+7:2AC  5F  STA 15
+done.43:
+7:2AD  7A  LDM 10
+7:2AE  7F  LDM 15
+7:2AF  7B  LDM 11
+7:2B0  21  LDA #1
+7:2B1  68  SEG 0      -> FETCH     ; (C was needed for something else)
+7:2B2  E2  JMP LIST
+7:2B3  30    (2nd of 7:2B2)
+7:2B4  E2  JMP LISTLINE
+7:2B5  EB    (2nd of 7:2B4)
+7:2B6  E2  JMP LINENUM
+7:2B7  31    (2nd of 7:2B6)
+by370:
+7:2BE  E0  JMP LISTLINE
+7:2BF  31    (2nd of 7:0BE)
+by330:
+7:2C0  E0  JMP slot255
+7:2C1  33    (2nd of 7:1C0)
+on69:
+7:2C2  24  LDA #4
+7:2C3  4D  STA [13]
+7:2C4  61  INM
+7:2C5  2E  LDA #14
+7:2C6  4C  STA [12]
+7:2C7  2C  LDA #12
+7:2C8  4D  STA [13]
+7:2C9  61  INM
+7:2CA  24  LDA #4
+7:2CB  4C  STA [12]
+7:2CC  25  LDA #5
+7:2CD  4D  STA [13]
+7:2CE  61  INM
+7:2CF  28  LDA #8
+7:2D0  4C  STA [12]
+7:2D1  24  LDA #4
+7:2D2  4D  STA [13]
+7:2D3  61  INM
+7:2D4  4D  STA [13]
+7:2D5  25  LDA #5
+7:2D6  4C  STA [12]
+7:2D7  61  INM
+7:2D8  2E  LDA #14
+7:2D9  4C  STA [12]
+7:2DA  2C  LDA #12
+7:2DB  4D  STA [13]
+7:2DC  61  INM
+7:2DD  24  LDA #4
+7:2DE  4C  STA [12]
+7:2DF  25  LDA #5
+7:2E0  4D  STA [13]
+7:2E1  61  INM
+7:2E2  2F  LDA #15
+7:2E3  4C  STA [12]
+7:2E4  2C  LDA #12
+7:2E5  4D  STA [13]
+7:2E6  61  INM
+7:2E7  23  LDA #3
+7:2E8  4C  STA [12]
+7:2E9  25  LDA #5
+7:2EA  4D  STA [13]
+7:2EB  61  INM
+7:2EC  4D  STA [13]
+7:2ED  24  LDA #4
+7:2EE  4C  STA [12]
+7:2EF  61  INM
+7:2F0  4D  STA [13]
+7:2F1  25  LDA #5
+7:2F2  4C  STA [12]
+7:2F3  61  INM
+7:2F4  20  LDA #0
+7:2F5  4C  STA [12]
+7:2F6  2D  LDA #13
+7:2F7  4D  STA [13]
+7:2F8  61  INM
+7:2F9  24  LDA #4
+7:2FA  4C  STA [12]
+7:2FB  25  LDA #5
+7:2FC  4D  STA [13]
+7:2FD  61  INM
+7:2FE  E3  JMP on70
+7:2FF  09    (2nd of 7:1FE)
+on75:
+7:300  61  INM
+7:301  22  LDA #2
+7:302  4C  STA [12]
+7:303  25  LDA #5
+7:304  4D  STA [13]
+7:305  61  INM
+7:306  4C  STA [12]
+7:307  2C  LDA #12
+7:308  4D  STA [13]
+7:309  61  INM
+7:30A  2D  LDA #13
+7:30B  4C  STA [12]
+7:30C  24  LDA #4
+7:30D  4D  STA [13]
+7:30E  61  INM
+7:30F  4D  STA [13]
+7:310  29  LDA #9
+7:311  4C  STA [12]
+7:312  61  INM
+7:313  24  LDA #4
+7:314  4C  STA [12]
+7:315  4D  STA [13]
+7:316  61  INM
+7:317  4C  STA [12]
+7:318  2A  LDA #10
+7:319  4D  STA [13]
+7:31A  61  INM
+7:31B  20  LDA #0
+7:31C  4D  STA [13]                ; the end of the list
+7:31D  7A  LDM 10
+7:31E  7A  LDM 10
+7:31F  7A  LDM 10
+7:320  E3  JMP on76                ; no key waits
+7:321  35    (2nd of 7:320)
+7:322  E0  JMP PRINT
+on73:
+7:323  61  INM
+7:324  23  LDA #3
+7:325  4C  STA [12]
+7:326  2C  LDA #12
+7:327  4D  STA [13]
+7:328  61  INM
+7:329  4C  STA [12]
+7:32A  24  LDA #4
+7:32B  4D  STA [13]
+7:32C  61  INM
+7:32D  4D  STA [13]
+7:32E  25  LDA #5
+7:32F  4C  STA [12]
+7:330  61  INM
+7:331  26  LDA #6
+7:332  4C  STA [12]
+7:333  24  LDA #4
+7:334  4D  STA [13]
+7:335  61  INM
+7:336  4C  STA [12]
+7:337  25  LDA #5
+7:338  4D  STA [13]
+7:339  61  INM
+7:33A  24  LDA #4
+7:33B  4C  STA [12]
+7:33C  2A  LDA #10
+7:33D  4D  STA [13]
+7:33E  61  INM
+7:33F  24  LDA #4
+7:340  4C  STA [12]
+7:341  4D  STA [13]
+7:342  61  INM
+7:343  4D  STA [13]
+7:344  21  LDA #1
+7:345  4C  STA [12]
+7:346  61  INM
+7:347  24  LDA #4
+7:348  4C  STA [12]
+7:349  25  LDA #5
+7:34A  4D  STA [13]
+7:34B  61  INM
+7:34C  21  LDA #1
+7:34D  4C  STA [12]
+7:34E  2C  LDA #12
+7:34F  E3  JMP on74
+7:350  3D    (2nd of 7:34F)
+7:351  E0  JMP PC1
+on76:
+7:353  46  STA [6]                 ; no key waits
+7:354  4E  STA [14]                ; the empty string
+7:355  4F  STA [15]
+7:356  6B  SEG 5      -> NEW
+on288:
+7:357  E7  JZ PRSTR
+7:358  0C    (2nd of 7:357)
+7:359  20  LDA #0
+7:35A  6D  SEG 6      -> NUM
+PRCOMMA:
+7:35B  20  LDA #0                  ; to the next column that is a multiple of 16
+7:35C  53  STA 3                   ; to the next column that is a multiple of 16
+7:35D  22  LDA #2                  ; to the next column that is a multiple of 16
+7:35E  57  STA 7                   ; to the next column that is a multiple of 16
+7:35F  25  LDA #5
+7:360  6C  SEG 2      -> OUTCHAR
+7:361  E3  JMP TAB1
+7:362  77    (2nd of 7:361)
+PS2:
+7:365  10  LDA 0
+7:366  64  CLC
+7:367  A1  ADC #1
+7:368  50  STA 0
+7:369  F7  JNC PRSTR
+7:36A  0C    (2nd of 7:369)
+7:36B  11  LDA 1
+7:36C  64  CLC
+7:36D  A1  ADC #1
+7:36E  51  STA 1
+7:36F  E3  JMP PRSTR
+7:370  0C    (2nd of 7:36F)
+7:371  E0  JMP PRINT
+7:372  B5    (2nd of 7:071)
+TAB1:
+7:377  7A  LDM 10
+7:378  7A  LDM 10
+7:379  7A  LDM 10
+7:37A  61  INM
+7:37B  64  CLC
+7:37C  08  LDA [8]
+7:37D  D0  SBC 0
+7:37E  09  LDA [9]
+7:37F  E0  JMP on113
+7:380  B5    (2nd of 7:07F)
+7:381  E3  JMP PS2
+7:382  56    (2nd of 7:381)
+on70:
+7:383  21  LDA #1
+7:384  4C  STA [12]
+7:385  24  LDA #4
+7:386  4D  STA [13]
+7:387  61  INM
+7:388  22  LDA #2
+7:389  4C  STA [12]
+7:38A  2C  LDA #12
+7:38B  4D  STA [13]
+7:38C  61  INM
+7:38D  21  LDA #1
+7:38E  4C  STA [12]
+7:38F  24  LDA #4
+7:390  4D  STA [13]
+7:391  61  INM
+7:392  4D  STA [13]
+7:393  2E  LDA #14
+7:394  4C  STA [12]
+7:395  61  INM
+7:396  24  LDA #4
+7:397  4C  STA [12]
+7:398  2C  LDA #12
+7:399  4D  STA [13]
+7:39A  61  INM
+7:39B  2F  LDA #15
+7:39C  4C  STA [12]
+7:39D  24  LDA #4
+7:39E  4D  STA [13]
+7:39F  61  INM
+7:3A0  22  LDA #2
+7:3A1  4C  STA [12]
+7:3A2  2D  LDA #13
+7:3A3  4D  STA [13]
+7:3A4  61  INM
+7:3A5  23  LDA #3
+7:3A6  4C  STA [12]
+7:3A7  25  LDA #5
+7:3A8  4D  STA [13]
+7:3A9  61  INM
+7:3AA  4D  STA [13]
+7:3AB  24  LDA #4
+7:3AC  4C  STA [12]
+7:3AD  61  INM
+7:3AE  4D  STA [13]
+7:3AF  2F  LDA #15
+7:3B0  4C  STA [12]
+7:3B1  61  INM
+7:3B2  20  LDA #0
+7:3B3  4C  STA [12]
+7:3B4  2D  LDA #13
+7:3B5  4D  STA [13]
+7:3B6  61  INM
+7:3B7  25  LDA #5
+7:3B8  4C  STA [12]
+7:3B9  24  LDA #4
+7:3BA  4D  STA [13]
+7:3BB  61  INM
+7:3BC  4D  STA [13]
+7:3BD  2C  LDA #12
+7:3BE  4C  STA [12]
+7:3BF  E0  JMP on71
+by245:
+7:3C0  E1  JMP PRSTR
+7:3C1  E3  JMP TAB1
+7:3C2  77    (2nd of 7:3C1)
+PRVALUE:
+7:3C9  7A  LDM 10
+7:3CA  7A  LDM 10
+7:3CB  7A  LDM 10
+7:3CC  08  LDA [8]
+7:3CD  64  CLC
+7:3CE  AF  ADC #15
+7:3CF  E3  JMP on288
+7:3D0  75    (2nd of 7:3CF)
+7:3D1  E3  JMP PRVALUE
+7:3D2  9C    (2nd of 7:3D1)
+on74:
+7:3D3  4D  STA [13]
+7:3D4  61  INM
+7:3D5  22  LDA #2
+7:3D6  4C  STA [12]
+7:3D7  25  LDA #5
+7:3D8  4D  STA [13]
+7:3D9  61  INM
+7:3DA  4C  STA [12]
+7:3DB  24  LDA #4
+7:3DC  4D  STA [13]
+7:3DD  61  INM
+7:3DE  4D  STA [13]
+7:3DF  21  LDA #1
+7:3E0  4C  STA [12]
+7:3E1  61  INM
+7:3E2  24  LDA #4
+7:3E3  4C  STA [12]
+7:3E4  2C  LDA #12
+7:3E5  4D  STA [13]
+7:3E6  61  INM
+7:3E7  22  LDA #2
+7:3E8  4C  STA [12]
+7:3E9  25  LDA #5
+7:3EA  4D  STA [13]
+7:3EB  61  INM
+7:3EC  4C  STA [12]
+7:3ED  24  LDA #4
+7:3EE  4D  STA [13]
+7:3EF  61  INM
+7:3F0  23  LDA #3
+7:3F1  4C  STA [12]
+7:3F2  25  LDA #5
+7:3F3  4D  STA [13]
+7:3F4  61  INM
+7:3F5  4D  STA [13]
+7:3F6  24  LDA #4
+7:3F7  4C  STA [12]
+7:3F8  61  INM
+7:3F9  4D  STA [13]
+7:3FA  2F  LDA #15
+7:3FB  4C  STA [12]
+7:3FC  E3  JMP on75
+7:3FD  00    (2nd of 7:3FC)
+7:3FE  32    (2nd of 7:1FD)
+7:3FF  38    (2nd of 7:2FE)

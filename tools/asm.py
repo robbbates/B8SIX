@@ -21,6 +21,7 @@ A jump is two bytes. What can stand after LDA, ADC and so on:
     .text A B NAME "words"  the instructions that write this text to memory, from MAR's row on, into columns A and B. ~ stands for an
                         ESC, ^ for a CR, and ` for a quote. NAME0 and NAME1 are the two low nibbles of its row, as long as MAR's
                         row is the one that .row has named, and only .text has moved it since
+    .words A B "PRINT LET"  the same for a list of words without the gaps. Each has the top bit of its last letter on
     .row n              MAR's row (its low eight bits), for .text
     .use file           the lines of another file, from the same folder or one beside it
     NAME = 5            a name for a number
@@ -67,6 +68,12 @@ def expand(lines, macros, names, depth=0):
             words = m[4].replace('~', '\x1b').replace('^', '\r').replace('`', '"')
             names[m[3] + '0'], names[m[3] + '1'] = names['.row'] & 15, names['.row'] >> 4
             names['.row'] += len(words)
+            for operation, operand in write(words, m[1], m[2]):
+                yield number, None, operation, operand
+            continue
+        m = re.match(r'\s*\.words\s+(\w+)\s+(\w+)\s+"(.*)"\s*$', text)
+        if m:
+            words = ''.join(w[:-1] + chr(ord(w[-1]) | 128) for w in m[3].split())
             for operation, operand in write(words, m[1], m[2]):
                 yield number, None, operation, operand
             continue
