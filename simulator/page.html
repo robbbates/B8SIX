@@ -112,7 +112,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 </main>
 <script>
 /*MACHINE*/
-const BANKS = /*BANKS*/;                // ROM bank: its name, and its 8192 bytes in base64. The others are copies of ROM bank 0, as in rom/flash.bin
+const BANKS = /*BANKS*/;                // ROM bank: its name, the longest program, and its 8192 bytes in base64. The others are copies of ROM bank 0, as in rom/flash.bin
 const ROM = new Uint8Array(16 * 8192);
 for (let n = 0; n < 16; n++) ROM.set(Uint8Array.from(atob((BANKS[n] || BANKS[0]).rom), c => c.charCodeAt(0)), n * 8192);
 const PROGRAMS = /*PROGRAMS*/;
@@ -166,7 +166,7 @@ function fit() {
 // ---- the machine, and somebody who types a program into it
 const m = new Machine(ROM);
 let heard = '', plan = [], fast = 1, resting = 0;
-m.onchar = c => { const s = String.fromCharCode(c); show(s); heard = (heard + s).slice(-8); if (plan.length && heard.endsWith(plan[0][0])) { resting = m.cycles + 6000; } };
+m.onchar = c => { const s = String.fromCharCode(c); show(s); heard = (heard + s).slice(-8); if (plan.length && heard.endsWith(plan[0][0])) { if (plan.length > 1) resting = m.cycles + 6000; else { plan = []; wipe(); } } };
 function reset() { m.reset(); m.line.length = 0; m.inBits = null; heard = ''; plan = []; resting = 0; wipe(); }
 // Ctrl-R, and the machine goes to a new line. Then the text, which ends with Ctrl-Z, and it has its > again. Ctrl-G runs it
 function typeAndRun(text) {
@@ -179,7 +179,7 @@ function frame(now) {
   const end = m.cycles + ms * 1843.2 * fast, stop = performance.now() + 30;
   while (m.cycles < end) {
     for (let i = 0; i < 400; i++) m.step();
-    if (resting && m.cycles > resting) { resting = 0; heard = ''; const part = plan.shift()[1]; if (!plan.length) wipe(); for (const c of part) m.send(c.charCodeAt(0)); }
+    if (resting && m.cycles > resting) { resting = 0; heard = ''; const part = plan.shift()[1]; for (const c of part) m.send(c.charCodeAt(0)); }
     if (performance.now() > stop) break;
   }
   draw(); inside(); requestAnimationFrame(frame);
@@ -237,13 +237,17 @@ function pad(name) {
     return div;
   }));
 }
-PROGRAMS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.title; $('which').append(o); });
+for (const n in BANKS) {                                                        // the programs, under the names of their ROM banks
+  const group = document.createElement('optgroup'); group.label = BANKS[n].name;
+  PROGRAMS.forEach((p, i) => { if (p.bank != n) return; const o = document.createElement('option'); o.value = i; o.textContent = p.title; group.append(o); });
+  if (group.children.length) $('which').append(group);
+}
 function pick() { const p = PROGRAMS[$('which').value]; $('about').textContent = p.about; $('text').value = p.text; $('note').textContent = ''; pad(p.name); fit(); }
 $('which').addEventListener('change', pick);
 $('run').addEventListener('click', () => {
-  const t = $('text').value;
-  if (t.length > 1990) { $('note').textContent = `This is ${t.length} characters long, and there is room for 1,990.`; return; }
-  for (const box of $('toggles').querySelectorAll('input')) box.checked = false;
+  const t = $('text').value, n = PROGRAMS[$('which').value].bank, most = BANKS[n].most;
+  if (t.length > most) { $('note').textContent = `This is ${t.length} characters long, and there is room for ${most}.`; return; }
+  for (const box of $('toggles').querySelectorAll('input')) box.checked = (n & box.value) > 0;
   toggled(); typeAndRun(t); if (small.matches) $('frame').scrollIntoView({ block: 'start' }); else $('which').scrollIntoView({ block: 'nearest' }); focus();
 });
 
