@@ -267,7 +267,7 @@ TT3:    ROW T2,T1,T0
         LDA Y
         CLC
         ADC #4
-        JZ INTEXT           ; it was a comma: INPUT
+        JZ IN5              ; it was a comma: INPUT
         LDA C1
         JZ OPER             ; (the line ended, and there was no quote)
         LDA #13

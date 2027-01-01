@@ -260,28 +260,22 @@ CHR:    LDA T0              ; CHR$: a string of one character
 .slot FUN,13,LDA [c]
         JMP LEN
 .any
-LEN:    LDA #0
-        STA X
-        STA Y
-LN1:    ROW T2,T1,T0
+LEN:    ROW T2,T1,T0        ; a string begins at a row that is a multiple of 32. So the last five bits of the row where it ends are its length
         LDA [A2]
         JNZ LN2
         LDA [B2]
         JZ LN3
-LN2:    UP X
-        JNC LN4
-        UP Y
-LN4:    UP T0
-        JNC LN1
+LN2:    UP T0
+        JNC LEN
         UP T1
-        JMP LN1
-LN3:    LDA X
-        STA T0
-        LDA Y
-        STA T1
+        JMP LEN
+LN3:    LDA T1
+        ROR                 ; the fifth bit is in the carry
         LDA #0
         STA T2
         STA T3
+        ADC #0
+        STA T1
         JMP ISNUM
 .slot FUN,14,LDA [c]
         JMP ASC
@@ -297,7 +291,8 @@ ASC:    ROW T2,T1,T0
         JMP ISNUM
 
 ; LEFT$(a$,n), MID$(a$,i,n) and a$ + b$. T is the last one, and the others are on S. The string is copied from its first character on, and
-; then cut off. For + the other one is copied behind it, and nothing is cut off
+; then cut off. For + the other one is copied behind it, and nothing is cut off. C counts the characters that MID$ leaves out first: each
+; is copied too, and the next one takes its place. So the end is found, even if it comes before the i-th
 .slot FUN,15,LDA [c]
         LDA #0
         JMP LEFT
@@ -318,8 +313,8 @@ LEFT:   STA X               ; A: 1 is for +
         LDA T1
         STA [1]
         LDA #0
-        STA T0
-        STA T1
+        STA C0
+        STA C1
         JMP MID1
 MID:    NOTE2               ; n waits
         LDA #0
@@ -332,21 +327,19 @@ MID:    NOTE2               ; n waits
         LDA [0]             ; i - 1
         CLC
         ADC #15
-        STA T0
+        STA C0
         LDA [1]
         ADC #15
-        STA T1
+        STA C1
 MID1:   UNDER
         LDA [1]             ; (a string begins at a row that ends with 0)
-        CLC
-        ADC T1
         STA T1
         LDA [2]
-        ADC #0
         STA T2
         TEMP Y
         LDA #0
         STA X
+        STA T0
 MID1A:  LDA #1
         STA Z
 MID2:   ROW T2,T1,T0        ; from T2, T1, T0 to 1, Y, X
@@ -363,12 +356,24 @@ MID2:   ROW T2,T1,T0        ; from T2, T1, T0 to 1, Y, X
 MID3:   UP T0
         JNC MID4
         UP T1
-MID4:   UP X
+MID4:   LDA C0
+        JNZ MID8
+        LDA C1
+        JNZ MID8
+        UP X
         JNC MID2
         UP Y
         ROR
         JC MID2
         JMP ERROM           ; more than 31
+MID8:   LDA C0
+        CLC
+        ADC #15
+        STA C0
+        LDA C1
+        ADC #15
+        STA C1
+        JMP MID2
 MID5:   STA Z               ; (0)
         NOTE2
         LDA [SIGN]
@@ -406,5 +411,8 @@ MID7:   LDA [0]
         STA [B2]
 MID6:   LDA #0
         STA T0
+        NOTE
         LDA #1
-        JMP SETTYPE
+        STA [TYPE]
+        LDA #13
+        JMP FETCH           ; (C was needed here)

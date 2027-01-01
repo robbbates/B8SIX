@@ -56,6 +56,24 @@ const programs = path.join(__dirname, '..', 'rom', 'basic', 'programs.json');
 const cases = Object.entries(SMALL).map(([name, [text, answers]]) => ({ name, text, answers: answers || [] }));
 if (fs.existsSync(programs)) for (const p of JSON.parse(fs.readFileSync(programs))) (p.test || []).forEach((answers, i) => cases.push({ name: `${p.name} ${i + 1}`, text: p.text, answers, seed: 1000 * i + 7 }));
 
+// And expressions that nobody has thought of: whatever comes out of a random choice. Lines that the reference calls an error are left out
+function nobodys(seed) {
+  const start = seed, any = n => { seed = seed * 1103515245 + 12345 & 0x7fffffff; return (seed >> 8) % n; }, one = list => list[any(list.length)], pick = (...list) => one(list)();
+  const RELATION = ['=', '<', '>', '<=', '>=', '<>'];
+  const fraction = () => pick(() => '.' + any(10000), () => '.' + any(10), () => 'RND(1)', () => `(.${any(100)}*.${any(1000)})`);
+  const number = d => d <= 0 ? pick(() => '' + any(10), () => '' + any(300), () => '' + any(32768), () => one(['A', 'B', 'C1', 'D', 'E9', 'L(1)', 'L(2)', 'M(1,2)', 'L(A)'])) :
+    pick(() => number(d - 1) + one(['+', '-', '*', '/']) + number(d - 1), () => `(${number(d - 1)})`, () => `-(${number(d - 1)})`, () => `ABS(${number(d - 1)})`, () => number(d - 1) + one(RELATION) + number(d - 1),
+      () => number(d - 1) + one([' AND ', ' OR ']) + number(d - 1), () => `LEN(${string(d - 1)})`, () => `ASC(${string(d - 1)})`, () => `(${string(d - 1)}${one(RELATION)}${string(d - 1)})`, () => `(${any(500)}*${fraction()})`,
+      () => `INT(${any(900)}${one(['+', '-'])}${fraction()})`, () => `(${fraction()}${one(RELATION)}${fraction()})`);
+  const string = d => d <= 0 ? one(['""', '"A"', '"AB"', '"HELLO"', '"ZZ TOP"', 'A$', 'B$', 'C1$', 'S$(1)', 'S$(2)']) :
+    pick(() => string(d - 1) + '+' + string(0), () => `LEFT$(${string(d - 1)},${any(9)})`, () => `MID$(${string(d - 1)},${1 + any(7)},${any(6)})`, () => `CHR$(${33 + any(80)})`);
+  let lines = ['10 A=5:B=-77:C1=1234:D=-20000:L(1)=3:L(2)=-8:L(5)=99:M(1,2)=17:A$="HELLO":B$="AB":S$(1)="ZZ"'];
+  while (lines.length < 40) { const l = (lines.length + 1) * 10 + (any(3) ? ' X=' + number(1 + any(3)) + ':PRINT X' : ' X$=' + string(1 + any(2)) + ':PRINT X$'); if (l.length < 110) lines.push(l); }
+  for (let bad; (bad = new Basic(undefined, start).load(lines.join('\n')).run().match(/\r\n\w\w (\d+)\r\n>$/));) lines = lines.filter(l => !l.startsWith(bad[1] + ' '));
+  return { name: `nobody's expressions ${start}`, text: lines.join('\n'), answers: [], seed: start };
+}
+for (let i = 1; i <= 60; i++) cases.push(nobodys(i));
+
 const setSeed = (m, seed) => { for (let i = 0; i < 4; i++) m.ram[i << 11 | 3] = seed >> 4 * i & 15; };
 
 function onTheRom({ text, answers, seed = 1 }) {

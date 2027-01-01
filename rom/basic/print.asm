@@ -366,7 +366,6 @@ INSTR:  IS 14,14,INSTR1     ; (a quote)
 INSTR1: LDA #12             ; up to a comma
         STA Y
         JMP TAKETEXT
-INTEXT: JMP IN5
 IN5:    LDA #3
         JMP ASSIGN
 .slot ASR,3,LDA [c]

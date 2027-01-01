@@ -38,12 +38,13 @@ Whole numbers from -32768 to 32767. What is too big comes round at the other end
 
 | | |
 |---|---|
-| A number `*` a fraction | The whole part of it. So `INT(6*RND(1)+1)` throws a die. The number has to be 0 or more |
+| A number `*` a fraction | The whole part of it. So `INT(6*RND(1)+1)` throws a die. The number must not be below 0 |
 | A fraction `*` a fraction | A fraction |
 | A fraction and a fraction, with `+` `-` or compared | A fraction, or the comparison. `RND(1)<.25` is true one time in four |
 | A number `+` a fraction | The number. So `INT(A+.5)` is `A` |
 | A number `-` a fraction | The number less 1, which is the whole part of it |
-| All else: `A=RND(1)`, `PRINT .5`, `.9+.9` | The error `TM` |
+| `A=RND(1)`, `PRINT .5`, `.9+.9` | The error `TM` |
+| `/`, a `-` in front, and the functions | They don't look at what they get. With a fraction or a string where a number has to be, they give nonsense |
 
 There are no numbers like `1.5`.
 
