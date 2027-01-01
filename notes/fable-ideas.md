@@ -1,6 +1,6 @@
 # Ideas for more memory, and what else is worth having
 
-Thinking only. Nothing is built, simulated or tested. Checked: the equations of idea 1 assemble with `tools/gal.py` on a scratch copy. The rest is counted on paper from `docs/` and the `.pld` files.
+Thinking only: nothing is built, simulated or tested. The equations of idea 1 assemble with `tools/gal.py` on a scratch copy. The rest is counted on paper.
 
 ## The best one: the oscillator ends the write, and the pin that frees becomes an eleventh row bit
 
@@ -36,20 +36,18 @@ A14.E = /I4
 | 3 | A program over all three pairs, in software | 1,008 to 3,056 characters. With 1b: 6,128 | About 4 cycles a character, 200 bytes of ROM (guess) | Below | Medium |
 | 4 | A RAM that keeps its content: AS6C1008 and a coin cell | The program is there after power off. That is the storage | 32-pin socket, two Schottky diodes, a CR2032. No pins, no products | The board. The ROM already looks for its mark | Medium. Datasheets not read |
 | 5 | CTS# that works by itself | No key is lost. A paste at full speed | An output: this or 1b, unless 6. 2 products, a wire to J1 | Only the loop that waits for a start bit may use `JRH` | The cable has to be tried |
-| 6 | A jump's page goes straight into PC | A second free output: N9's pin | A far jump's second byte stands in the page it jumps to. Condition path + 15 ns | The assembler. `JRH`, `JRL` stay in their own 256 bytes | Low to medium |
+| 6 | A jump's page goes straight into PC: CTL says "taken" in the first byte, and PC loads bits 8, 9 from D0, D1 | A second free output: N9's pin | A far jump's second byte stands in the page it jumps to. Condition path + 15 ns | The assembler. `JRH`, `JRL` stay in their own 256 bytes | Low to medium |
 | 7 | Bit 7 of a character is free: B8Script has 7 | A byte with it on can be a token. `GETKEY` can stop a bit earlier: 48 cycles more a character | ROM bytes | `DISP` slots 8-15 | Free, yes. Gain not counted |
 
 **More memory needs no new hardware** for the stacks (2), and for a program up to 3,056 characters (3). Idea 1 is for going beyond, and for keeping `NEXT` as fast as it is.
 
-## Enough to build 3, 4, 5 and 6
+## Enough to build 3, 4 and 5
 
 **3.** The column is in the code, so there is a fetch per pair: `NEXT0` to `NEXT2`. Each does `HERE`, `LDA [Ak]`, `STA X`, the step, `JMX DISP,[Bk]`. Handlers read `X` where they read `[A0]`: same size, same speed. `NEXT` is a `JMX` on a register that says which pair IP is in. That changes only where IH does: `NXPAGE`, a call, a return, a skip. What runs along the program (numbers, strings, skipping) needs the same.
 
-**4.** An AS6C1008-55PCN has a second chip select, CE2, that wants a 1. Wire it to `/RST`: the DS1813 pulls that low before 5 V is gone, so the RAM is shut before the GALs go mad. `/CE1` as `/CE` above. Its VCC comes from 5 V through one Schottky and from the cell through the other, so it runs at 4.7 V. A15 and A16 to ground. A 62256 can't do it without a transistor: it has one chip select.
+**4.** An AS6C1008-55PCN has a second chip select, CE2, that wants a 1. Wire it to `/RST`: the DS1813 pulls that low before 5 V is gone, so the RAM is shut before the GALs go mad. `/CE1` as `/CE` above. Its VCC comes from 5 V through one Schottky and from the cell through the other, so it runs at 4.7 V. A 62256 can't do it without a transistor: it has one chip select.
 
-**5.** `RDY.R = /J * I7 * I6 * I5 * I4 * I3 * /I2 + J * RDY`: on in a `JRH`, held through its second byte, off with anything else. `GK0: JRH GK0` keeps it on, and it drops two cycles after a start bit. The samples use `JRL` already. The pin is low for "send". Not known: whether the FTDI cable stops after the character it is in, or sends up to three more.
-
-**6.** Where N8 was, CTL sends `X = RST + /J * I7 * I6 * I5 * T`, not registered. PC loads bits 8 and 9 from D0 and D1 in the first byte when X is on. LD and X together are reset.
+**5.** `RDY.R = /J * I7 * I6 * I5 * I4 * I3 * /I2 + J * RDY`: on in a `JRH`, held through its second byte, off with anything else. `GK0: JRH GK0` keeps it on, and it drops two cycles after a start bit. The samples use `JRL` already. Not known: whether the FTDI cable stops after the character it is in, or sends up to three more.
 
 ## Looked good, and failed
 
@@ -62,8 +60,6 @@ A14.E = /I4
 - **The clock straight to the GALs, `/WE` still from CTL**: the write ends 15 ns after the address moves.
 - **`/OE` from one bit of the code**, a diode for J: five codes must keep the RAM quiet, and no one bit says so.
 - **DQ4-DQ7**: in a read both halves of a byte talk at once. That needs a second bus or a switch: a chip.
-- **PC of 8 bits, the page in CTL**: frees two outputs and takes one back for the carry. Idea 6 does it for less.
-- **TX as A14; N9 as CTS# through an RC**: pulses that the other side may see.
 - **An SD card**: three outputs, an input, 3.3 V. **Writing the flash in place**: the machine runs from it.
 - **Packing 7-bit characters**, 8 in 7 bytes: 144 more, for a shifter in every fetch.
 - **ATF750C in the sockets**, ten more flip-flops a chip: not checked at all, nor that a T48 does it.
