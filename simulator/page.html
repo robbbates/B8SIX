@@ -85,13 +85,21 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; 
 </div>
 <div>
 <h2>At the &gt; prompt</h2>
-<table>
+<table data-keys="0">
 <tr><td><code>1 2+#</code></td><td>Runs at once. Begin with a space if it begins with a digit</td></tr>
 <tr><td><code>12 text</code></td><td>Goes in as line 12. <code>12</code> alone takes it out</td></tr>
 <tr><td>Ctrl-L, Ctrl-G</td><td>List, and go</td></tr>
 <tr><td><code>12</code> Ctrl-E</td><td>Change line 12. The arrow keys work</td></tr>
 <tr><td>Ctrl-N</td><td>New program</td></tr>
 <tr><td>&uarr;</td><td>The last line again</td></tr>
+</table>
+<table data-keys="1" hidden>
+<tr><td><code>PRINT 1+2</code></td><td>Runs at once</td></tr>
+<tr><td><code>12 PRINT</code></td><td>Is kept as line 12. <code>12</code> alone takes it out</td></tr>
+<tr><td><code>LIST</code> <code>RUN</code> <code>NEW</code></td><td>Ctrl-G is <code>RUN</code> too</td></tr>
+<tr><td>Ctrl-E</td><td>What is left of the last line comes back. Type up to where it was wrong, put it right, then Ctrl-E</td></tr>
+<tr><td>Ctrl-C</td><td>Stops the program. If nothing happens, press it again</td></tr>
+<tr><td>RESET</td><td>Forgets the program, unlike in B8Script</td></tr>
 </table>
 </div>
 <div>
@@ -170,7 +178,7 @@ function reset() { m.reset(); m.line.length = 0; m.inBits = null; heard = ''; pl
 // Ctrl-R, and the machine goes to a new line. Then the text, which ends with Ctrl-Z, and it has its > again. Ctrl-G runs it
 function typeAndRun(text) {
   reset();
-  plan = [['\r\n>', '\x12'], ['\r\n', text.replace(/\r?\n/g, '\r') + '\x1a'], ['\r\n>', '\x07'], ['\r\n', '']];
+  plan = [['\r\n>', '\x12'], ['\r\n', text.replace(/\r?\n/g, '\r') + '\x1a'], ['>', '\x07'], ['\r\n', '']];
 }
 let last = performance.now();
 function frame(now) {
@@ -259,6 +267,7 @@ for (const bit of [3, 2, 1, 0]) {
 function toggled() {
   const n = [...$('toggles').querySelectorAll('input')].reduce((v, b) => v + b.checked * b.value, 0);
   m.at = n * 8192;
+  for (const t of document.querySelectorAll('[data-keys]')) t.hidden = t.dataset.keys != (BANKS[n] ? n : 0);      // the keys of this ROM bank. An empty one has a copy of number 0
   $('bank').textContent = `ROM bank ${n}: ${(BANKS[n] || BANKS[0]).name}` + (BANKS[n] ? '.' : '. This one is still empty, so it has a copy.') + ' On the board, press RESET after moving them.';
 }
 addEventListener('resize', fit);

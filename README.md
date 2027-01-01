@@ -13,7 +13,7 @@ says what that leaves open.
 
 ## ▶ Try it now: [B8SIX in your browser](https://robbbates.github.io/B8SIX/simulator/index.html)
 
-There is nothing to install. It has 43 programs, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
+There is nothing to install. It has 43 programs in B8Script and 12 in BASIC, and it types them into the machine as you would. On a phone, each game has its own keys on the screen.
 
 Or download [`simulator/index.html`](simulator/index.html) and open it. It is one file, and it needs no network.
 
@@ -53,7 +53,7 @@ Tetris, 2048, Breakout, Snake, a dungeon, Minesweeper, Connect Four, Qubic in th
 | A program | Up to 1,998 characters |
 | The heap | 4,095 bytes |
 | The stacks | 239 numbers each |
-| The ROM | 16 ROM banks of 8K, and four toggles to choose one. B8Script has the first. **The other 15 are free** |
+| The ROM | 16 ROM banks of 8K, and four toggles to choose one. B8Script has the first, and [a small BASIC](docs/basic.md) the second: whole numbers, strings, arrays, and games of the 1970s. **The other 14 are free** |
 | When something goes wrong | It says what and where: `Z524` is a division by zero at character 524 |
 
 | | B8SIX | VMH11 | Z80 |
@@ -74,9 +74,10 @@ What it can't do: hear a key while it computes, or keep anything when the power 
 | [`docs/hardware.md`](docs/hardware.md) | How it works, and why six chips are enough |
 | [`docs/instruction-set.md`](docs/instruction-set.md) | The instructions, on one page |
 | [`docs/b8script.md`](docs/b8script.md) | How to use it: the editor's keys, the errors, and how the interpreter is made |
+| [`docs/basic.md`](docs/basic.md) | The BASIC in ROM bank 1: what it has, what it hasn't, and how it is made |
 | [`docs/schematic.pdf`](docs/schematic.pdf), [`kicad/`](kicad) | The schematic, and a board of 100 by 100 mm |
 | [`gal/`](gal) | The four GALs: `.pld` to read, `.jed` to program |
-| [`rom/`](rom) | `flash.bin` to program. The interpreter is in [`rom/b8script/`](rom/b8script), and [`rom/banks.json`](rom/banks.json) says what is in which ROM bank |
+| [`rom/`](rom) | `flash.bin` to program. The interpreter is in [`rom/b8script/`](rom/b8script), the BASIC in [`rom/basic/`](rom/basic), and [`rom/banks.json`](rom/banks.json) says what is in which ROM bank |
 | [`simulator/`](simulator) | The model of the machine, and the page |
 | [`tools/`](tools), [`test/`](test) | What makes all this, and what checks it |
 
@@ -89,6 +90,7 @@ What it can't do: hear a key while it computes, or keep anything when the power 
 ```
 python3 tools/gal.py gal/*.pld                      the GALs' fuses
 python3 tools/asm.py rom/b8script/b8script.asm      the interpreter
+python3 tools/asm.py rom/basic/basic.asm            the BASIC
 python3 tools/build_flash.py                        rom/flash.bin
 python3 tools/build_simulator.py                    the page
 python3 tools/build_kicad.py                        the schematic
@@ -97,9 +99,10 @@ python3 tools/block_diagram.py                      the picture above
 python3 tools/timing.py                             how fast it can go
 
 python3 test/test_gals.py                           the fuses against the instruction set, half a minute
-python3 test/test_rom.py                            the real ROM on the fuses, a few seconds
+python3 test/test_rom.py                            the real ROMs on the fuses, half a minute
 node test/test_editor.js                            the editor, the errors and the events, a few seconds
 node test/test_b8script.js                          the 43 programs, two minutes
+node test/test_basic.js                             the BASIC against its manual, a few seconds
 python3 tools/check_kicad.py                        the schematic and the board against the design. Needs KiCad
 ```
 

@@ -21,6 +21,8 @@ A jump is two bytes. What can stand after LDA, ADC and so on:
     .text A B NAME "words"  the instructions that write this text to memory, from MAR's row on, into columns A and B. ~ stands for an
                         ESC, ^ for a CR, and ` for a quote. NAME0 and NAME1 are the two low nibbles of its row, as long as MAR's
                         row is the one that .row has named, and only .text has moved it since
+    .words A B 4 "PRINT LET"    the same for a list of words without the gaps. Each has the top bit of its last letter on. Column B has
+                        this number in all those rows already: 4 is what most letters have there
     .row n              MAR's row (its low eight bits), for .text
     .use file           the lines of another file, from the same folder or one beside it
     NAME = 5            a name for a number
@@ -68,6 +70,12 @@ def expand(lines, macros, names, depth=0):
             names[m[3] + '0'], names[m[3] + '1'] = names['.row'] & 15, names['.row'] >> 4
             names['.row'] += len(words)
             for operation, operand in write(words, m[1], m[2]):
+                yield number, None, operation, operand
+            continue
+        m = re.match(r'\s*\.words\s+(\w+)\s+(\w+)\s+(\d+)\s+"(.*)"\s*$', text)
+        if m:
+            words = ''.join(w[:-1] + chr(ord(w[-1]) | 128) for w in m[4].split())
+            for operation, operand in write_over(words, m[1], m[2], int(m[3])):
                 yield number, None, operation, operand
             continue
         if text.split()[:1] == ['.row']:
@@ -138,6 +146,28 @@ def write(text, low, high):
             a = n
             yield 'STA', f'[{column}]'
         yield 'INM', ''
+
+
+def write_over(text, low, high, there):
+    """The instructions for .words. A high nibble that is there already need not be written. For each nibble that A may be left with, this
+    keeps the cheapest way so far. So it finds the best order of all, and not only the best one for the next letter."""
+    ways = {None: []}                                   # what A is: the instructions up to here
+    for c in text.encode('latin1'):
+        pair = [(c & 15, low)] + [(c >> 4, high)] * (c >> 4 != there)
+        after = {}
+        for a, way in ways.items():
+            for order in (pair, pair[::-1]):
+                here, now = list(way), a
+                for n, column in order:
+                    if n != now:
+                        here.append(('LDA', f'#{n}'))
+                    now = n
+                    here.append(('STA', f'[{column}]'))
+                here.append(('INM', ''))
+                if now not in after or len(here) < len(after[now]):
+                    after[now] = here
+        ways = after
+    return min(ways.values(), key=len)
 
 
 def source(path):
@@ -260,6 +290,39 @@ def read(path, homes):
     return pieces
 
 
+def check_mar(pieces):
+    """Follow every way through the program, and see that nobody uses MAR's row where it may be lost: on a jump to one of the segments 4 to 7
+    from another one. An .any may be in any of them, today or after the next change, so there it counts as lost too."""
+    at = {i['label']: (p, n) for p in pieces for n, i in enumerate(p.items) if i['label']}
+    home = lambda p: p.segment if p.group is None else ('any', p.group)
+    seen, todo = set(), [(p, 0, True, None) for p in pieces if p.segment == 0 and p.fixed == 0]
+    while todo:
+        p, n, lost, by = todo.pop()
+        if (id(p), n, lost) in seen:
+            continue
+        seen.add((id(p), n, lost))
+        ldms = 0                                        # three of them in a row make a new one
+        for i in p.items[n:]:
+            if not i['bytes']:
+                continue
+            first, jmx = i['bytes'][0], i.get('jmx')
+            if first >> 4 == 7:
+                ldms += 1
+                lost = lost and ldms < 3
+                continue
+            ldms = 0
+            if lost and (jmx is not None and i['bytes'][1] < 16 or not i['to'] and (first >> 4 in (0, 4, 8, 12) or first >> 4 == 6 and first & 9 == 1)):
+                raise Error(f'line {i["line"]}: MAR may be lost here, for who comes from line {by}')
+            if jmx is not None:
+                todo += [(q, 0, lost, i['line']) for q in pieces if q.fixed is not None and (q.segment, q.fixed >> 8) == (p.segment, jmx)]
+                break
+            if i['to'] in at:
+                q, k = at[i['to']]
+                todo.append((q, k, lost or home(q) != home(p) and (q.group is not None or q.segment > 3), i['line']))
+                if i['jump'] == 'JMP':
+                    break
+
+
 def second(at, page):
     """Where a jump's second byte stands: one place after the first, but in the page that is jumped to."""
     return page << 8 | at + 1 & 255
@@ -273,6 +336,7 @@ def assemble(path):
     """Tries orders in which to place the pieces, and segments for those that may go anywhere, until everything has a place.
 
     What worked is kept in the .fit file, and is tried first the next time: after a small change it mostly works again."""
+    check_mar(read(path, {}))
     fit = path[:-4] + '.fit'
     try:
         old = json.load(open(fit))
