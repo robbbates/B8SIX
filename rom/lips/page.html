@@ -12,17 +12,21 @@ select, button, input, textarea { font: inherit; color: inherit; border: 2px sol
 select { flex: 1 1 200px; min-width: 0; } button { background: #1a7af0; border-color: #1a7af0; color: #fff; font-weight: 600; cursor: pointer; }
 button.plain { background: #fff; color: #0b2a66; border-color: #9fcbfa; }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 1px; }
-#screen { background: #0a2a66; color: #eaf4ff; border: 4px solid #1a7af0; border-radius: 12px; margin: 0; padding: 10px; height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
-#screen, #text, #line, code { font-family: ui-monospace, Menlo, Consolas, monospace; } #screen, #text { font-size: 14px; line-height: 1.4; }
-#line { flex: 1 1 200px; min-width: 0; font-size: 16px; } #text { width: 100%; height: 320px; white-space: pre; overflow: auto; }
+#terminal { position: relative; }
+#screen { background: #0a2a66; color: #eaf4ff; border: 4px solid #1a7af0; border-radius: 12px; margin: 0; padding: 10px; height: 380px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; }
+#terminal:focus-within #screen { border-color: #ffb400; } #cursor { background: #7fa6dd; color: #0a2a66; } #terminal:focus-within #cursor { background: #ffd24a; }
+/* What is typed goes into this box, which nobody sees. The screen shows it, with a cursor. So a phone has its keyboard, and arrows, Backspace and paste work by themselves */
+#typed { position: absolute; left: 12px; bottom: 12px; width: 60%; height: 24px; padding: 0; border: 0; opacity: 0; pointer-events: none; font-size: 16px; }
+#screen, #text, code { font-family: ui-monospace, Menlo, Consolas, monospace; } #screen, #text { font-size: 14px; line-height: 1.4; }
+#text { width: 100%; height: 320px; white-space: pre; overflow: auto; }
 #took { color: #3a5f99; font-size: 14px; min-height: 21px; }
 table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; border-top: 1px solid #c5e0fb; vertical-align: top; } td:first-child { white-space: nowrap; width: 1%; padding-right: 18px; } code { color: #0b55b5; }
 </style></head><body><main>
 <h1>L<span>ip</span>s</h1>
 <p>A small language like Lisp, for B8SIX. This is a model to try it with. There is no ROM yet.</p>
-<div class="row"><select id="which" aria-label="Program"></select><button id="run">Run</button></div>
-<pre id="screen" tabindex="0" aria-live="polite"></pre>
-<form class="row" id="form"><input id="line" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type here" placeholder="(+ 1 2)"><button>Enter</button><button type="button" class="plain" id="clear">Start afresh</button></form>
+<div class="row"><select id="which" aria-label="Program"></select><button id="run">Run</button><button type="button" class="plain" id="clear">Start afresh</button></div>
+<form id="terminal"><pre id="screen"><span id="out" aria-live="polite"></span><span id="before"></span><span id="cursor"> </span><span id="after"></span></pre>
+<input id="typed" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="enter" aria-label="The terminal: type here"></form>
 <div id="took"></div>
 <h2>The program</h2>
 <textarea id="text" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="The program's text"></textarea>
@@ -53,26 +57,59 @@ table { border-collapse: collapse; width: 100%; } td { padding: 5px 8px 5px 0; b
 </script>
 <script>
 const PROGRAMS = /*PROGRAMS*/;
-const $ = id => document.getElementById(id), screen_ = $('screen');
-let lips, typed = null, state = 'done';
-function print(s) { screen_.textContent = (screen_.textContent + s).slice(-20000); screen_.scrollTop = screen_.scrollHeight; }
-function fresh() { lips = new Lips(print, () => { const t = typed; typed = null; return t; }); lips.seed = Math.random() * 65536 | 0; screen_.textContent = ''; state = 'done'; say(); }
+const $ = id => document.getElementById(id), typed = $('typed');
+let lips, state = 'done', wants = 'line', keys = '', line = null, so = '', last = '';      // so: the lines of an expression whose brackets are still open
+
+function print(text) { $('out').textContent = ($('out').textContent + text).slice(-20000); }
+function show() {                                                  // the line that is being typed, and the cursor in it
+  const t = typed.value, at = typed.selectionStart;
+  $('before').textContent = t.slice(0, at); $('cursor').textContent = t[at] || ' '; $('after').textContent = t.slice(at + 1);
+  $('screen').scrollTop = $('screen').scrollHeight;
+}
 function say() {
   const c = lips.count, n = x => x.toLocaleString('en');
-  $('took').textContent = state === 'waits' ? 'The program waits for you. Type, and press Enter.' : c.evals ? `${n(c.evals)} steps. B8SIX would take roughly ${lips.seconds() < 1 ? 'less than a second' : Math.round(lips.seconds()) + ' seconds'}: a guess, nothing was measured.` : '';
-  $('line').placeholder = state === 'waits' ? 'Your answer' : '(+ 1 2)';
+  $('took').textContent = state === 'waits' ? (wants === 'key' ? 'The program waits for a key.' : 'The program waits for a line, and Enter.') : so ? 'A bracket is still open.'
+    : c.evals ? `${n(c.evals)} steps. B8SIX would take roughly ${lips.seconds() < 1 ? 'less than a second' : Math.round(lips.seconds()) + ' seconds'}: a guess, nothing was measured.` : 'Click or tap the screen, and type: (+ 1 2)';
+}
+function fresh() {
+  lips = new Lips(print, whole => {                                // what $ and ~ get: null is "nothing yet"
+    wants = whole ? 'line' : 'key';
+    if (whole) { const l = line; line = null; return l; }
+    const k = keys[0]; keys = keys.slice(1); return k === undefined ? null : k;
+  });
+  lips.seed = Math.random() * 65536 | 0; $('out').textContent = typed.value = keys = so = ''; line = null; state = 'done';
 }
 const most = 4e7;                                                  // so many steps, and then it gives up: a program that never ends must not hold the page
-$('run').onclick = () => { fresh(); state = lips.run($('text').value, null, most); if (state !== 'waits') print('\n> '); say(); };
-$('clear').onclick = () => { fresh(); print('> '); };
-$('form').onsubmit = e => {
-  e.preventDefault(); const t = $('line').value; $('line').value = '';
-  if (state === 'waits') { typed = t || '\r'; lips.most = lips.count.evals + most; state = lips.more(); }
-  else { print(t + '\n'); lips.count.evals = lips.count.looks = lips.count.pairs = lips.count.marked = lips.count.collections = 0; state = lips.run(t, v => print(v), most); }
-  if (state !== 'waits') print('\n> ');
-  say();
+function after() { if (state !== 'waits') { keys = ''; print(($('out').textContent.endsWith('\n') || !$('out').textContent ? '' : '\n') + '> '); } say(); show(); }
+function goOn() { lips.most = lips.count.evals + most; state = lips.more(); after(); }
+
+// How many brackets are open? Those in a text, or behind a ;, don't count
+function open(t) { let n = 0; for (const m of t.matchAll(/"[^"]*"|;[^\n]*|[()]/g)) n += m[0] === '(' ? 1 : m[0] === ')' ? -1 : 0; return n; }
+function enter() {
+  const t = typed.value; typed.value = ''; 
+  if (state === 'waits' && wants === 'key') { keys += '\r'; goOn(); return; }
+  print(t + '\n'); if (t) last = t;
+  if (state === 'waits') { line = t; goOn(); return; }
+  so += t + '\n'; if (open(so) > 0) { say(); show(); return; }
+  const all = so; so = ''; for (const k of ['evals', 'looks', 'pairs', 'marked', 'collections']) lips.count[k] = 0;
+  state = lips.run(all, v => print(v + '\n'), most); after();
+}
+$('terminal').onsubmit = e => { e.preventDefault(); enter(); };
+typed.oninput = () => { if (state === 'waits' && wants === 'key') { keys += typed.value; typed.value = ''; goOn(); } else show(); };
+typed.onkeydown = e => {
+  if (e.key === 'ArrowUp' && last) { typed.value = last; e.preventDefault(); show(); }
+  if (e.ctrlKey && e.key === 'c' && typed.selectionStart === typed.selectionEnd && !String(getSelection())) { typed.value = so = ''; lips.stack.length = 0; state = 'done'; print('^C\n'); after(); e.preventDefault(); }
 };
+typed.onpaste = e => {                                             // a program of many lines: one after the other
+  const t = e.clipboardData.getData('text'); if (!t.includes('\n') || state === 'waits') return;
+  e.preventDefault(); const l = (typed.value + t).replace(/\r/g, '').split('\n'); const end = l.pop(); for (const one of l) { typed.value = one; enter(); } typed.value = end; show();
+};
+document.addEventListener('selectionchange', () => { if (document.activeElement === typed) show(); });
+const focus = () => typed.focus({ preventScroll: true });
+$('screen').onclick = () => { if (!String(getSelection())) focus(); };
+$('run').onclick = () => { fresh(); state = lips.run($('text').value, null, most); after(); focus(); };
+$('clear').onclick = () => { fresh(); print('> '); say(); show(); focus(); };
 PROGRAMS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p.title; $('which').append(o); });
-$('which').onchange = () => { $('text').value = PROGRAMS[$('which').value].text; fresh(); print('> '); };
+$('which').onchange = () => { $('text').value = PROGRAMS[$('which').value].text; fresh(); print('> '); say(); show(); };
 $('which').onchange();
 </script></body></html>
