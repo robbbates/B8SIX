@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 700" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<title>B8SIX: its six chips and the two buses between them</title><defs>
+<marker id="h1b2030" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b2030"/></marker>
+<marker id="hb5541c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b5541c"/></marker>
+<marker id="h2456a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2456a6"/></marker>
+</defs><rect width="1180" height="700" fill="#ffffff"/>
+<rect x="30" y="276" width="1120" height="26" fill="#ffffff" stroke="#b5541c" stroke-width="2"/>
+<text x="770" y="294" font-size="14" text-anchor="middle" fill="#b5541c" font-weight="700">The ROM&#x27;s byte, 8 bits: code and column</text>
+<rect x="30" y="356" width="1120" height="26" fill="#ffffff" stroke="#2456a6" stroke-width="2"/>
+<text x="770" y="374" font-size="14" text-anchor="middle" fill="#2456a6" font-weight="700">Data bus, 4 bits</text>
+<rect x="30" y="90" width="240" height="116" rx="10" fill="#d9f2e0" stroke="#2f8f55" stroke-width="1.5"/>
+<text x="150.0" y="118" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">PC</text>
+<text x="150.0" y="142" font-size="14" text-anchor="middle" fill="#1b2030">22V10, 10 bits</text>
+<text x="150.0" y="162" font-size="14" text-anchor="middle" fill="#1b2030">Counts in every cycle</text>
+<text x="150.0" y="182" font-size="14" text-anchor="middle" fill="#1b2030">Loads in a jump</text>
+<rect x="420" y="90" width="240" height="116" rx="10" fill="#e9defa" stroke="#7a4fc0" stroke-width="1.5"/>
+<text x="540.0" y="118" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">ROM</text>
+<text x="540.0" y="142" font-size="14" text-anchor="middle" fill="#1b2030">Flash, 4 ROM banks of 1K</text>
+<text x="540.0" y="162" font-size="14" text-anchor="middle" fill="#1b2030">It always talks, so it is</text>
+<text x="540.0" y="182" font-size="14" text-anchor="middle" fill="#1b2030">the instruction register too</text>
+<rect x="870" y="90" width="240" height="116" rx="10" fill="#d9f2e0" stroke="#2f8f55" stroke-width="1.5"/>
+<text x="990.0" y="118" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">CTL</text>
+<text x="990.0" y="142" font-size="14" text-anchor="middle" fill="#1b2030">22V10</text>
+<text x="990.0" y="162" font-size="14" text-anchor="middle" fill="#1b2030">Jumps, when the RAM talks,</text>
+<text x="990.0" y="182" font-size="14" text-anchor="middle" fill="#1b2030">the ROM bank, and TX</text>
+<rect x="30" y="440" width="240" height="116" rx="10" fill="#d9f2e0" stroke="#2f8f55" stroke-width="1.5"/>
+<text x="150.0" y="468" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">MAR</text>
+<text x="150.0" y="492" font-size="14" text-anchor="middle" fill="#1b2030">22V10, 10 bits: a row</text>
+<text x="150.0" y="512" font-size="14" text-anchor="middle" fill="#1b2030">Takes a nibble at a time</text>
+<text x="150.0" y="532" font-size="14" text-anchor="middle" fill="#1b2030">Counts up</text>
+<rect x="420" y="440" width="240" height="116" rx="10" fill="#e9defa" stroke="#7a4fc0" stroke-width="1.5"/>
+<text x="540.0" y="468" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">RAM</text>
+<text x="540.0" y="492" font-size="14" text-anchor="middle" fill="#1b2030">62256, half of it used</text>
+<text x="540.0" y="512" font-size="14" text-anchor="middle" fill="#1b2030">1,024 rows of 16 nibbles</text>
+<text x="540.0" y="532" font-size="14" text-anchor="middle" fill="#1b2030">Row 3FF: the registers</text>
+<rect x="870" y="440" width="240" height="116" rx="10" fill="#e9defa" stroke="#7a4fc0" stroke-width="1.5"/>
+<text x="990.0" y="468" font-size="18" text-anchor="middle" fill="#1b2030" font-weight="700">ALU</text>
+<text x="990.0" y="492" font-size="14" text-anchor="middle" fill="#1b2030">22V10</text>
+<text x="990.0" y="512" font-size="14" text-anchor="middle" fill="#1b2030">Holds A, 4 bits, and the carry</text>
+<text x="990.0" y="532" font-size="14" text-anchor="middle" fill="#1b2030">Answers a jump&#x27;s question: T</text>
+<line x1="270" y1="148" x2="420" y2="148" stroke="#1b2030" stroke-width="2.5" marker-end="url(#h1b2030)"/>
+<text x="345.0" y="138" font-size="13" text-anchor="middle" fill="#1b2030">address, 10 bits</text>
+<line x1="270" y1="498" x2="420" y2="498" stroke="#1b2030" stroke-width="2.5" marker-end="url(#h1b2030)"/>
+<text x="345.0" y="488" font-size="13" text-anchor="middle" fill="#1b2030">row, 10 bits</text>
+<line x1="870" y1="148" x2="660" y2="148" stroke="#1b2030" stroke-width="2.5" marker-end="url(#h1b2030)"/>
+<text x="765.0" y="138" font-size="13" text-anchor="middle" fill="#1b2030">ROM bank, 2 bits</text>
+<line x1="510" y1="206" x2="510" y2="276" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<line x1="100" y1="276" x2="100" y2="206" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<line x1="990" y1="276" x2="990" y2="206" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<line x1="100" y1="302" x2="100" y2="440" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<line x1="480" y1="302" x2="480" y2="440" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<line x1="930" y1="302" x2="930" y2="440" stroke="#b5541c" stroke-width="2.5" marker-end="url(#hb5541c)"/>
+<text x="108" y="246" font-size="12" text-anchor="start" fill="#b5541c">high nibble</text>
+<text x="92" y="420" font-size="12" text-anchor="end" fill="#b5541c">code</text>
+<text x="472" y="420" font-size="12" text-anchor="end" fill="#b5541c">column</text>
+<text x="922" y="420" font-size="12" text-anchor="end" fill="#b5541c">code</text>
+<line x1="210" y1="356" x2="210" y2="206" stroke="#2456a6" stroke-width="2.5" marker-end="url(#h2456a6)"/>
+<line x1="210" y1="382" x2="210" y2="440" stroke="#2456a6" stroke-width="2.5" marker-end="url(#h2456a6)"/>
+<line x1="600" y1="382" x2="600" y2="440" stroke="#2456a6" stroke-width="2.5" marker-end="url(#h2456a6)" marker-start="url(#h2456a6)"/>
+<line x1="1050" y1="382" x2="1050" y2="440" stroke="#2456a6" stroke-width="2.5" marker-end="url(#h2456a6)" marker-start="url(#h2456a6)"/>
+<line x1="636" y1="302" x2="636" y2="310" stroke="#1b2030" stroke-width="2"/>
+<rect x="629" y="310" width="14" height="32" fill="#ffffff" stroke="#1b2030" stroke-width="2"/>
+<line x1="636" y1="342" x2="636" y2="356" stroke="#1b2030" stroke-width="2"/>
+<text x="652" y="324" font-size="12" text-anchor="start" fill="#5b6172">4 × 2.2k: when nobody talks on the data</text>
+<text x="652" y="340" font-size="12" text-anchor="start" fill="#5b6172">bus, it has the ROM&#x27;s low nibble</text>
+<line x1="90" y1="60" x2="90" y2="90" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="200" y1="60" x2="200" y2="90" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="930" y1="60" x2="930" y2="90" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="980" y1="60" x2="980" y2="90" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="1050" y1="90" x2="1050" y2="60" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<text x="90" y="52" font-size="12" text-anchor="middle" fill="#1b2030">LD</text>
+<text x="200" y="52" font-size="12" text-anchor="middle" fill="#1b2030">N8, N9</text>
+<text x="930" y="52" font-size="12" text-anchor="middle" fill="#1b2030">T</text>
+<text x="980" y="52" font-size="12" text-anchor="middle" fill="#1b2030">CLK</text>
+<text x="1050" y="52" font-size="12" text-anchor="middle" fill="#1b2030">TX, LD, N8, N9, J</text>
+<line x1="500" y1="586" x2="500" y2="556" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="580" y1="586" x2="580" y2="556" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="90" y1="586" x2="90" y2="556" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="930" y1="586" x2="930" y2="556" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="990" y1="586" x2="990" y2="556" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<line x1="1050" y1="556" x2="1050" y2="586" stroke="#1b2030" stroke-width="1.5" marker-end="url(#h1b2030)"/>
+<text x="500" y="602" font-size="12" text-anchor="middle" fill="#1b2030">/OE</text>
+<text x="580" y="602" font-size="12" text-anchor="middle" fill="#1b2030">/WE</text>
+<text x="90" y="602" font-size="12" text-anchor="middle" fill="#1b2030">J</text>
+<text x="930" y="602" font-size="12" text-anchor="middle" fill="#1b2030">J</text>
+<text x="990" y="602" font-size="12" text-anchor="middle" fill="#1b2030">RX</text>
+<text x="1050" y="602" font-size="12" text-anchor="middle" fill="#1b2030">T</text>
+<rect x="30" y="650" width="22" height="22" rx="4" fill="#e9defa" stroke="#7a4fc0" stroke-width="1.5"/>
+<text x="62" y="666" font-size="14" text-anchor="start" fill="#1b2030">Can talk on a bus</text>
+<rect x="230" y="650" width="22" height="22" rx="4" fill="#d9f2e0" stroke="#2f8f55" stroke-width="1.5"/>
+<text x="262" y="666" font-size="14" text-anchor="start" fill="#1b2030">Only listens</text>
+<text x="1150" y="666" font-size="13" text-anchor="end" fill="#5b6172">J: this byte is the second of a jump. T: the condition holds. Clock, power and pull-ups are not drawn</text>
+</svg>

@@ -1,0 +1,157 @@
+GAL22V10
+MAR
+
+CLKD     J        I4       I5       I6       I7       D0       D1       D2       D3       NC       GND
+NC       A1       A3       A5       A7       A9       A8       A6       A4       A2       A0       VCC
+
+; Memory address register, 10 bits: a row of the RAM. Which of the 16 columns is for the instruction's low nibble to say, and
+; that goes straight from the ROM to the RAM's A10-A13. So this chip has nothing to do with it.
+;
+; It reads the instruction itself. Two codes are for it:
+;     0111 cccc   LDM     everything moves up four places, and the nibble on the bus comes in at the bottom
+;     0110 xxx1   INM     count up
+;
+; It talks to the RAM only when I4 is 0. Every instruction that means a register has I4 = 1. Then this chip lets go of
+; all ten lines, the resistors of RN1 pull them up, and the RAM sees the last row, 3FF. That is where the registers are.
+; So the row that is in here is not lost while a register is used.
+
+A0.R    = J * A0                               ; hold: this byte is the second of a jump
+        + I7 * A0                              ; hold: neither LDM nor INM
+        + /I6 * A0
+        + /I5 * A0
+        + /I4 * /D0 * A0
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A0  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * D0         ; LDM: the nibble on the bus
+A0.E    = /I4
+
+A1.R    = J * A1                                    ; hold: this byte is the second of a jump
+        + I7 * A1                                   ; hold: neither LDM nor INM
+        + /I6 * A1
+        + /I5 * A1
+        + /I4 * /D0 * A1
+        + /I4 * A1 * /A0                            ; INM: stay 1, for a lower bit is still 0
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A1 * A0  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * D1              ; LDM: the nibble on the bus
+A1.E    = /I4
+
+A2.R    = J * A2                                         ; hold: this byte is the second of a jump
+        + I7 * A2                                        ; hold: neither LDM nor INM
+        + /I6 * A2
+        + /I5 * A2
+        + /I4 * /D0 * A2
+        + /I4 * A2 * /A0                                 ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A2 * /A1
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A2 * A0 * A1  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * D2                   ; LDM: the nibble on the bus
+A2.E    = /I4
+
+A3.R    = J * A3                                              ; hold: this byte is the second of a jump
+        + I7 * A3                                             ; hold: neither LDM nor INM
+        + /I6 * A3
+        + /I5 * A3
+        + /I4 * /D0 * A3
+        + /I4 * A3 * /A0                                      ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A3 * /A1
+        + /I4 * A3 * /A2
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A3 * A0 * A1 * A2  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * D3                        ; LDM: the nibble on the bus
+A3.E    = /I4
+
+A4.R    = J * A4                                                   ; hold: this byte is the second of a jump
+        + I7 * A4                                                  ; hold: neither LDM nor INM
+        + /I6 * A4
+        + /I5 * A4
+        + /I4 * /D0 * A4
+        + /I4 * A4 * /A0                                           ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A4 * /A1
+        + /I4 * A4 * /A2
+        + /I4 * A4 * /A3
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A4 * A0 * A1 * A2 * A3  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A0                             ; LDM: four places up
+A4.E    = /I4
+
+A5.R    = J * A5                                                        ; hold: this byte is the second of a jump
+        + I7 * A5                                                       ; hold: neither LDM nor INM
+        + /I6 * A5
+        + /I5 * A5
+        + /I4 * /D0 * A5
+        + /I4 * A5 * /A0                                                ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A5 * /A1
+        + /I4 * A5 * /A2
+        + /I4 * A5 * /A3
+        + /I4 * A5 * /A4
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A5 * A0 * A1 * A2 * A3 * A4  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A1                                  ; LDM: four places up
+A5.E    = /I4
+
+A6.R    = J * A6                                                             ; hold: this byte is the second of a jump
+        + I7 * A6                                                            ; hold: neither LDM nor INM
+        + /I6 * A6
+        + /I5 * A6
+        + /I4 * /D0 * A6
+        + /I4 * A6 * /A0                                                     ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A6 * /A1
+        + /I4 * A6 * /A2
+        + /I4 * A6 * /A3
+        + /I4 * A6 * /A4
+        + /I4 * A6 * /A5
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A6 * A0 * A1 * A2 * A3 * A4 * A5  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A2                                       ; LDM: four places up
+A6.E    = /I4
+
+A7.R    = J * A7                                                                  ; hold: this byte is the second of a jump
+        + I7 * A7                                                                 ; hold: neither LDM nor INM
+        + /I6 * A7
+        + /I5 * A7
+        + /I4 * /D0 * A7
+        + /I4 * A7 * /A0                                                          ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A7 * /A1
+        + /I4 * A7 * /A2
+        + /I4 * A7 * /A3
+        + /I4 * A7 * /A4
+        + /I4 * A7 * /A5
+        + /I4 * A7 * /A6
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A7 * A0 * A1 * A2 * A3 * A4 * A5 * A6  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A3                                            ; LDM: four places up
+A7.E    = /I4
+
+A8.R    = J * A8                                                                       ; hold: this byte is the second of a jump
+        + I7 * A8                                                                      ; hold: neither LDM nor INM
+        + /I6 * A8
+        + /I5 * A8
+        + /I4 * /D0 * A8
+        + /I4 * A8 * /A0                                                               ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A8 * /A1
+        + /I4 * A8 * /A2
+        + /I4 * A8 * /A3
+        + /I4 * A8 * /A4
+        + /I4 * A8 * /A5
+        + /I4 * A8 * /A6
+        + /I4 * A8 * /A7
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A8 * A0 * A1 * A2 * A3 * A4 * A5 * A6 * A7  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A4                                                 ; LDM: four places up
+A8.E    = /I4
+
+A9.R    = J * A9                                                                            ; hold: this byte is the second of a jump
+        + I7 * A9                                                                           ; hold: neither LDM nor INM
+        + /I6 * A9
+        + /I5 * A9
+        + /I4 * /D0 * A9
+        + /I4 * A9 * /A0                                                                    ; INM: stay 1, for a lower bit is still 0
+        + /I4 * A9 * /A1
+        + /I4 * A9 * /A2
+        + /I4 * A9 * /A3
+        + /I4 * A9 * /A4
+        + /I4 * A9 * /A5
+        + /I4 * A9 * /A6
+        + /I4 * A9 * /A7
+        + /I4 * A9 * /A8
+        + /J * /I7 * I6 * I5 * /I4 * D0 * /A9 * A0 * A1 * A2 * A3 * A4 * A5 * A6 * A7 * A8  ; INM: count
+        + /J * /I7 * I6 * I5 * I4 * A5                                                      ; LDM: four places up
+A9.E    = /I4
+
+DESCRIPTION
+   1  CLKD     the clock, from CTL
+   2  J        from CTL: this byte is the second of a jump
+   3  I4       I4-I7: the ROM's high nibble
+   7  D0       D0-D3: the data bus. In an INM it has the instruction's own low nibble

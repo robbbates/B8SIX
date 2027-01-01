@@ -1,0 +1,144 @@
+GAL22V10
+ALU
+
+CLKD     J        I4       I5       I6       I7       D0       D1       D2       D3       RX       GND
+NC       C1       C3       Q1       Q3       T        CY       Q2       Q0       C2       C0       VCC
+
+; A, four bits, and the carry CY: everything that can happen to them. It reads the instruction itself.
+;
+;     0000, 0001   LDA from RAM        1000, 1001   ADC from RAM
+;     0010         LDA #               1010         ADC #
+;     0011         AND                 1011         XOR, and the carry becomes 0
+;     0100, 0101   STA                 1100, 1101   SBC from RAM
+;     0110         ROR, CLC, OUT       1110, 1111   a jump's first byte: A and CY stay, and T is the answer
+;     0111         LDM: nothing here
+;
+; The second operand is always D0-D3, the data bus. For a # nobody talks there, and then it has the instruction's own low nibble.
+;
+; All codes that begin with a 1 make A the sum of A, the bus and the carries C0 to C3. So C0-C3 see to it that it is the right one:
+; in an XOR they are all 0, and in a jump each is equal to the bus, which leaves A as it was. That saves products that there is no room for.
+
+Q0.R    = J * Q0                                    ; hold: the second byte of a jump
+        + /J * I7 * Q0 * /D0 * /C0                  ; ADC, SBC, XOR, and a jump: an odd number of 1s
+        + /J * I7 * /Q0 * D0 * /C0
+        + /J * I7 * /Q0 * /D0 * C0
+        + /J * I7 * Q0 * D0 * C0
+        + /J * /I7 * /I5 * D0                       ; LDA from RAM. And STA: A has itself on the bus
+        + /J * /I7 * /I6 * /I4 * D0                 ; LDA #
+        + /J * /I7 * /I6 * D0 * Q0                  ; AND
+        + /J * /I7 * I6 * I5 * I4 * Q0              ; LDM: hold
+        + /J * /I7 * I6 * I5 * /I4 * D3 * Q0        ; BNK: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D1 * Q0       ; NOP, CLC: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D3 * D1 * Q1  ; ROR, OUT: the bit above
+Q0.E    = /J * /I7 * I6 * /I5
+
+Q1.R    = J * Q1                                    ; hold: the second byte of a jump
+        + /J * I7 * Q1 * /D1 * /C1                  ; ADC, SBC, XOR, and a jump: an odd number of 1s
+        + /J * I7 * /Q1 * D1 * /C1
+        + /J * I7 * /Q1 * /D1 * C1
+        + /J * I7 * Q1 * D1 * C1
+        + /J * /I7 * /I5 * D1                       ; LDA from RAM. And STA: A has itself on the bus
+        + /J * /I7 * /I6 * /I4 * D1                 ; LDA #
+        + /J * /I7 * /I6 * D1 * Q1                  ; AND
+        + /J * /I7 * I6 * I5 * I4 * Q1              ; LDM: hold
+        + /J * /I7 * I6 * I5 * /I4 * D3 * Q1        ; BNK: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D1 * Q1       ; NOP, CLC: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D3 * D1 * Q2  ; ROR, OUT: the bit above
+Q1.E    = /J * /I7 * I6 * /I5
+
+Q2.R    = J * Q2                                    ; hold: the second byte of a jump
+        + /J * I7 * Q2 * /D2 * /C2                  ; ADC, SBC, XOR, and a jump: an odd number of 1s
+        + /J * I7 * /Q2 * D2 * /C2
+        + /J * I7 * /Q2 * /D2 * C2
+        + /J * I7 * Q2 * D2 * C2
+        + /J * /I7 * /I5 * D2                       ; LDA from RAM. And STA: A has itself on the bus
+        + /J * /I7 * /I6 * /I4 * D2                 ; LDA #
+        + /J * /I7 * /I6 * D2 * Q2                  ; AND
+        + /J * /I7 * I6 * I5 * I4 * Q2              ; LDM: hold
+        + /J * /I7 * I6 * I5 * /I4 * D3 * Q2        ; BNK: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D1 * Q2       ; NOP, CLC: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D3 * D1 * Q3  ; ROR, OUT: the bit above
+Q2.E    = /J * /I7 * I6 * /I5
+
+Q3.R    = J * Q3                                    ; hold: the second byte of a jump
+        + /J * I7 * Q3 * /D3 * /C3                  ; ADC, SBC, XOR, and a jump: an odd number of 1s
+        + /J * I7 * /Q3 * D3 * /C3
+        + /J * I7 * /Q3 * /D3 * C3
+        + /J * I7 * Q3 * D3 * C3
+        + /J * /I7 * /I5 * D3                       ; LDA from RAM. And STA: A has itself on the bus
+        + /J * /I7 * /I6 * /I4 * D3                 ; LDA #
+        + /J * /I7 * /I6 * D3 * Q3                  ; AND
+        + /J * /I7 * I6 * I5 * I4 * Q3              ; LDM: hold
+        + /J * /I7 * I6 * I5 * /I4 * D3 * Q3        ; BNK: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D1 * Q3       ; NOP, CLC: hold
+        + /J * /I7 * I6 * I5 * /I4 * /D3 * D1 * CY  ; ROR, OUT: the bit above, and for the top one the carry
+Q3.E    = /J * /I7 * I6 * /I5
+
+; The carries: Ck goes into bit k.
+C0      = /I5 * CY        ; into the lowest bit: the carry, for ADC and SBC
+        + /I6 * /I4 * CY
+        + I6 * I5 * D0    ; in a jump: see above
+
+C1      = /I6 * /I5 * Q0 * D0  ; ADC: a carry. (Not XOR, whose I5 and I4 are on)
+        + /I6 * /I4 * Q0 * D0
+        + /I6 * Q0 * C0
+        + I6 * /I5 * /Q0 * D0  ; SBC: a borrow
+        + I6 * /I5 * /Q0 * C0
+        + /I6 * D0 * C0        ; both
+        + /I5 * D0 * C0
+        + I6 * I5 * D1         ; in a jump
+
+C2      = /I6 * /I5 * Q1 * D1  ; ADC: a carry. (Not XOR, whose I5 and I4 are on)
+        + /I6 * /I4 * Q1 * D1
+        + /I6 * Q1 * C1
+        + I6 * /I5 * /Q1 * D1  ; SBC: a borrow
+        + I6 * /I5 * /Q1 * C1
+        + /I6 * D1 * C1        ; both
+        + /I5 * D1 * C1
+        + I6 * I5 * D2         ; in a jump
+
+C3      = /I6 * /I5 * Q2 * D2  ; ADC: a carry. (Not XOR, whose I5 and I4 are on)
+        + /I6 * /I4 * Q2 * D2
+        + /I6 * Q2 * C2
+        + I6 * /I5 * /Q2 * D2  ; SBC: a borrow
+        + I6 * /I5 * /Q2 * C2
+        + /I6 * D2 * C2        ; both
+        + /I5 * D2 * C2
+        + I6 * I5 * D3         ; in a jump
+
+CY.R    = J * CY                                    ; hold: the second byte of a jump
+        + /I7 * /I6 * CY                            ; hold: LDA, AND
+        + /I7 * /I5 * CY                            ; hold: STA
+        + /I7 * I4 * CY                             ; hold: LDM
+        + I7 * I6 * I5 * CY                         ; hold: a jump
+        + /I7 * I6 * I5 * /I4 * D3 * CY             ; hold: BNK
+        + /I7 * I6 * I5 * /I4 * /D2 * /D1 * CY      ; hold: NOP, INM. (CLC has D2 on, and nothing holds it)
+        + /J * /I7 * I6 * I5 * /I4 * /D3 * D1 * Q0  ; ROR, OUT: the bit that falls out
+        + /J * I7 * /I6 * /I5 * Q3 * D3             ; ADC: the carry out of bit 3
+        + /J * I7 * /I6 * /I4 * Q3 * D3
+        + /J * I7 * /I6 * Q3 * C3
+        + /J * I7 * /I6 * D3 * C3
+        + /J * I7 * I6 * /I5 * /Q3 * D3             ; SBC: the borrow
+        + /J * I7 * I6 * /I5 * /Q3 * C3
+        + /J * I7 * I6 * /I5 * D3 * C3
+
+; The answer for CTL. In a jump: does the condition hold?
+T       = /I7 * CY                               ; OUT: what goes on the serial line
+        + I7 * /I4 * /D3 * /D2                   ; JMP
+        + I7 * /I4 * D3 * D2                     ; JMX
+        + I7 * /I4 * D2 * /Q0 * /Q1 * /Q2 * /Q3  ; JZ
+        + I7 * /I4 * D3 * Q0                     ; JNZ
+        + I7 * /I4 * D3 * Q1
+        + I7 * /I4 * D3 * Q2
+        + I7 * /I4 * D3 * Q3
+        + I7 * I4 * /D3 * /D2 * CY               ; JC
+        + I7 * I4 * /D3 * D2 * /CY               ; JNC
+        + I7 * I4 * D3 * /D2 * RX                ; JRH
+        + I7 * I4 * D3 * D2 * /RX                ; JRL
+
+DESCRIPTION
+   1  CLKD     the clock, from CTL
+   2  J        from CTL: this byte is the second of a jump
+   3  I4       I4-I7: the ROM's high nibble
+   7  D0       D0-D3: the data bus. Q0-Q3 are on it too, and talk in an STA
+  11  RX       the serial line, as it comes in
