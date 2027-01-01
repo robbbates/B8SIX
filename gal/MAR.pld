@@ -1,8 +1,8 @@
 GAL22V10
 MAR
 
-CLK      J        I4       I5       I6       I7       D0       D1       D2       D3       NC       GND
-NC       A0       A2       A4       A6       A8       A9       A7       A5       A3       A1       VCC
+CLK      I5       I7       I6       J        I4       D0       NC       NC       D2       D1       GND
+D3       A0       A2       A4       A7       A9       A8       A6       A5       A3       A1       VCC
 
 ; Memory address register, 10 bits: a row of the RAM. The eleventh bit of the row, A10, is in CTL. Which of the 16 columns it is, is for the
 ; instruction's low nibble to say, and that goes straight from the ROM to the RAM's A11-A14. So this chip has nothing to do with it.

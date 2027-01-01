@@ -12,7 +12,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 
 # Pins whose name in the .pld file differs from the wire they are on.
 WIRES = {
-    'CTL': {'CLKD': 'CLKD_OUT'},                    # the output is one side of R1, and every GAL's clock the other. See gal_part
     'ALU': {f'Q{i}': f'D{i}' for i in range(4)},    # A's outputs are on the data bus
 }
 INSIDE = {'C0', 'C1', 'C2', 'C3', 'CY'}             # used only inside the ALU
@@ -31,8 +30,6 @@ def gal_part(name):
     pinout = {}
     for i, (label, low) in enumerate(pins):
         wire = WIRES.get(name, {}).get(label, label)
-        if i == 0:
-            wire = label                            # pin 1 is the clock on all four, and CTL's own comes back to it over R1
         kind = 'output' if label in outputs and i else 'input'
         if re.fullmatch(r'Q\d', label):
             kind = 'tri_state'
@@ -53,19 +50,21 @@ def pins(text):
     return table
 
 
-# A 29F040 in a DIP. A 29F010 has the same pins, and nothing on 1 and 30. Only the lowest 4K are used.
-FLASH = pins('''1 A18 GND in, 2 A16 GND in, 3 A15 GND in, 4 A12 GND in, 5 A7 PC7 in, 6 A6 PC6 in, 7 A5 PC5 in, 8 A4 PC4 in,
+# A 29F040 in a DIP. A 29F010 has the same pins, and nothing on 1 and 30. A11 and A12 come from CTL,
+# with A10: they choose one of 8 segments. The four toggles are A13 to A16: one of 16 ROM banks of 8K, which is all of a 29F010.
+FLASH = pins('''1 A18 GND in, 2 A16 S8 in, 3 A15 S4 in, 4 A12 B12 in, 5 A7 PC7 in, 6 A6 PC6 in, 7 A5 PC5 in, 8 A4 PC4 in,
  9 A3 PC3 in, 10 A2 PC2 in, 11 A1 PC1 in, 12 A0 PC0 in, 13 DQ0 I0 out, 14 DQ1 I1 out, 15 DQ2 I2 out, 16 GND GND p, 17 DQ3 I3 out,
  18 DQ4 I4 out, 19 DQ5 I5 out, 20 DQ6 I6 out, 21 DQ7 I7 out, 22 ~{CE} GND in, 23 A10 B10 in, 24 ~{OE} GND in, 25 A11 B11 in,
- 26 A9 PC9 in, 27 A8 PC8 in, 28 A13 GND in, 29 A14 GND in, 30 A17 GND in, 31 ~{WE} +5V in, 32 VCC +5V p''')
+ 26 A9 PC9 in, 27 A8 PC8 in, 28 A13 S1 in, 29 A14 S2 in, 30 A17 GND in, 31 ~{WE} +5V in, 32 VCC +5V p''')
 
-# A 62256. Its address is a row, A0 to A9, and a column, A10 to A13, which is the instruction's low nibble. Half of every byte is not used.
-SRAM = pins('''1 A14 GND in, 2 A12 I2 in, 3 A7 A7 in, 4 A6 A6 in, 5 A5 A5 in, 6 A4 A4 in, 7 A3 A3 in, 8 A2 A2 in, 9 A1 A1 in, 10 A0 A0 in,
- 11 DQ0 D0 io, 12 DQ1 D1 io, 13 DQ2 D2 io, 14 GND GND p, 15 DQ3 D3 io, 16 DQ4 - nc, 17 DQ5 - nc, 18 DQ6 - nc, 19 DQ7 - nc, 20 ~{CE} GND in,
- 21 A10 I0 in, 22 ~{OE} ~{OE} in, 23 A11 I1 in, 24 A9 A9 in, 25 A8 A8 in, 26 A13 I3 in, 27 ~{WE} ~{WE} in, 28 VCC +5V p''')
+# A 62256. Its address is a row, A0 to A10, and a column, A11 to A14, which is the instruction's low nibble. Half of every byte is
+# not used. The oscillator is on its /CE: it sleeps in the first half of every cycle, and a write ends with the clock's edge.
+SRAM = pins('''1 A14 I3 in, 2 A12 I1 in, 3 A7 A7 in, 4 A6 A6 in, 5 A5 A5 in, 6 A4 A4 in, 7 A3 A3 in, 8 A2 A2 in, 9 A1 A1 in, 10 A0 A0 in,
+ 11 DQ0 D0 io, 12 DQ1 D1 io, 13 DQ2 D2 io, 14 GND GND p, 15 DQ3 D3 io, 16 DQ4 - nc, 17 DQ5 - nc, 18 DQ6 - nc, 19 DQ7 - nc, 20 ~{CE} CLK in,
+ 21 A10 A10 in, 22 ~{OE} ~{OE} in, 23 A11 I0 in, 24 A9 A9 in, 25 A8 A8 in, 26 A13 I2 in, 27 ~{WE} ~{WE} in, 28 VCC +5V p''')
 
 SUPERVISOR = pins('1 ~{RST} ~{RST} x, 2 VCC +5V p, 3 GND GND p')
-OSCILLATOR = pins('1 EN - nc, 7 GND GND p, 8 OUT CLK out, 14 VCC +5V p')
+OSCILLATOR = pins('1 EN - nc, 7 GND GND p, 8 OUT CLK_OUT out, 14 VCC +5V p')
 
 DIP24 = 'Package_DIP:DIP-24_W7.62mm_Socket'
 # reference: (part, name on the board, footprint, pins, and how the symbol lists them: left | right)
@@ -83,13 +82,23 @@ AXIAL = 'Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal'
 # reference: (library symbol, value, footprint, {pin: net})
 SMALL = {
     'RN1': ('Device:R_Network10', '10 x 2.2k', 'Resistor_THT:R_Array_SIP11', {1: '+5V', **{i + 2: f'A{i}' for i in range(10)}}),
-    'R1': ('Device:R', '33', AXIAL, {1: 'CLKD_OUT', 2: 'CLKD'}),
+    'R7': ('Device:R', '2.2k', AXIAL, {1: '+5V', 2: 'A10'}),            # the eleventh pull-up of the row: RN1 has ten
+    'R1': ('Device:R', '33', AXIAL, {1: 'CLK_OUT', 2: 'CLK'}),          # it takes the ringing out of the clock's edges
     **{f'R{i + 2}': ('Device:R', '2.2k', AXIAL, {1: f'I{i}', 2: f'D{i}'}) for i in range(4)},
     'R6': ('Device:R', '10k', AXIAL, {1: '+5V', 2: 'RX'}),              # with no cable the line is at rest
     'SW1': ('Switch:SW_Push', 'RESET', 'Button_Switch_THT:SW_PUSH_6mm', {1: '~{RST}', 2: 'GND'}),
     'J1': ('Connector_Generic:Conn_01x06', 'USB SERIAL', HEADER.format('1x06'), {1: 'GND', 2: 'GND', 3: 'CABLE_5V', 4: 'RX', 5: 'TX', 6: None}),
     'JP1': ('Connector_Generic:Conn_01x02', 'CABLE POWER', HEADER.format('1x02'), {1: 'CABLE_5V', 2: '+5V'}),
-    'J2': ('Connector_Generic:Conn_01x02', '5 V', HEADER.format('1x02'), {1: '+5V', 2: 'GND'}),
+    # VMH11's way in for the power: a fuse, and a diode that takes the current if the supply is the wrong one or the wrong way round
+    'J2': ('Connector:Barrel_Jack_Switch', '5V regulated, centre +', 'Connector_BarrelJack:BarrelJack_Horizontal', {1: 'VIN', 2: 'GND', 3: 'GND'}),
+    'F1': ('Device:Polyfuse', 'MF-RHT200 (2 A)', 'Fuse:Fuse_Bourns_MF-RHT200', {1: 'VIN', 2: '+5V'}),
+    'D1': ('Device:D_Zener', 'P6KE6.8A', 'Diode_THT:D_DO-15_P10.16mm_Horizontal', {1: '+5V', 2: 'GND'}),
+    'R8': ('Device:R', '1k', AXIAL, {1: '+5V', 2: 'LED_A'}),
+    'D2': ('Device:LED', 'POWER', 'LED_THT:LED_D3.0mm', {1: 'GND', 2: 'LED_A'}),
+    # the toggles. At +5V one counts what it says, and RN2 holds the line low when it is open. Three holes each: a small slide switch fits, or
+    # a header with wires to a toggle on a panel
+    **{f'SW{i + 2}': ('Switch:SW_SPDT', f'ROM BANK +{1 << i}', HEADER.format('1x03'), {1: '+5V', 2: f'S{1 << i}', 3: None}) for i in range(4)},
+    'RN2': ('Device:R_Network04', '4 x 10k', 'Resistor_THT:R_Array_SIP5', {1: 'GND', **{i + 2: f'S{1 << i}' for i in range(4)}}),
     'C8': ('Device:C_Polarized', '47uF', 'Capacitor_THT:CP_Radial_D6.3mm_P2.50mm', {1: '+5V', 2: 'GND'}),
 }
 CAPPED = ['U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'X1']                     # a capacitor at each of these

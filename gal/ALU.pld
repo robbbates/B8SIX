@@ -1,8 +1,8 @@
 GAL22V10
 ALU
 
-CLK      J        I4       I5       I6       I7       D0       D1       D2       D3       RX       GND
-NC       C0       C2       Q0       Q2       T        CY       Q3       Q1       C3       C1       VCC
+CLK      I5       I7       I6       J        RX       I4       D2       D1       D0       NC       GND
+D3       C1       C2       Q3       Q0       Q1       CY       T        Q2       C0       C3       VCC
 
 ; A, four bits, and the carry CY: everything that can happen to them. It reads the instruction itself.
 ;

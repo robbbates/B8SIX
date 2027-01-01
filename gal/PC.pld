@@ -1,8 +1,8 @@
 GAL22V10
 PC
 
-CLK      GO       LD       /RST     D0       D1       D2       D3       I4       I5       I6       GND
-I7       PC0      PC2      PC4      PC6      PC8      PC9      PC7      PC5      PC3      PC1      VCC
+CLK      GO       LD       /RST     I4       I6       I7       I5       D2       D1       D0       GND
+D3       PC0      PC1      PC3      PC2      PC5      PC8      PC7      PC9      PC4      PC6      VCC
 
 ; Program counter, 10 bits: the address in the ROM, less the three bits that choose the segment, which are in CTL.
 ;
